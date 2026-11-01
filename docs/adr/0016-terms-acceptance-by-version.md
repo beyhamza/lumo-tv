@@ -75,9 +75,9 @@ outcome.
 - `/register` becomes dynamic. A prerendered form would carry the version in force at build time, or
   no box at all when the build had no API. Registration has no SEO value, and the marketing zone is
   not affected.
-- **Android mobile asks at registration only**; it has no banner yet. **Android TV creates no account**
-  and shows nothing. An account invited while using only those clients stays invited until it opens
-  the website.
+- **Android mobile** asks at registration and shows the banner. **Android TV creates no account** and
+  shows nothing: an account invited while using only the television stays invited until it opens the
+  phone application or the website.
 - The invitation has no deadline, and an account may never accept. That is what "never a block" costs.
 - No proof survives the account: once deleted, nothing shows that it accepted. To revisit if legal
   requires keeping it.

@@ -77,7 +77,7 @@ installées depuis la piste de **test interne** de Google Play, sur un vrai tél
   - [ ] Hamza : accepter l'ADR 0015, se désigner administrateur en production
     ([procédure](../ops/deploy-vps.md)), compléter et publier la politique, rédiger CGU et CGV.
     Android non modifié : la fermeture des inscriptions y affiche le message générique
-- [ ] S16B-09 — acceptation des CGU par version — 90 % (demande de Hamza, 01/11, branche
+- [ ] S16B-09 — acceptation des CGU par version — 95 % (demande de Hamza, 01/11, branche
   `feat/S16B-09-terms-acceptance`, partie de `feat/S16B-08-admin-backoffice`,
   [ADR 0016](../adr/0016-terms-acceptance-by-version.md), proposé) :
   - [x] décision de Hamza : un bandeau, jamais de blocage ; une case à la publication décide si la
@@ -90,10 +90,10 @@ installées depuis la piste de **test interne** de Google Play, sur un vrai tél
   - [x] web : case à l'inscription (`/register` devient dynamique), bandeau dans `/app`, case à la
     publication ; parcours e2e `terms-acceptance.last.ts`, vérifié à l'écran sur le build de
     production local
-  - [x] Android mobile : case à l'inscription, lien vers les CGU sur le site ; tests unitaires, non
-    vérifié sur appareil
-  - [ ] Android mobile : bandeau de réacceptation. En attendant, l'invitation n'apparaît que sur le
-    site. Android TV : rien, elle ne crée pas de compte
+  - [x] Android mobile : case à l'inscription et bandeau de réacceptation, lien vers les CGU sur le
+    site ; tests unitaires, non vérifié sur appareil
+  - [ ] Android TV : aucun bandeau, elle ne crée pas de compte et ne lit pas de longs textes ; un
+    compte invité qui n'utilise que la TV le reste jusqu'à son passage sur le téléphone ou le site
   - [ ] Hamza : accepter l'ADR 0016 ; à la rédaction, mentionner cette trace dans la politique de
     confidentialité
 
