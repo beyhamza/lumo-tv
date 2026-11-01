@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { api, problemCode } from "@/lib/api/client";
@@ -40,6 +41,7 @@ const TRANSLATED_CODES = [
   "INVALID_CREDENTIALS",
   "EMAIL_ALREADY_REGISTERED",
   "REGISTRATION_CLOSED",
+  "LEGAL_VERSION_NOT_CURRENT",
   "PASSWORD_TOO_WEAK",
   "RATE_LIMITED",
   "UNAUTHENTICATED",
@@ -100,12 +102,17 @@ export async function signUp(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("display_name") ?? "").trim();
+  // Present only when terms are in force: the form draws no box otherwise.
+  const termsVersionId = String(formData.get("terms_version_id") ?? "") || null;
 
   // The same rule the form enforces before submitting (US-01): the button stays
   // disabled below ten characters. Repeated here because a disabled button is a
   // convenience, not a validation.
   if (!email) return { error: t("VALIDATION_FAILED") };
   if (password.length < 10) return { error: t("PASSWORD_TOO_WEAK") };
+  if (termsVersionId && formData.get("accept_terms") !== "on") {
+    return { error: t("termsNotAccepted") };
+  }
 
   let result;
   try {
@@ -116,6 +123,7 @@ export async function signUp(
         display_name: displayName || null,
         locale: locale as "fr" | "en",
         device: WEB_DEVICE,
+        accepted_terms_version_id: termsVersionId,
       },
     });
   } catch {
@@ -124,6 +132,8 @@ export async function signUp(
 
   if (!result.data) {
     const code = translatedCode(result.error);
+    // Other terms were published while the form was open: draw the box again, with them.
+    if (code === "LEGAL_VERSION_NOT_CURRENT") revalidatePath("/[locale]/(auth)/register", "page");
     return { error: code ? t(code) : t("generic") };
   }
 

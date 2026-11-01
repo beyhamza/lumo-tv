@@ -76,6 +76,14 @@ export default defineConfig({
       testMatch: /journey\.spec\.ts/,
       dependencies: ["setup"],
     },
+    // Last, and on its own: it publishes terms of use, which every other project's
+    // registration form and every session's shell would then show.
+    {
+      name: "terms",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /terms-acceptance\.last\.ts/,
+      dependencies: ["journey", "chromium", "mobile"],
+    },
   ],
 
   webServer: {

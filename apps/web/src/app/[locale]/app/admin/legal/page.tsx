@@ -101,6 +101,7 @@ export default async function AdminLegalPage({
                     </a>
                     <span className="text-muted-foreground text-[13px]">
                       {t(`legalStatus.${row.status}`)}
+                      {row.requires_acceptance ? ` · ${t("legalAcceptanceRequested")}` : ""}
                     </span>
                     <span className="text-muted-foreground/80 text-[13px]">
                       {format.dateTime(new Date(row.published_at ?? row.updated_at), {

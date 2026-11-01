@@ -109,6 +109,7 @@ export default async function AdminLegalVersionPage({
           {version.published_at
             ? ` · ${format.dateTime(new Date(version.published_at), { dateStyle: "long", timeStyle: "short" })}`
             : ""}
+          {version.requires_acceptance ? ` · ${t("legalAcceptanceRequested")}` : ""}
         </p>
       </div>
 
@@ -133,12 +134,30 @@ export default async function AdminLegalVersionPage({
                 </ul>
               </div>
             ) : null}
+            {/* The box belongs to the form below, by id: Cancel comes first in the
+                document, as for the other confirmations of this zone. */}
+            {version.document_type === "TERMS_OF_USE" && placeholders.length === 0 ? (
+              <label className="mt-4 flex max-w-[70ch] items-start gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  name="requires_acceptance"
+                  form="publish-form"
+                  className="accent-primary mt-0.5 size-4 flex-none"
+                />
+                <span>
+                  <span className="font-medium">{t("legalRequiresAcceptance")}</span>
+                  <span className="text-muted-foreground mt-1 block text-[13px]">
+                    {t("legalRequiresAcceptanceHint")}
+                  </span>
+                </span>
+              </label>
+            ) : null}
             <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="outline" asChild>
                 <a href={self}>{t("cancel")}</a>
               </Button>
               {placeholders.length === 0 ? (
-                <form action={publishLegalDraft}>
+                <form id="publish-form" action={publishLegalDraft}>
                   <input type="hidden" name="id" value={version.id} />
                   <Button type="submit">{t("legalPublish")}</Button>
                 </form>

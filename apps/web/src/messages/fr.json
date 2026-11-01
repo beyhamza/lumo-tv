@@ -140,7 +140,8 @@
     "toRegister": "Créer un compte",
     "toLogin": "Se connecter",
     "passwordResetDone": "Votre mot de passe a été changé. Connectez-vous avec le nouveau.",
-    "accountDeleted": "Votre compte a été supprimé, avec tout ce qui s'y rattachait. Vous pouvez en créer un nouveau à tout moment."
+    "accountDeleted": "Votre compte a été supprimé, avec tout ce qui s'y rattachait. Vous pouvez en créer un nouveau à tout moment.",
+    "acceptTerms": "J'ai lu et j'accepte les <terms>conditions générales d'utilisation</terms>."
   },
   "VerifyEmail": {
     "metaTitle": "Confirmer votre adresse email",
@@ -725,7 +726,9 @@
     "DEVICE_LIMIT_REACHED": "Ce compte a atteint son nombre maximal d'appareils.",
     "CHANNEL_NOT_FOUND": "Cette chaîne n'existe pas, ou plus.",
     "VOD_ITEM_NOT_FOUND": "Ce film n'est plus dans votre catalogue. Actualisez la liste.",
-    "EPISODE_NOT_FOUND": "Cet épisode n'est plus dans votre catalogue. Actualisez la liste."
+    "EPISODE_NOT_FOUND": "Cet épisode n'est plus dans votre catalogue. Actualisez la liste.",
+    "termsNotAccepted": "Acceptez les conditions générales d'utilisation pour créer votre compte.",
+    "LEGAL_VERSION_NOT_CURRENT": "Les conditions viennent de changer. Relisez-les, puis cochez à nouveau la case."
   },
   "NotFound": {
     "metaTitle": "Page introuvable",
@@ -993,7 +996,7 @@
     "legalSave": "Enregistrer le brouillon",
     "legalReview": "Enregistrer et relire avant publication",
     "legalPublishTitle": "Publier cette version ?",
-    "legalPublishBody": "Elle remplacera la version en vigueur sur {path}, en français et en anglais, et ne pourra plus être modifiée. Pour la corriger ensuite, il faudra publier une nouvelle version. Personne n'est invité à l'accepter à nouveau.",
+    "legalPublishBody": "Elle remplacera la version en vigueur sur {path}, en français et en anglais, et ne pourra plus être modifiée. Pour la corriger ensuite, il faudra publier une nouvelle version.",
     "legalPlaceholdersLeft": "Ces passages entre crochets restent à compléter. Annulez, corrigez-les, puis revenez à cette étape :",
     "legalPublish": "Publier",
     "legalDeleteTitle": "Supprimer ce brouillon",
@@ -1101,6 +1104,18 @@
           "answer": "Textes FR et EN, icône, image de présentation et captures sont prêts dans docs/releases/0.4.0/play/ : fiche-telephone.md, fiche-tv.md, graphismes/ et ecrans/."
         }
       ]
-    }
+    },
+    "legalAcceptanceRequested": "Acceptation demandée",
+    "legalRequiresAcceptance": "Demander aux comptes d'accepter cette version",
+    "legalRequiresAcceptanceHint": "À cocher quand les obligations changent. Laissez décoché pour une correction, une reformulation ou un changement d'informations sur l'entreprise : rien ne s'affichera pour ceux qui ont déjà accepté. Un compte qui n'a encore accepté aucune version est invité dans tous les cas."
+  },
+  "Terms": {
+    "bannerRegion": "Conditions d'utilisation",
+    "bannerMessage": "Nos conditions générales d'utilisation attendent votre accord. Prenez-en connaissance et acceptez-les quand vous le souhaitez : la lecture continue en attendant.",
+    "bannerRead": "Lire les conditions",
+    "bannerAccept": "J'accepte",
+    "bannerPending": "Enregistrement…",
+    "failed": "L'acceptation n'a pas été enregistrée. Réessayez.",
+    "changed": "Les conditions viennent de changer. Relisez-les, puis acceptez à nouveau."
   }
 }

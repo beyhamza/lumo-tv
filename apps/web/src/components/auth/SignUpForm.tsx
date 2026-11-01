@@ -20,14 +20,24 @@ const MIN_PASSWORD_LENGTH = 10;
  *
  * The same rule is enforced again in the Server Action. A disabled button is a
  * courtesy to the user, never a validation — anyone can post the form directly.
+ *
+ * `terms` is the version in force, when there is one (ADR 0016). The box follows
+ * the version: if another is published while the form is open, the action draws
+ * it again unticked, because the person has not read that one.
  */
-export function SignUpForm() {
+export function SignUpForm({
+  terms,
+}: {
+  terms: { versionId: string; href: string } | null;
+}) {
   const t = useTranslations("Auth");
   const [state, formAction] = useActionState<AuthFormState, FormData>(
     signUp,
     {},
   );
   const [password, setPassword] = useState("");
+  const [acceptedVersion, setAcceptedVersion] = useState<string | null>(null);
+  const termsAccepted = terms === null || acceptedVersion === terms.versionId;
 
   const passwordTooShort =
     password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
@@ -94,6 +104,37 @@ export function SignUpForm() {
         </p>
       </div>
 
+      {terms ? (
+        <div className="flex items-start gap-2.5">
+          <input type="hidden" name="terms_version_id" value={terms.versionId} />
+          <input
+            id="accept_terms"
+            name="accept_terms"
+            type="checkbox"
+            className="accent-primary mt-0.5 size-4 flex-none"
+            checked={termsAccepted}
+            onChange={(event) =>
+              setAcceptedVersion(event.target.checked ? terms.versionId : null)
+            }
+            required
+          />
+          <label htmlFor="accept_terms" className="text-sm">
+            {t.rich("acceptTerms", {
+              terms: (chunks) => (
+                <a
+                  href={terms.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4"
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
+          </label>
+        </div>
+      ) : null}
+
       {state?.error ? (
         <p role="alert" className="text-destructive text-sm">
           {state.error}
@@ -103,7 +144,7 @@ export function SignUpForm() {
       <SubmitButton
         label={t("submitRegister")}
         pendingLabel={t("submitting")}
-        disabled={password.length < MIN_PASSWORD_LENGTH}
+        disabled={password.length < MIN_PASSWORD_LENGTH || !termsAccepted}
       />
     </form>
   );

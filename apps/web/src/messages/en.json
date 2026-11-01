@@ -140,7 +140,8 @@
     "toRegister": "Create an account",
     "toLogin": "Sign in",
     "passwordResetDone": "Your password has been changed. Sign in with the new one.",
-    "accountDeleted": "Your account has been deleted, with everything attached to it. You can create a new one at any time."
+    "accountDeleted": "Your account has been deleted, with everything attached to it. You can create a new one at any time.",
+    "acceptTerms": "I have read and accept the <terms>terms of use</terms>."
   },
   "VerifyEmail": {
     "metaTitle": "Confirm your email address",
@@ -725,7 +726,9 @@
     "DEVICE_LIMIT_REACHED": "This account has reached its maximum number of devices.",
     "CHANNEL_NOT_FOUND": "This channel does not exist, or no longer does.",
     "VOD_ITEM_NOT_FOUND": "This film is no longer in your catalogue. Refresh the list.",
-    "EPISODE_NOT_FOUND": "This episode is no longer in your catalogue. Refresh the list."
+    "EPISODE_NOT_FOUND": "This episode is no longer in your catalogue. Refresh the list.",
+    "termsNotAccepted": "Accept the terms of use to create your account.",
+    "LEGAL_VERSION_NOT_CURRENT": "The terms have just changed. Read them again, then tick the box again."
   },
   "NotFound": {
     "metaTitle": "Page not found",
@@ -993,7 +996,7 @@
     "legalSave": "Save draft",
     "legalReview": "Save and review before publishing",
     "legalPublishTitle": "Publish this version?",
-    "legalPublishBody": "It will replace the version in force at {path}, in French and in English, and can no longer be changed. To correct it afterwards, publish a new version. Nobody is asked to accept it again.",
+    "legalPublishBody": "It will replace the version in force at {path}, in French and in English, and can no longer be changed. To correct it afterwards, publish a new version.",
     "legalPlaceholdersLeft": "These bracketed passages are still to complete. Cancel, fix them, then come back to this step:",
     "legalPublish": "Publish",
     "legalDeleteTitle": "Delete this draft",
@@ -1101,6 +1104,18 @@
           "answer": "FR and EN texts, icon, feature graphic and screenshots are ready in docs/releases/0.4.0/play/: fiche-telephone.md, fiche-tv.md, graphismes/ and ecrans/."
         }
       ]
-    }
+    },
+    "legalAcceptanceRequested": "Acceptance requested",
+    "legalRequiresAcceptance": "Ask accounts to accept this version",
+    "legalRequiresAcceptanceHint": "Tick it when obligations change. Leave it unticked for a correction, a reformulation or a change of company details: nothing appears for those who have already accepted. An account that has not accepted any version yet is invited in every case."
+  },
+  "Terms": {
+    "bannerRegion": "Terms of use",
+    "bannerMessage": "Our terms of use are waiting for your agreement. Read them and accept them whenever you like: playback carries on in the meantime.",
+    "bannerRead": "Read the terms",
+    "bannerAccept": "I accept",
+    "bannerPending": "Saving…",
+    "failed": "Your acceptance was not saved. Try again.",
+    "changed": "The terms have just changed. Read them again, then accept again."
   }
 }

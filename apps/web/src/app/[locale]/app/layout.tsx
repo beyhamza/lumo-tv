@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { SourceSwitcher } from "@/components/app/SourceSwitcher";
+import { TermsBanner } from "@/components/app/TermsBanner";
 import { Wordmark } from "@/components/site/Wordmark";
 import { hrefFor } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -102,6 +103,7 @@ export default async function AppLayout({
   const session = await requireSession();
   const t = await getTranslations("App");
   const nav = await getTranslations("Nav");
+  const termsLabels = await getTranslations("Terms");
   const pathname = (await headers()).get(PATHNAME_HEADER) ?? "";
 
   // The display name, and nothing else from the profile. `fetched` keeps an
@@ -113,10 +115,18 @@ export default async function AppLayout({
   // Resolved once per request and shared with the pages that need it
   // (`loadActiveSource` is memoised): the rail and, say, Favourites must not
   // disagree about which source is active.
-  const [me, activeSource] = await Promise.all([
+  //
+  // The terms are an invitation and never a condition (ADR 0016): an API that does
+  // not answer simply draws no banner.
+  const [me, activeSource, terms] = await Promise.all([
     fetched(() => api(session.accessToken).GET("/me", {})),
     loadActiveSource(session.accessToken, session.userId),
+    fetched(() => api(session.accessToken).GET("/me/terms-acceptance", {})),
   ]);
+  const termsToAccept =
+    terms.state === "ok" && terms.data.acceptance_required
+      ? (terms.data.current_version_id ?? null)
+      : null;
   const displayName =
     (me.state === "ok" ? me.data.display_name : null) ?? t("accountCardTitle");
   const initial = (
@@ -252,6 +262,19 @@ export default async function AppLayout({
       </aside>
 
       <main id="main" className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-11 lg:py-9">
+        {termsToAccept ? (
+          <TermsBanner
+            versionId={termsToAccept}
+            termsHref={hrefFor(locale as Locale, "/terms")}
+            labels={{
+              region: termsLabels("bannerRegion"),
+              message: termsLabels("bannerMessage"),
+              read: termsLabels("bannerRead"),
+              accept: termsLabels("bannerAccept"),
+              pending: termsLabels("bannerPending"),
+            }}
+          />
+        ) : null}
         {/* `AppError` only, for `error.tsx`: the one client component of this
             zone, drawn when a page throws (BUG-S11-06-03). Three strings, not
             the zone's messages. */}

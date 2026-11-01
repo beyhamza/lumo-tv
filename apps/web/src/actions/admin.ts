@@ -161,6 +161,7 @@ export async function publishLegalDraft(formData: FormData): Promise<void> {
       } else {
         const { data, error } = await client.POST("/admin/legal/versions/{id}/publish", {
           params: { path: { id } },
+          body: { requires_acceptance: formData.get("requires_acceptance") === "on" },
         });
         if (data) {
           refreshPublicPages();

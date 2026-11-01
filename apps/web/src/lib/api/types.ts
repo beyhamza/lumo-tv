@@ -40,6 +40,7 @@ export type RecentChannel = components["schemas"]["RecentChannel"];
 export type Device = components["schemas"]["Device"];
 export type LegalDocumentType = components["schemas"]["LegalDocumentType"];
 export type LegalDocumentVersion = components["schemas"]["LegalDocumentVersion"];
+export type TermsAcceptanceStatus = components["schemas"]["TermsAcceptanceStatus"];
 export type DeviceRegistration = components["schemas"]["DeviceRegistration"];
 export type Platform = components["schemas"]["Platform"];
 export type Entitlement = components["schemas"]["Entitlement"];
