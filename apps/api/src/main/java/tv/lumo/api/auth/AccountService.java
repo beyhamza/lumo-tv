@@ -15,6 +15,7 @@ import tv.lumo.api.generated.model.DeviceRegistration;
 import tv.lumo.api.generated.model.ErrorCode;
 import tv.lumo.api.generated.model.LoginRequest;
 import tv.lumo.api.generated.model.RegisterRequest;
+import tv.lumo.api.legal.TermsAcceptanceService;
 import tv.lumo.api.settings.AppSettingsRepository;
 import tv.lumo.api.shared.error.ApiException;
 
@@ -53,6 +54,7 @@ public class AccountService {
     private final AccountMailer mail;
     private final EntitlementService entitlements;
     private final AppSettingsRepository settings;
+    private final TermsAcceptanceService termsAcceptance;
 
     public AccountService(UserRepository users,
                           OAuthIdentityRepository oauthIdentities,
@@ -63,7 +65,8 @@ public class AccountService {
                           SessionService sessions,
                           AccountMailer mail,
                           EntitlementService entitlements,
-                          AppSettingsRepository settings) {
+                          AppSettingsRepository settings,
+                          TermsAcceptanceService termsAcceptance) {
         this.users = users;
         this.oauthIdentities = oauthIdentities;
         this.devices = devices;
@@ -74,11 +77,16 @@ public class AccountService {
         this.mail = mail;
         this.entitlements = entitlements;
         this.settings = settings;
+        this.termsAcceptance = termsAcceptance;
     }
 
     @Transactional
     public AuthSession register(RegisterRequest request) {
         requireRegistrationOpen();
+        UUID acceptedTerms = request.getAcceptedTermsVersionId();
+        if (acceptedTerms != null) {
+            termsAcceptance.requireCurrent(acceptedTerms);
+        }
         String email = normaliseEmail(request.getEmail());
         requireStrongPassword(request.getPassword());
 
@@ -98,6 +106,9 @@ public class AccountService {
                 passwords.hash(request.getPassword()),
                 request.getDisplayName(),
                 request.getLocale() == null ? "en" : request.getLocale().getValue());
+        if (acceptedTerms != null) {
+            termsAcceptance.accept(user.id(), acceptedTerms);
+        }
 
         UUID deviceId = linkDevice(user.id(), request.getDevice());
         sendVerificationEmail(user);

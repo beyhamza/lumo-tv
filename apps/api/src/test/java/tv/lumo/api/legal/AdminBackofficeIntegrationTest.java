@@ -53,6 +53,7 @@ class AdminBackofficeIntegrationTest extends PostgresIntegrationTest {
 
     @BeforeEach
     void accounts() {
+        jdbc.sql("DELETE FROM legal_acceptance").update();
         jdbc.sql("DELETE FROM legal_document_version").update();
         jdbc.sql("UPDATE app_settings SET support_email = NULL, registration_open = true").update();
 

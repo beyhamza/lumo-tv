@@ -9,13 +9,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
+import tv.lumo.api.auth.CurrentUser;
 import tv.lumo.api.generated.api.LegalApi;
+import tv.lumo.api.generated.model.AcceptTermsRequest;
 import tv.lumo.api.generated.model.CreateLegalDraftRequest;
 import tv.lumo.api.generated.model.ErrorCode;
 import tv.lumo.api.generated.model.LegalDocumentType;
 import tv.lumo.api.generated.model.LegalDocumentVersion;
 import tv.lumo.api.generated.model.LegalDocumentVersionList;
 import tv.lumo.api.generated.model.LegalVersionStatus;
+import tv.lumo.api.generated.model.PublishLegalDraftRequest;
+import tv.lumo.api.generated.model.TermsAcceptanceStatus;
 import tv.lumo.api.generated.model.UpdateLegalDraftRequest;
 import tv.lumo.api.legal.LegalVersionRepository.LegalContent;
 import tv.lumo.api.legal.LegalVersionRepository.LegalVersionRow;
@@ -25,8 +29,9 @@ import tv.lumo.api.shared.error.ApiException;
  * Implements the generated {@code LegalApi}: versioned legal documents (ADR 0015).
  *
  * <p>{@code GET /legal/{document_type}} is public and only ever reads the version
- * in force. Everything else sits under {@code /admin}, which
- * {@code SecurityConfig} closes before any of these methods can run.
+ * in force. {@code /me/terms-acceptance} is about the caller (ADR 0016). Everything
+ * else sits under {@code /admin}, which {@code SecurityConfig} closes before any of
+ * these methods can run.
  */
 @RestController
 public class LegalController implements LegalApi {
@@ -34,9 +39,23 @@ public class LegalController implements LegalApi {
     private static final Logger log = LoggerFactory.getLogger(LegalController.class);
 
     private final LegalVersionRepository versions;
+    private final TermsAcceptanceService acceptances;
 
-    public LegalController(LegalVersionRepository versions) {
+    public LegalController(LegalVersionRepository versions, TermsAcceptanceService acceptances) {
         this.versions = versions;
+        this.acceptances = acceptances;
+    }
+
+    @Override
+    public ResponseEntity<TermsAcceptanceStatus> getTermsAcceptance() {
+        return ResponseEntity.ok(acceptances.statusOf(CurrentUser.requireUserId()));
+    }
+
+    @Override
+    public ResponseEntity<TermsAcceptanceStatus> acceptTerms(AcceptTermsRequest request) {
+        UUID userId = CurrentUser.requireUserId();
+        acceptances.accept(userId, request.getVersionId());
+        return ResponseEntity.ok(acceptances.statusOf(userId));
     }
 
     @Override
@@ -102,7 +121,7 @@ public class LegalController implements LegalApi {
      */
     @Override
     @Transactional
-    public ResponseEntity<LegalDocumentVersion> publishLegalDraft(UUID id) {
+    public ResponseEntity<LegalDocumentVersion> publishLegalDraft(UUID id, PublishLegalDraftRequest request) {
         LegalVersionRow draft = versions.findByIdForUpdate(id)
                 .orElseThrow(() -> notFound());
         if (!LegalVersionStatus.DRAFT.getValue().equals(draft.status())) {
@@ -114,9 +133,14 @@ public class LegalController implements LegalApi {
         }
 
         String documentType = draft.documentType();
+        boolean requiresAcceptance = request != null && Boolean.TRUE.equals(request.getRequiresAcceptance());
+        if (requiresAcceptance && !LegalDocumentType.TERMS_OF_USE.getValue().equals(documentType)) {
+            throw ApiException.unprocessable(ErrorCode.LEGAL_ACCEPTANCE_NOT_APPLICABLE,
+                    "Only the terms of use can ask for acceptance");
+        }
         int number = versions.nextVersionNumber(documentType);
         versions.archivePublished(documentType);
-        versions.publish(id, number);
+        versions.publish(id, number, requiresAcceptance);
         log.info("Legal document {} published as version {}", documentType, number);
         return ResponseEntity.ok(toApi(require(id)));
     }
@@ -149,6 +173,7 @@ public class LegalController implements LegalApi {
                 LegalVersionStatus.fromValue(row.status()),
                 content.titleFr(), content.titleEn(),
                 content.bodyFr(), content.bodyEn(),
+                row.requiresAcceptance(),
                 row.createdAt(), row.updatedAt());
         version.setVersion(row.version());
         version.setChangeSummary(content.changeSummary());

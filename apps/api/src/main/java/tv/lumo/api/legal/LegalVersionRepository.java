@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -21,7 +22,7 @@ public class LegalVersionRepository {
 
     private static final String COLUMNS = """
             id, document_type, status, version, title_fr, title_en, body_fr, body_en,
-            change_summary, published_at, created_at, updated_at
+            change_summary, requires_acceptance, published_at, created_at, updated_at
             """;
 
     private final JdbcClient jdbc;
@@ -128,16 +129,32 @@ public class LegalVersionRepository {
                 .single();
     }
 
-    public void publish(UUID id, int version) {
+    public void publish(UUID id, int version, boolean requiresAcceptance) {
         jdbc.sql("""
                 UPDATE legal_document_version
                    SET status = 'PUBLISHED', version = :version,
+                       requires_acceptance = :requiresAcceptance,
                        published_at = now(), updated_at = now()
                  WHERE id = :id AND status = 'DRAFT'
                 """)
                 .param("id", id)
                 .param("version", version)
+                .param("requiresAcceptance", requiresAcceptance)
                 .update();
+    }
+
+    /** The most recent version published asking accounts to accept it, archived or in force. */
+    public OptionalInt latestRequiringAcceptance(String documentType) {
+        Integer version = jdbc.sql("""
+                SELECT MAX(version)
+                  FROM legal_document_version
+                 WHERE document_type = :type AND requires_acceptance
+                """)
+                .param("type", documentType)
+                .query(Integer.class)
+                .optional()
+                .orElse(null);
+        return version == null ? OptionalInt.empty() : OptionalInt.of(version);
     }
 
     private static LegalVersionRow map(ResultSet rs, int rowNum) throws SQLException {
@@ -152,6 +169,7 @@ public class LegalVersionRepository {
                         rs.getString("body_fr"),
                         rs.getString("body_en"),
                         rs.getString("change_summary")),
+                rs.getBoolean("requires_acceptance"),
                 rs.getObject("published_at", OffsetDateTime.class),
                 rs.getObject("created_at", OffsetDateTime.class),
                 rs.getObject("updated_at", OffsetDateTime.class));
@@ -164,6 +182,7 @@ public class LegalVersionRepository {
             String status,
             Integer version,
             LegalContent content,
+            boolean requiresAcceptance,
             OffsetDateTime publishedAt,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt
