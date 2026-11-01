@@ -28,6 +28,10 @@
     <string name="feature_auth_sign_up_submit">Create my account</string>
     <string name="feature_auth_accept_terms">I have read and accept the terms of use.</string>
     <string name="feature_auth_read_terms">Read the terms of use</string>
+    <string name="feature_auth_terms_banner_message">Our terms of use are waiting for your agreement. Accept them whenever you like: playback carries on in the meantime.</string>
+    <string name="feature_auth_terms_banner_accept">I accept</string>
+    <string name="feature_auth_terms_banner_failed">Your acceptance was not saved. Try again.</string>
+    <string name="feature_auth_terms_banner_changed">The terms have just changed. Read them again, then accept again.</string>
     <string name="feature_auth_error_terms_changed">The terms have just changed. Read them again, then tick the box again.</string>
     <string name="feature_auth_have_account">Already have an account? Sign in</string>
 

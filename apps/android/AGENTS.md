@@ -280,7 +280,7 @@ Le scaffolding s'arrête volontairement là où le sprint 1 commence.
 - `core:database` n'a pas de `RemoteMediator` : le cache existe, ce qui le
   remplit reste à écrire (US-08).
 - `LUMO_ACTIVATION_URL` est lu par `feature:settings` (lien d'appairage, guides
-  web). `LUMO_GOOGLE_WEB_CLIENT_ID` n'existe plus : le bouton Google a quitté
+  web) et `feature:auth` (lien vers les CGU, S16B-09). `LUMO_GOOGLE_WEB_CLIENT_ID` n'existe plus : le bouton Google a quitté
   les écrans avec le périmètre 0.2.0 (US-025), le code serveur reste une dette
   documentée (`docs/backlog/dette.md` §1).
 - Tests instrumentés : focus TV (`feature:live`, `feature:search`) et migrations Room

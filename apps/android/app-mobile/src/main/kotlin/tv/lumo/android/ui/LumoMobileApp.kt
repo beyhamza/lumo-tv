@@ -31,6 +31,7 @@ import tv.lumo.android.core.designsystem.component.LumoMobileNavBar
 import tv.lumo.android.core.designsystem.component.LumoMobileSectionTabs
 import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.feature.auth.TermsBannerMobile
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.search.SearchDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
@@ -104,6 +105,12 @@ fun LumoMobileApp(
         modifier = Modifier.fillMaxSize(),
     ) { contentPadding ->
         Column(modifier = Modifier.padding(contentPadding)) {
+            // The invitation to accept the terms (ADR 0016), and only that: it
+            // covers nothing, and never sits across a picture.
+            if (startState != AppStart.SignedOut && currentRoute !in PLAYER_ROUTES) {
+                TermsBannerMobile()
+            }
+
             // The source being browsed, above every section (US-018). Placed
             // here and written in `feature:source`: the shell decides where it
             // goes and what a change of source does to the back stack, and

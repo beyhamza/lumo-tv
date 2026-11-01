@@ -18,6 +18,10 @@
     <string name="feature_auth_sign_up_submit">Créer mon compte</string>
     <string name="feature_auth_accept_terms">J\'ai lu et j\'accepte les conditions générales d\'utilisation.</string>
     <string name="feature_auth_read_terms">Lire les conditions d\'utilisation</string>
+    <string name="feature_auth_terms_banner_message">Nos conditions générales d\'utilisation attendent votre accord. Acceptez-les quand vous le souhaitez : la lecture continue en attendant.</string>
+    <string name="feature_auth_terms_banner_accept">J\'accepte</string>
+    <string name="feature_auth_terms_banner_failed">L\'acceptation n\'a pas été enregistrée. Réessayez.</string>
+    <string name="feature_auth_terms_banner_changed">Les conditions viennent de changer. Relisez-les, puis acceptez à nouveau.</string>
     <string name="feature_auth_error_terms_changed">Les conditions viennent de changer. Relisez-les, puis cochez à nouveau la case.</string>
     <string name="feature_auth_have_account">Vous avez déjà un compte ? Se connecter</string>
 

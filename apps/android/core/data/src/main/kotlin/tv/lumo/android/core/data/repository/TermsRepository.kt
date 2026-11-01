@@ -6,16 +6,18 @@ import javax.inject.Singleton
 import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.internal.ApiCaller
+import tv.lumo.android.core.data.map
 import tv.lumo.android.network.generated.api.LegalApi
+import tv.lumo.android.network.generated.model.AcceptTermsRequest
 import tv.lumo.android.network.generated.model.ErrorCode
 import tv.lumo.android.network.generated.model.LegalDocumentType
+import tv.lumo.android.network.generated.model.TermsAcceptanceStatus
 
 /**
- * The terms of use, as far as creating an account needs them (ADR 0016).
+ * The terms of use, as far as this application deals with them (ADR 0016).
  *
- * Only the identifier of the version in force: the text is read on the website,
- * where it is rendered. Accepting a later version from this application is not
- * done yet (`docs/backlog/sprint-16-bis.md`, S16B-09).
+ * Only identifiers: the text is read on the website, where it is rendered. Whether
+ * to invite an account is the server's answer, never worked out here.
  */
 @Singleton
 class TermsRepository @Inject internal constructor(
@@ -38,4 +40,15 @@ class TermsRepository @Inject internal constructor(
             }
         }
     }
+
+    /** The version this account is invited to accept, or a success holding null when none is. */
+    suspend fun versionToAccept(): LumoResult<UUID?> =
+        calls.call { legal.getTermsAcceptance() }.map { it.versionToAccept() }
+
+    /** @return what is left to accept afterwards, by the same reading as [versionToAccept]. */
+    suspend fun accept(versionId: UUID): LumoResult<UUID?> =
+        calls.call { legal.acceptTerms(AcceptTermsRequest(versionId)) }.map { it.versionToAccept() }
+
+    private fun TermsAcceptanceStatus.versionToAccept(): UUID? =
+        if (acceptanceRequired) currentVersionId else null
 }
