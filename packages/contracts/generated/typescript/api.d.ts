@@ -21,6 +21,9 @@ export interface paths {
          *     Responses for an already-registered email are constant-time with respect
          *     to an unknown email: the implementation must not leak account existence
          *     through response latency (US-01).
+         *
+         *     `accepted_terms_version_id` records the acceptance of the terms of use
+         *     with the account (ADR 0016).
          */
         post: operations["register"];
         delete?: never;
@@ -1472,8 +1475,41 @@ export interface paths {
          *     moves the previous published version of the document to `ARCHIVED`, in
          *     one transaction. A title or a body missing in either language answers
          *     `422 LEGAL_VERSION_INCOMPLETE`: FR and EN go out together.
+         *
+         *     `requires_acceptance` decides whether this version asks accounts to
+         *     accept again. It is fixed by publishing, and only the terms of use take
+         *     it: on another document it answers `422 LEGAL_ACCEPTANCE_NOT_APPLICABLE`.
          */
         post: operations["publishLegalDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/terms-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where the account stands with the terms of use
+         * @description Whether to invite this account to accept the terms of use, computed by
+         *     the server (ADR 0016). **It never blocks anything**: no other endpoint
+         *     looks at this state.
+         */
+        get: operations["getTermsAcceptance"];
+        put?: never;
+        /**
+         * Accept the terms of use in force
+         * @description Names the version the user read: if another has been published since,
+         *     answers `409 LEGAL_VERSION_NOT_CURRENT` rather than record an acceptance
+         *     of a text they have not seen. Accepting the same version again changes
+         *     nothing and keeps the first date.
+         */
+        post: operations["acceptTerms"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1660,7 +1696,7 @@ export interface components {
          *       second: removing something, or upgrading.
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "ACCESS_TOKEN_EXPIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "EMAIL_ALREADY_REGISTERED" | "INVALID_CREDENTIALS" | "PASSWORD_TOO_WEAK" | "OAUTH_TOKEN_INVALID" | "VERIFICATION_TOKEN_INVALID" | "VERIFICATION_TOKEN_EXPIRED" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "DEVICE_NOT_FOUND" | "AUTHORIZATION_PENDING" | "SLOW_DOWN" | "ACCESS_DENIED" | "EXPIRED_TOKEN" | "DEVICE_CODE_NOT_FOUND" | "DEVICE_CODE_EXPIRED" | "DEVICE_CODE_ALREADY_USED" | "SOURCE_NOT_FOUND" | "SOURCE_NOT_READY" | "SOURCE_SYNC_IN_PROGRESS" | "SOURCE_SYNC_RATE_LIMITED" | "SOURCE_UNREACHABLE" | "SOURCE_AUTH_FAILED" | "SOURCE_EXPIRED" | "SOURCE_MAX_CONNECTIONS" | "SOURCE_INVALID_FORMAT" | "SOURCE_EMPTY" | "SOURCE_TOO_LARGE" | "CHANNEL_NOT_FOUND" | "VOD_ITEM_NOT_FOUND" | "SERIES_NOT_FOUND" | "EPISODE_NOT_FOUND" | "FAVORITE_NOT_FOUND" | "FAVORITE_ALREADY_EXISTS" | "FAVORITE_GROUP_NOT_FOUND" | "FAVORITE_GROUP_ALREADY_EXISTS" | "FAVORITE_GROUP_NOT_DELETABLE" | "WATCHLIST_ITEM_NOT_FOUND" | "IDEMPOTENCY_KEY_REUSED" | "EPG_WINDOW_TOO_LARGE" | "SOURCE_LIMIT_REACHED" | "DEVICE_LIMIT_REACHED" | "ALREADY_SUBSCRIBED" | "BILLING_CUSTOMER_NOT_FOUND" | "REGISTRATION_CLOSED" | "LEGAL_DOCUMENT_NOT_PUBLISHED" | "LEGAL_VERSION_NOT_FOUND" | "LEGAL_DRAFT_ALREADY_EXISTS" | "LEGAL_VERSION_NOT_DRAFT" | "LEGAL_VERSION_INCOMPLETE";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "ACCESS_TOKEN_EXPIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "EMAIL_ALREADY_REGISTERED" | "INVALID_CREDENTIALS" | "PASSWORD_TOO_WEAK" | "OAUTH_TOKEN_INVALID" | "VERIFICATION_TOKEN_INVALID" | "VERIFICATION_TOKEN_EXPIRED" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "REFRESH_TOKEN_INVALID" | "REFRESH_TOKEN_REUSED" | "DEVICE_NOT_FOUND" | "AUTHORIZATION_PENDING" | "SLOW_DOWN" | "ACCESS_DENIED" | "EXPIRED_TOKEN" | "DEVICE_CODE_NOT_FOUND" | "DEVICE_CODE_EXPIRED" | "DEVICE_CODE_ALREADY_USED" | "SOURCE_NOT_FOUND" | "SOURCE_NOT_READY" | "SOURCE_SYNC_IN_PROGRESS" | "SOURCE_SYNC_RATE_LIMITED" | "SOURCE_UNREACHABLE" | "SOURCE_AUTH_FAILED" | "SOURCE_EXPIRED" | "SOURCE_MAX_CONNECTIONS" | "SOURCE_INVALID_FORMAT" | "SOURCE_EMPTY" | "SOURCE_TOO_LARGE" | "CHANNEL_NOT_FOUND" | "VOD_ITEM_NOT_FOUND" | "SERIES_NOT_FOUND" | "EPISODE_NOT_FOUND" | "FAVORITE_NOT_FOUND" | "FAVORITE_ALREADY_EXISTS" | "FAVORITE_GROUP_NOT_FOUND" | "FAVORITE_GROUP_ALREADY_EXISTS" | "FAVORITE_GROUP_NOT_DELETABLE" | "WATCHLIST_ITEM_NOT_FOUND" | "IDEMPOTENCY_KEY_REUSED" | "EPG_WINDOW_TOO_LARGE" | "SOURCE_LIMIT_REACHED" | "DEVICE_LIMIT_REACHED" | "ALREADY_SUBSCRIBED" | "BILLING_CUSTOMER_NOT_FOUND" | "REGISTRATION_CLOSED" | "LEGAL_DOCUMENT_NOT_PUBLISHED" | "LEGAL_VERSION_NOT_FOUND" | "LEGAL_DRAFT_ALREADY_EXISTS" | "LEGAL_VERSION_NOT_DRAFT" | "LEGAL_VERSION_INCOMPLETE" | "LEGAL_VERSION_NOT_CURRENT" | "LEGAL_ACCEPTANCE_NOT_APPLICABLE";
         /**
          * @description UI language. FR and EN are supported from the first screen.
          * @enum {string}
@@ -1875,6 +1911,14 @@ export interface components {
             /** @description Defaults to the `Accept-Language` header, then to `en`. */
             locale?: components["schemas"]["Locale"];
             device: components["schemas"]["DeviceRegistration"];
+            /**
+             * Format: uuid
+             * @description The version of the terms of use the user ticked. Must be the one in
+             *     force, or `409 LEGAL_VERSION_NOT_CURRENT`. Without it the account is
+             *     still created, and `GET /me/terms-acceptance` asks it to accept: a
+             *     client older than this field keeps working (ADR 0016).
+             */
+            accepted_terms_version_id?: string | null;
         };
         LoginRequest: {
             /** Format: email */
@@ -2086,6 +2130,12 @@ export interface components {
             body_en: string;
             /** @description What changed from the previous version. */
             change_summary?: string | null;
+            /**
+             * @description Whether publishing this version asked accounts to accept the terms
+             *     again. False on a draft, and on a correction that changes no
+             *     obligation (ADR 0016).
+             */
+            requires_acceptance: boolean;
             /** Format: date-time */
             published_at?: string | null;
             /** Format: date-time */
@@ -2095,6 +2145,46 @@ export interface components {
         };
         LegalDocumentVersionList: {
             items: components["schemas"]["LegalDocumentVersion"][];
+        };
+        PublishLegalDraftRequest: {
+            /**
+             * @description Ask accounts to accept this version of the terms of use. Leave it
+             *     off for a correction, a reformulation or a change of company details.
+             * @default false
+             */
+            requires_acceptance: boolean;
+        };
+        AcceptTermsRequest: {
+            /**
+             * Format: uuid
+             * @description The version the user read, as `GET /me/terms-acceptance` gave it.
+             */
+            version_id: string;
+        };
+        TermsAcceptanceStatus: {
+            /**
+             * @description True when terms are in force and the account either never accepted
+             *     any version, or last accepted one older than the latest version
+             *     published with `requires_acceptance`.
+             */
+            acceptance_required: boolean;
+            /**
+             * Format: uuid
+             * @description The version in force. Null while no terms have been published.
+             */
+            current_version_id?: string | null;
+            /** Format: int32 */
+            current_version?: number | null;
+            /**
+             * Format: int32
+             * @description The most recent version this account accepted, if any.
+             */
+            accepted_version?: number | null;
+            /**
+             * Format: date-time
+             * @description When it accepted `accepted_version`.
+             */
+            accepted_at?: string | null;
         };
         /** @description Replaces the whole content of the draft. Texts may be empty until publishing. */
         UpdateLegalDraftRequest: {
@@ -3857,8 +3947,10 @@ export interface operations {
                 };
             };
             /**
-             * @description An account already exists for this email (`EMAIL_ALREADY_REGISTERED`).
-             *     The client invites the user to sign in or reset their password.
+             * @description An account already exists for this email (`EMAIL_ALREADY_REGISTERED`):
+             *     the client invites the user to sign in or reset their password. Or
+             *     the terms the user accepted are no longer the ones in force
+             *     (`LEGAL_VERSION_NOT_CURRENT`): the client shows them again.
              */
             409: {
                 headers: {
@@ -6149,7 +6241,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublishLegalDraftRequest"];
+            };
+        };
         responses: {
             /** @description The version now in force. */
             200: {
@@ -6164,8 +6260,68 @@ export interface operations {
             403: components["responses"]["AdminOnly"];
             404: components["responses"]["LegalVersionNotFound"];
             409: components["responses"]["LegalVersionNotDraft"];
-            /** @description A title or a body is empty (`LEGAL_VERSION_INCOMPLETE`). */
+            /**
+             * @description A title or a body is empty (`LEGAL_VERSION_INCOMPLETE`), or
+             *     `requires_acceptance` on a document other than the terms of use
+             *     (`LEGAL_ACCEPTANCE_NOT_APPLICABLE`).
+             */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getTermsAcceptance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account's standing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsAcceptanceStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    acceptTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptTermsRequest"];
+            };
+        };
+        responses: {
+            /** @description The account's standing after accepting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsAcceptanceStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description This version is not the one in force (`LEGAL_VERSION_NOT_CURRENT`). */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -19,6 +19,7 @@ src/main/kotlin/tv/lumo/android/network/generated/infrastructure/ResponseExt.kt
 src/main/kotlin/tv/lumo/android/network/generated/infrastructure/Serializer.kt
 src/main/kotlin/tv/lumo/android/network/generated/infrastructure/URIAdapter.kt
 src/main/kotlin/tv/lumo/android/network/generated/infrastructure/UUIDAdapter.kt
+src/main/kotlin/tv/lumo/android/network/generated/model/AcceptTermsRequest.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/AddFavoriteRequest.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/AddWatchlistItemRequest.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/AppSettings.kt
@@ -80,6 +81,7 @@ src/main/kotlin/tv/lumo/android/network/generated/model/PlaybackProgressPage.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/Problem.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/ProgressItemType.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/PublicConfig.kt
+src/main/kotlin/tv/lumo/android/network/generated/model/PublishLegalDraftRequest.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/RecentChannel.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/RecentChannelList.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/RecordRecentChannelRequest.kt
@@ -96,6 +98,7 @@ src/main/kotlin/tv/lumo/android/network/generated/model/SourceKind.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/SourceList.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/SourceStatus.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/SyncStep.kt
+src/main/kotlin/tv/lumo/android/network/generated/model/TermsAcceptanceStatus.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/TokenPair.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/UpdateAppSettingsRequest.kt
 src/main/kotlin/tv/lumo/android/network/generated/model/UpdateFavoriteGroupRequest.kt

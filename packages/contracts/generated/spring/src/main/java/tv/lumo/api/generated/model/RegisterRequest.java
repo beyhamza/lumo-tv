@@ -5,6 +5,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.UUID;
 import org.springframework.lang.Nullable;
 import tv.lumo.api.generated.model.DeviceRegistration;
 import tv.lumo.api.generated.model.Locale;
@@ -32,6 +33,8 @@ public class RegisterRequest {
   private @Nullable Locale locale;
 
   private DeviceRegistration device;
+
+  private @Nullable UUID acceptedTermsVersionId = null;
 
   public RegisterRequest() {
     super();
@@ -141,6 +144,25 @@ public class RegisterRequest {
     this.device = device;
   }
 
+  public RegisterRequest acceptedTermsVersionId(@Nullable UUID acceptedTermsVersionId) {
+    this.acceptedTermsVersionId = acceptedTermsVersionId;
+    return this;
+  }
+
+  /**
+   * The version of the terms of use the user ticked. Must be the one in force, or `409 LEGAL_VERSION_NOT_CURRENT`. Without it the account is still created, and `GET /me/terms-acceptance` asks it to accept: a client older than this field keeps working (ADR 0016). 
+   * @return acceptedTermsVersionId
+   */
+  @Valid 
+  @JsonProperty("accepted_terms_version_id")
+  public @Nullable UUID getAcceptedTermsVersionId() {
+    return acceptedTermsVersionId;
+  }
+
+  public void setAcceptedTermsVersionId(@Nullable UUID acceptedTermsVersionId) {
+    this.acceptedTermsVersionId = acceptedTermsVersionId;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -154,12 +176,13 @@ public class RegisterRequest {
         Objects.equals(this.password, registerRequest.password) &&
         Objects.equals(this.displayName, registerRequest.displayName) &&
         Objects.equals(this.locale, registerRequest.locale) &&
-        Objects.equals(this.device, registerRequest.device);
+        Objects.equals(this.device, registerRequest.device) &&
+        Objects.equals(this.acceptedTermsVersionId, registerRequest.acceptedTermsVersionId);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(email, password, displayName, locale, device);
+    return Objects.hash(email, password, displayName, locale, device, acceptedTermsVersionId);
   }
 
   @Override
@@ -171,6 +194,7 @@ public class RegisterRequest {
     sb.append("    displayName: ").append(toIndentedString(displayName)).append("\n");
     sb.append("    locale: ").append(toIndentedString(locale)).append("\n");
     sb.append("    device: ").append(toIndentedString(device)).append("\n");
+    sb.append("    acceptedTermsVersionId: ").append(toIndentedString(acceptedTermsVersionId)).append("\n");
     sb.append("}");
     return sb.toString();
   }

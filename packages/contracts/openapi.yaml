@@ -127,6 +127,9 @@ paths:
         Responses for an already-registered email are constant-time with respect
         to an unknown email: the implementation must not leak account existence
         through response latency (US-01).
+
+        `accepted_terms_version_id` records the acceptance of the terms of use
+        with the account (ADR 0016).
       security: []
       requestBody:
         required: true
@@ -149,8 +152,10 @@ paths:
               schema: { $ref: '#/components/schemas/Problem' }
         '409':
           description: |
-            An account already exists for this email (`EMAIL_ALREADY_REGISTERED`).
-            The client invites the user to sign in or reset their password.
+            An account already exists for this email (`EMAIL_ALREADY_REGISTERED`):
+            the client invites the user to sign in or reset their password. Or
+            the terms the user accepted are no longer the ones in force
+            (`LEGAL_VERSION_NOT_CURRENT`): the client shows them again.
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -2487,6 +2492,16 @@ paths:
         moves the previous published version of the document to `ARCHIVED`, in
         one transaction. A title or a body missing in either language answers
         `422 LEGAL_VERSION_INCOMPLETE`: FR and EN go out together.
+
+        `requires_acceptance` decides whether this version asks accounts to
+        accept again. It is fixed by publishing, and only the terms of use take
+        it: on another document it answers `422 LEGAL_ACCEPTANCE_NOT_APPLICABLE`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishLegalDraftRequest'
       responses:
         '200':
           description: The version now in force.
@@ -2499,7 +2514,57 @@ paths:
         '404': { $ref: '#/components/responses/LegalVersionNotFound' }
         '409': { $ref: '#/components/responses/LegalVersionNotDraft' }
         '422':
-          description: A title or a body is empty (`LEGAL_VERSION_INCOMPLETE`).
+          description: |
+            A title or a body is empty (`LEGAL_VERSION_INCOMPLETE`), or
+            `requires_acceptance` on a document other than the terms of use
+            (`LEGAL_ACCEPTANCE_NOT_APPLICABLE`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /me/terms-acceptance:
+    get:
+      tags: [legal]
+      operationId: getTermsAcceptance
+      summary: Where the account stands with the terms of use
+      description: |
+        Whether to invite this account to accept the terms of use, computed by
+        the server (ADR 0016). **It never blocks anything**: no other endpoint
+        looks at this state.
+      responses:
+        '200':
+          description: The account's standing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermsAcceptanceStatus'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [legal]
+      operationId: acceptTerms
+      summary: Accept the terms of use in force
+      description: |
+        Names the version the user read: if another has been published since,
+        answers `409 LEGAL_VERSION_NOT_CURRENT` rather than record an acceptance
+        of a text they have not seen. Accepting the same version again changes
+        nothing and keeps the first date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptTermsRequest'
+      responses:
+        '200':
+          description: The account's standing after accepting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermsAcceptanceStatus'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: This version is not the one in force (`LEGAL_VERSION_NOT_CURRENT`).
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -2939,6 +3004,8 @@ components:
         - LEGAL_DRAFT_ALREADY_EXISTS
         - LEGAL_VERSION_NOT_DRAFT
         - LEGAL_VERSION_INCOMPLETE
+        - LEGAL_VERSION_NOT_CURRENT
+        - LEGAL_ACCEPTANCE_NOT_APPLICABLE
 
     # ---- enums -------------------------------------------------------------
 
@@ -3197,6 +3264,15 @@ components:
           description: Defaults to the `Accept-Language` header, then to `en`.
         device:
           $ref: '#/components/schemas/DeviceRegistration'
+        accepted_terms_version_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: |
+            The version of the terms of use the user ticked. Must be the one in
+            force, or `409 LEGAL_VERSION_NOT_CURRENT`. Without it the account is
+            still created, and `GET /me/terms-acceptance` asks it to accept: a
+            client older than this field keeps working (ADR 0016).
 
     LoginRequest:
       type: object
@@ -3481,7 +3557,7 @@ components:
         One version of a legal document. Bodies are Markdown, limited to what
         the site renders: `##` and `###` headings, `-` lists, `**bold**` and
         `[links](https://…)`. HTML is shown as text.
-      required: [id, document_type, status, title_fr, title_en, body_fr, body_en, created_at, updated_at]
+      required: [id, document_type, status, title_fr, title_en, body_fr, body_en, requires_acceptance, created_at, updated_at]
       properties:
         id:
           type: string
@@ -3507,6 +3583,12 @@ components:
           type: string
           nullable: true
           description: What changed from the previous version.
+        requires_acceptance:
+          type: boolean
+          description: |
+            Whether publishing this version asked accounts to accept the terms
+            again. False on a draft, and on a correction that changes no
+            obligation (ADR 0016).
         published_at:
           type: string
           format: date-time
@@ -3526,6 +3608,55 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LegalDocumentVersion'
+
+    PublishLegalDraftRequest:
+      type: object
+      properties:
+        requires_acceptance:
+          type: boolean
+          default: false
+          description: |
+            Ask accounts to accept this version of the terms of use. Leave it
+            off for a correction, a reformulation or a change of company details.
+
+    AcceptTermsRequest:
+      type: object
+      required: [version_id]
+      properties:
+        version_id:
+          type: string
+          format: uuid
+          description: The version the user read, as `GET /me/terms-acceptance` gave it.
+
+    TermsAcceptanceStatus:
+      type: object
+      required: [acceptance_required]
+      properties:
+        acceptance_required:
+          type: boolean
+          description: |
+            True when terms are in force and the account either never accepted
+            any version, or last accepted one older than the latest version
+            published with `requires_acceptance`.
+        current_version_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The version in force. Null while no terms have been published.
+        current_version:
+          type: integer
+          format: int32
+          nullable: true
+        accepted_version:
+          type: integer
+          format: int32
+          nullable: true
+          description: The most recent version this account accepted, if any.
+        accepted_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it accepted `accepted_version`.
 
     UpdateLegalDraftRequest:
       type: object

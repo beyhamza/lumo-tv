@@ -44,6 +44,8 @@ public class LegalDocumentVersion {
 
   private @Nullable String changeSummary = null;
 
+  private Boolean requiresAcceptance;
+
   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
   private @Nullable OffsetDateTime publishedAt = null;
 
@@ -60,7 +62,7 @@ public class LegalDocumentVersion {
   /**
    * Constructor with only required parameters
    */
-  public LegalDocumentVersion(UUID id, LegalDocumentType documentType, LegalVersionStatus status, String titleFr, String titleEn, String bodyFr, String bodyEn, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+  public LegalDocumentVersion(UUID id, LegalDocumentType documentType, LegalVersionStatus status, String titleFr, String titleEn, String bodyFr, String bodyEn, Boolean requiresAcceptance, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
     this.id = id;
     this.documentType = documentType;
     this.status = status;
@@ -68,6 +70,7 @@ public class LegalDocumentVersion {
     this.titleEn = titleEn;
     this.bodyFr = bodyFr;
     this.bodyEn = bodyEn;
+    this.requiresAcceptance = requiresAcceptance;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
   }
@@ -243,6 +246,25 @@ public class LegalDocumentVersion {
     this.changeSummary = changeSummary;
   }
 
+  public LegalDocumentVersion requiresAcceptance(Boolean requiresAcceptance) {
+    this.requiresAcceptance = requiresAcceptance;
+    return this;
+  }
+
+  /**
+   * Whether publishing this version asked accounts to accept the terms again. False on a draft, and on a correction that changes no obligation (ADR 0016). 
+   * @return requiresAcceptance
+   */
+  @NotNull 
+  @JsonProperty("requires_acceptance")
+  public Boolean getRequiresAcceptance() {
+    return requiresAcceptance;
+  }
+
+  public void setRequiresAcceptance(Boolean requiresAcceptance) {
+    this.requiresAcceptance = requiresAcceptance;
+  }
+
   public LegalDocumentVersion publishedAt(@Nullable OffsetDateTime publishedAt) {
     this.publishedAt = publishedAt;
     return this;
@@ -318,6 +340,7 @@ public class LegalDocumentVersion {
         Objects.equals(this.bodyFr, legalDocumentVersion.bodyFr) &&
         Objects.equals(this.bodyEn, legalDocumentVersion.bodyEn) &&
         Objects.equals(this.changeSummary, legalDocumentVersion.changeSummary) &&
+        Objects.equals(this.requiresAcceptance, legalDocumentVersion.requiresAcceptance) &&
         Objects.equals(this.publishedAt, legalDocumentVersion.publishedAt) &&
         Objects.equals(this.createdAt, legalDocumentVersion.createdAt) &&
         Objects.equals(this.updatedAt, legalDocumentVersion.updatedAt);
@@ -325,7 +348,7 @@ public class LegalDocumentVersion {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, documentType, status, version, titleFr, titleEn, bodyFr, bodyEn, changeSummary, publishedAt, createdAt, updatedAt);
+    return Objects.hash(id, documentType, status, version, titleFr, titleEn, bodyFr, bodyEn, changeSummary, requiresAcceptance, publishedAt, createdAt, updatedAt);
   }
 
   @Override
@@ -341,6 +364,7 @@ public class LegalDocumentVersion {
     sb.append("    bodyFr: ").append(toIndentedString(bodyFr)).append("\n");
     sb.append("    bodyEn: ").append(toIndentedString(bodyEn)).append("\n");
     sb.append("    changeSummary: ").append(toIndentedString(changeSummary)).append("\n");
+    sb.append("    requiresAcceptance: ").append(toIndentedString(requiresAcceptance)).append("\n");
     sb.append("    publishedAt: ").append(toIndentedString(publishedAt)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");

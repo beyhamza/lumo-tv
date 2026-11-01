@@ -8,6 +8,7 @@ src/main/java/tv/lumo/api/generated/api/LegalApi.java
 src/main/java/tv/lumo/api/generated/api/SettingsApi.java
 src/main/java/tv/lumo/api/generated/api/SourcesApi.java
 src/main/java/tv/lumo/api/generated/api/UserdataApi.java
+src/main/java/tv/lumo/api/generated/model/AcceptTermsRequest.java
 src/main/java/tv/lumo/api/generated/model/AddFavoriteRequest.java
 src/main/java/tv/lumo/api/generated/model/AddWatchlistItemRequest.java
 src/main/java/tv/lumo/api/generated/model/AppSettings.java
@@ -69,6 +70,7 @@ src/main/java/tv/lumo/api/generated/model/PlaybackProgressPage.java
 src/main/java/tv/lumo/api/generated/model/Problem.java
 src/main/java/tv/lumo/api/generated/model/ProgressItemType.java
 src/main/java/tv/lumo/api/generated/model/PublicConfig.java
+src/main/java/tv/lumo/api/generated/model/PublishLegalDraftRequest.java
 src/main/java/tv/lumo/api/generated/model/RecentChannel.java
 src/main/java/tv/lumo/api/generated/model/RecentChannelList.java
 src/main/java/tv/lumo/api/generated/model/RecordRecentChannelRequest.java
@@ -85,6 +87,7 @@ src/main/java/tv/lumo/api/generated/model/SourceKind.java
 src/main/java/tv/lumo/api/generated/model/SourceList.java
 src/main/java/tv/lumo/api/generated/model/SourceStatus.java
 src/main/java/tv/lumo/api/generated/model/SyncStep.java
+src/main/java/tv/lumo/api/generated/model/TermsAcceptanceStatus.java
 src/main/java/tv/lumo/api/generated/model/TokenPair.java
 src/main/java/tv/lumo/api/generated/model/UpdateAppSettingsRequest.java
 src/main/java/tv/lumo/api/generated/model/UpdateFavoriteGroupRequest.java

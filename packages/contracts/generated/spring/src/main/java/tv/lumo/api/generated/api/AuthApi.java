@@ -150,13 +150,13 @@ public interface AuthApi {
 
     /**
      * POST /auth/register : Create an account with an email and a password
-     * Creates the account, provisions the calling &#x60;device&#x60;, issues a session and sends a verification email. The user is signed in immediately.  Responses for an already-registered email are constant-time with respect to an unknown email: the implementation must not leak account existence through response latency (US-01). 
+     * Creates the account, provisions the calling &#x60;device&#x60;, issues a session and sends a verification email. The user is signed in immediately.  Responses for an already-registered email are constant-time with respect to an unknown email: the implementation must not leak account existence through response latency (US-01).  &#x60;accepted_terms_version_id&#x60; records the acceptance of the terms of use with the account (ADR 0016). 
      *
      * @param registerRequest  (required)
      * @return Account created; the caller is signed in. (status code 201)
      *         or The request is malformed or fails validation (&#x60;VALIDATION_FAILED&#x60;). (status code 400)
      *         or An administrator has closed the creation of accounts (&#x60;REGISTRATION_CLOSED&#x60;). (status code 403)
-     *         or An account already exists for this email (&#x60;EMAIL_ALREADY_REGISTERED&#x60;). The client invites the user to sign in or reset their password.  (status code 409)
+     *         or An account already exists for this email (&#x60;EMAIL_ALREADY_REGISTERED&#x60;): the client invites the user to sign in or reset their password. Or the terms the user accepted are no longer the ones in force (&#x60;LEGAL_VERSION_NOT_CURRENT&#x60;): the client shows them again.  (status code 409)
      *         or The password does not meet the strength requirement (&#x60;PASSWORD_TOO_WEAK&#x60;). (status code 422)
      *         or Rate limit exceeded (&#x60;RATE_LIMITED&#x60;). (status code 429)
      */

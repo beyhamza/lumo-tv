@@ -105,12 +105,12 @@ interface AuthApi {
     /**
      * POST auth/register
      * Create an account with an email and a password
-     * Creates the account, provisions the calling &#x60;device&#x60;, issues a session and sends a verification email. The user is signed in immediately.  Responses for an already-registered email are constant-time with respect to an unknown email: the implementation must not leak account existence through response latency (US-01). 
+     * Creates the account, provisions the calling &#x60;device&#x60;, issues a session and sends a verification email. The user is signed in immediately.  Responses for an already-registered email are constant-time with respect to an unknown email: the implementation must not leak account existence through response latency (US-01).  &#x60;accepted_terms_version_id&#x60; records the acceptance of the terms of use with the account (ADR 0016). 
      * Responses:
      *  - 201: Account created; the caller is signed in.
      *  - 400: The request is malformed or fails validation (`VALIDATION_FAILED`).
      *  - 403: An administrator has closed the creation of accounts (`REGISTRATION_CLOSED`).
-     *  - 409: An account already exists for this email (`EMAIL_ALREADY_REGISTERED`). The client invites the user to sign in or reset their password. 
+     *  - 409: An account already exists for this email (`EMAIL_ALREADY_REGISTERED`): the client invites the user to sign in or reset their password. Or the terms the user accepted are no longer the ones in force (`LEGAL_VERSION_NOT_CURRENT`): the client shows them again. 
      *  - 422: The password does not meet the strength requirement (`PASSWORD_TOO_WEAK`).
      *  - 429: Rate limit exceeded (`RATE_LIMITED`).
      *

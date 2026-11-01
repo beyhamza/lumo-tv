@@ -31,6 +31,7 @@ import com.squareup.moshi.JsonClass
  * @param titleEn 
  * @param bodyFr 
  * @param bodyEn 
+ * @param requiresAcceptance Whether publishing this version asked accounts to accept the terms again. False on a draft, and on a correction that changes no obligation (ADR 0016). 
  * @param createdAt 
  * @param updatedAt 
  * @param version 1, 2, 3… within the document. Null until published.
@@ -61,6 +62,10 @@ data class LegalDocumentVersion (
 
     @Json(name = "body_en")
     val bodyEn: kotlin.String,
+
+    /* Whether publishing this version asked accounts to accept the terms again. False on a draft, and on a correction that changes no obligation (ADR 0016).  */
+    @Json(name = "requires_acceptance")
+    val requiresAcceptance: kotlin.Boolean,
 
     @Json(name = "created_at")
     val createdAt: java.time.OffsetDateTime,

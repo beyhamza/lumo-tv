@@ -29,6 +29,7 @@ import com.squareup.moshi.JsonClass
  * @param device 
  * @param displayName 
  * @param locale Defaults to the `Accept-Language` header, then to `en`.
+ * @param acceptedTermsVersionId The version of the terms of use the user ticked. Must be the one in force, or `409 LEGAL_VERSION_NOT_CURRENT`. Without it the account is still created, and `GET /me/terms-acceptance` asks it to accept: a client older than this field keeps working (ADR 0016). 
  */
 
 
@@ -49,7 +50,11 @@ data class RegisterRequest (
 
     /* Defaults to the `Accept-Language` header, then to `en`. */
     @Json(name = "locale")
-    val locale: Locale? = null
+    val locale: Locale? = null,
+
+    /* The version of the terms of use the user ticked. Must be the one in force, or `409 LEGAL_VERSION_NOT_CURRENT`. Without it the account is still created, and `GET /me/terms-acceptance` asks it to accept: a client older than this field keeps working (ADR 0016).  */
+    @Json(name = "accepted_terms_version_id")
+    val acceptedTermsVersionId: java.util.UUID? = null
 
 ) {
 

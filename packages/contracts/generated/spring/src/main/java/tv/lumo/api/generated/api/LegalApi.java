@@ -5,11 +5,14 @@
  */
 package tv.lumo.api.generated.api;
 
+import tv.lumo.api.generated.model.AcceptTermsRequest;
 import tv.lumo.api.generated.model.CreateLegalDraftRequest;
 import tv.lumo.api.generated.model.LegalDocumentType;
 import tv.lumo.api.generated.model.LegalDocumentVersion;
 import tv.lumo.api.generated.model.LegalDocumentVersionList;
 import tv.lumo.api.generated.model.Problem;
+import tv.lumo.api.generated.model.PublishLegalDraftRequest;
+import tv.lumo.api.generated.model.TermsAcceptanceStatus;
 import java.util.UUID;
 import tv.lumo.api.generated.model.UpdateLegalDraftRequest;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,28 @@ import jakarta.annotation.Generated;
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", comments = "Generator version: 7.14.0")
 @Validated
 public interface LegalApi {
+
+    /**
+     * POST /me/terms-acceptance : Accept the terms of use in force
+     * Names the version the user read: if another has been published since, answers &#x60;409 LEGAL_VERSION_NOT_CURRENT&#x60; rather than record an acceptance of a text they have not seen. Accepting the same version again changes nothing and keeps the first date. 
+     *
+     * @param acceptTermsRequest  (required)
+     * @return The account&#39;s standing after accepting. (status code 200)
+     *         or The request is malformed or fails validation (&#x60;VALIDATION_FAILED&#x60;). (status code 400)
+     *         or Missing, malformed or expired access token (&#x60;UNAUTHENTICATED&#x60;, &#x60;ACCESS_TOKEN_EXPIRED&#x60;). On &#x60;ACCESS_TOKEN_EXPIRED&#x60; the client refreshes once and replays the request.  (status code 401)
+     *         or This version is not the one in force (&#x60;LEGAL_VERSION_NOT_CURRENT&#x60;). (status code 409)
+     */
+    @RequestMapping(
+        method = RequestMethod.POST,
+        value = "/me/terms-acceptance",
+        produces = { "application/json", "application/problem+json" },
+        consumes = { "application/json" }
+    )
+    
+    ResponseEntity<TermsAcceptanceStatus> acceptTerms(
+         @Valid @RequestBody AcceptTermsRequest acceptTermsRequest
+    );
+
 
     /**
      * POST /admin/legal/versions : Start a new draft of a legal document
@@ -119,6 +144,24 @@ public interface LegalApi {
 
 
     /**
+     * GET /me/terms-acceptance : Where the account stands with the terms of use
+     * Whether to invite this account to accept the terms of use, computed by the server (ADR 0016). **It never blocks anything**: no other endpoint looks at this state. 
+     *
+     * @return The account&#39;s standing. (status code 200)
+     *         or Missing, malformed or expired access token (&#x60;UNAUTHENTICATED&#x60;, &#x60;ACCESS_TOKEN_EXPIRED&#x60;). On &#x60;ACCESS_TOKEN_EXPIRED&#x60; the client refreshes once and replays the request.  (status code 401)
+     */
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/me/terms-acceptance",
+        produces = { "application/json", "application/problem+json" }
+    )
+    
+    ResponseEntity<TermsAcceptanceStatus> getTermsAcceptance(
+        
+    );
+
+
+    /**
      * GET /admin/legal/versions : Every version of every legal document
      * Administrators only. Newest first within each document.
      *
@@ -139,24 +182,27 @@ public interface LegalApi {
 
     /**
      * POST /admin/legal/versions/{id}/publish : Put a draft in force
-     * Administrators only. Numbers the version, stamps &#x60;published_at&#x60; and moves the previous published version of the document to &#x60;ARCHIVED&#x60;, in one transaction. A title or a body missing in either language answers &#x60;422 LEGAL_VERSION_INCOMPLETE&#x60;: FR and EN go out together. 
+     * Administrators only. Numbers the version, stamps &#x60;published_at&#x60; and moves the previous published version of the document to &#x60;ARCHIVED&#x60;, in one transaction. A title or a body missing in either language answers &#x60;422 LEGAL_VERSION_INCOMPLETE&#x60;: FR and EN go out together.  &#x60;requires_acceptance&#x60; decides whether this version asks accounts to accept again. It is fixed by publishing, and only the terms of use take it: on another document it answers &#x60;422 LEGAL_ACCEPTANCE_NOT_APPLICABLE&#x60;. 
      *
      * @param id Resource identifier. (required)
+     * @param publishLegalDraftRequest  (optional)
      * @return The version now in force. (status code 200)
      *         or Missing, malformed or expired access token (&#x60;UNAUTHENTICATED&#x60;, &#x60;ACCESS_TOKEN_EXPIRED&#x60;). On &#x60;ACCESS_TOKEN_EXPIRED&#x60; the client refreshes once and replays the request.  (status code 401)
      *         or The caller is signed in and is not an administrator (&#x60;FORBIDDEN&#x60;). (status code 403)
      *         or No such version (&#x60;LEGAL_VERSION_NOT_FOUND&#x60;). (status code 404)
      *         or This version has been published and cannot change (&#x60;LEGAL_VERSION_NOT_DRAFT&#x60;). (status code 409)
-     *         or A title or a body is empty (&#x60;LEGAL_VERSION_INCOMPLETE&#x60;). (status code 422)
+     *         or A title or a body is empty (&#x60;LEGAL_VERSION_INCOMPLETE&#x60;), or &#x60;requires_acceptance&#x60; on a document other than the terms of use (&#x60;LEGAL_ACCEPTANCE_NOT_APPLICABLE&#x60;).  (status code 422)
      */
     @RequestMapping(
         method = RequestMethod.POST,
         value = "/admin/legal/versions/{id}/publish",
-        produces = { "application/json", "application/problem+json" }
+        produces = { "application/json", "application/problem+json" },
+        consumes = { "application/json" }
     )
     
     ResponseEntity<LegalDocumentVersion> publishLegalDraft(
-         @PathVariable("id") UUID id
+         @PathVariable("id") UUID id,
+         @Valid @RequestBody(required = false) @Nullable PublishLegalDraftRequest publishLegalDraftRequest
     );
 
 
