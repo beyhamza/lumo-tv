@@ -1661,7 +1661,8 @@ export interface components {
          *       creation of new accounts. Existing accounts are not affected.
          *     - **Legal documents** — `LEGAL_DOCUMENT_NOT_PUBLISHED`,
          *       `LEGAL_VERSION_NOT_FOUND`, `LEGAL_DRAFT_ALREADY_EXISTS`,
-         *       `LEGAL_VERSION_NOT_DRAFT`, `LEGAL_VERSION_INCOMPLETE`.
+         *       `LEGAL_VERSION_NOT_DRAFT`, `LEGAL_VERSION_INCOMPLETE`,
+         *       `LEGAL_VERSION_NOT_CURRENT`, `LEGAL_ACCEPTANCE_NOT_APPLICABLE`.
          *     - **Sessions** — `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`,
          *       `DEVICE_NOT_FOUND`.
          *     - **TV activation (RFC 8628)** — `AUTHORIZATION_PENDING`, `SLOW_DOWN`,
