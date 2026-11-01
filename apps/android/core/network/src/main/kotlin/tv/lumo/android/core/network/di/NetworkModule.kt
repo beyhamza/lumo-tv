@@ -21,6 +21,7 @@ import tv.lumo.android.core.network.auth.RetrofitTokenRefresher
 import tv.lumo.android.core.network.auth.TokenAuthenticator
 import tv.lumo.android.network.generated.api.AccountApi
 import tv.lumo.android.network.generated.api.AuthApi
+import tv.lumo.android.network.generated.api.LegalApi
 import tv.lumo.android.network.generated.api.CatalogApi
 import tv.lumo.android.network.generated.api.SourcesApi
 import tv.lumo.android.network.generated.api.UserdataApi
@@ -94,6 +95,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun authApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun legalApi(retrofit: Retrofit): LegalApi = retrofit.create(LegalApi::class.java)
 
     @Provides
     @Singleton

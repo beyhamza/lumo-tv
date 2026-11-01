@@ -1,6 +1,7 @@
 package tv.lumo.android.feature.auth
 
 import com.google.common.truth.Truth.assertThat
+import java.util.UUID
 import org.junit.Test
 
 /**
@@ -28,6 +29,25 @@ class SignUpStateTest {
 
         assertThat(state.passwordTooShort).isTrue()
         assertThat(state.canSubmit).isFalse()
+    }
+
+    @Test
+    fun `terms in force hold the button until they are ticked`() {
+        val state = SignUpState(
+            email = "someone@example.test",
+            password = "0123456789",
+            termsVersionId = UUID.fromString("7c52f258-8226-4f83-a956-faac0a389773"),
+        )
+
+        assertThat(state.canSubmit).isFalse()
+        assertThat(state.copy(termsAccepted = true).canSubmit).isTrue()
+    }
+
+    @Test
+    fun `the link to the terms follows the site and the language`() {
+        assertThat(TermsLink.urlOf("https://lumo-tv.com/activate", "fr")).isEqualTo("https://lumo-tv.com/fr/terms")
+        assertThat(TermsLink.urlOf("https://lumo-tv.com/activate", "de")).isEqualTo("https://lumo-tv.com/en/terms")
+        assertThat(TermsLink.urlOf("", "fr")).isNull()
     }
 
     @Test

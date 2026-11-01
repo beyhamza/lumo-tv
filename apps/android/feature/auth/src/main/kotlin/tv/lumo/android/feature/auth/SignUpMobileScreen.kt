@@ -1,15 +1,20 @@
 package tv.lumo.android.feature.auth
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -19,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import tv.lumo.android.network.generated.model.Locale
 
 /**
@@ -120,6 +126,14 @@ fun SignUpMobileScreen(
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
 
+        if (state.termsVersionId != null) {
+            TermsBox(
+                checked = state.termsAccepted,
+                onCheckedChange = viewModel::onTermsAcceptedChange,
+                enabled = !state.submitting,
+            )
+        }
+
         state.failure?.let { failure ->
             Text(
                 text = failure.message(),
@@ -139,6 +153,36 @@ fun SignUpMobileScreen(
         // No "Continue with Google" here either, for the reason written on the
         // sign-in screen: the 0.2.0 scope is a free version without a
         // third-party sign-in (US-025, decision of 17 September 2026).
+    }
+}
+
+/**
+ * The acceptance of the terms of use (ADR 0016). They are read on the website, in
+ * the browser: the application has no renderer for them. Same condition as the
+ * site's form: no ticking, no button.
+ */
+@Composable
+private fun TermsBox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean) {
+    val uriHandler = LocalUriHandler.current
+    val termsUrl = TermsLink.urlOf(BuildConfig.ACTIVATION_URL, LocalConfiguration.current.locales[0]?.language)
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Checkbox(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Text(
+            text = stringResource(R.string.feature_auth_accept_terms),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    if (termsUrl != null) {
+        TextButton(onClick = { uriHandler.openUri(termsUrl) }) {
+            Text(
+                text = stringResource(R.string.feature_auth_read_terms),
+                color = mobileLinkColor(),
+            )
+        }
     }
 }
 
@@ -166,6 +210,8 @@ private fun SignUpFailure.message(): String = when (this) {
 
     SignUpFailure.PasswordTooWeak ->
         stringResource(R.string.feature_auth_error_password_too_weak)
+
+    SignUpFailure.TermsChanged -> stringResource(R.string.feature_auth_error_terms_changed)
 
     SignUpFailure.Invalid -> stringResource(R.string.feature_auth_error_invalid)
 

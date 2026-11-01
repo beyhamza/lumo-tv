@@ -1,5 +1,6 @@
 package tv.lumo.android.core.data.repository
 
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import tv.lumo.android.core.auth.SessionManager
@@ -103,6 +104,7 @@ class AuthRepository @Inject internal constructor(
         password: String,
         displayName: String?,
         locale: Locale,
+        acceptedTermsVersionId: UUID? = null,
     ): LumoResult<Unit> {
         val result = calls.call {
             api.register(
@@ -112,6 +114,7 @@ class AuthRepository @Inject internal constructor(
                     device = device.registration(),
                     displayName = displayName?.trim()?.takeIf { it.isNotEmpty() },
                     locale = locale,
+                    acceptedTermsVersionId = acceptedTermsVersionId,
                 ),
             )
         }

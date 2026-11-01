@@ -147,6 +147,7 @@ class DevicePollTest {
               "user": {
                 "id": "${UUID.randomUUID()}",
                 "email": "someone@example.test",
+                "is_admin": false,
                 "locale": "fr",
                 "created_at": "$now",
                 "updated_at": "$now"

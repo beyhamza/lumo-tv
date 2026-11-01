@@ -1,3 +1,5 @@
+import tv.lumo.buildlogic.lumoEnv
+
 plugins {
     alias(libs.plugins.lumo.android.feature)
 }
@@ -5,11 +7,25 @@ plugins {
 android {
     namespace = "tv.lumo.android.feature.auth"
 
-    // No `buildConfig` any more. The one field this module read from `.env` was
+    // No `buildConfig` for this any more. The field this module used to read was
     // the Google web client ID, and the Google button left the screens with the
     // 0.2.0 scope (US-025, decision of 17 September 2026). The server side of
     // that flow is a deliberate debt (docs/backlog/dette.md §1); nothing here
     // calls it.
+    //
+    // Back for one field: the website, where the terms of use are read before
+    // ticking them (S16B-09). The same variable as the settings screen's.
+    buildFeatures {
+        buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigField(
+            "String",
+            "ACTIVATION_URL",
+            "\"${lumoEnv("LUMO_ACTIVATION_URL", default = "https://lumo-tv.com/activate")}\"",
+        )
+    }
 }
 
 dependencies {

@@ -3,6 +3,7 @@ package tv.lumo.android.feature.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +13,8 @@ import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.repository.AuthRepository
+import tv.lumo.android.core.data.repository.TermsRepository
+import tv.lumo.android.core.data.valueOrNull
 import tv.lumo.android.network.generated.model.ErrorCode
 import tv.lumo.android.network.generated.model.Locale
 
@@ -26,10 +29,27 @@ import tv.lumo.android.network.generated.model.Locale
 @HiltViewModel
 class SignUpViewModel @Inject constructor(
     private val auth: AuthRepository,
+    private val terms: TermsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SignUpState())
     val state: StateFlow<SignUpState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch { loadTerms() }
+    }
+
+    /**
+     * No answer leaves no box, and creating the account is still possible when the
+     * network comes back: the website then asks for the acceptance (ADR 0016).
+     */
+    private suspend fun loadTerms() {
+        val version = terms.versionInForce().valueOrNull()
+        _state.update { it.copy(termsVersionId = version, termsAccepted = false) }
+    }
+
+    fun onTermsAcceptedChange(value: Boolean) =
+        _state.update { it.copy(termsAccepted = value, failure = null) }
 
     fun onEmailChange(value: String) = _state.update { it.copy(email = value, failure = null) }
 
@@ -52,6 +72,7 @@ class SignUpViewModel @Inject constructor(
                 password = current.password,
                 displayName = current.displayName,
                 locale = locale,
+                acceptedTermsVersionId = current.termsVersionId,
             )
 
             when (result) {
@@ -59,10 +80,13 @@ class SignUpViewModel @Inject constructor(
                 // session exists and the shell is already listening.
                 is LumoResult.Success -> Unit
 
-                is LumoResult.Failure ->
-                    _state.update {
-                        it.copy(submitting = false, failure = result.error.asFailure())
-                    }
+                is LumoResult.Failure -> {
+                    val failure = result.error.asFailure()
+                    // Other terms came out while the form was open: the box is
+                    // drawn again, unticked, for the version now in force.
+                    if (failure == SignUpFailure.TermsChanged) loadTerms()
+                    _state.update { it.copy(submitting = false, failure = failure) }
+                }
             }
         }
     }
@@ -72,6 +96,9 @@ data class SignUpState(
     val email: String = "",
     val password: String = "",
     val displayName: String = "",
+    /** The version of the terms in force. Null draws no box: none published, or no answer. */
+    val termsVersionId: UUID? = null,
+    val termsAccepted: Boolean = false,
     val submitting: Boolean = false,
     val failure: SignUpFailure? = null,
 ) {
@@ -95,7 +122,8 @@ data class SignUpState(
     val canSubmit: Boolean
         get() = !submitting &&
             email.isNotBlank() &&
-            password.length >= MIN_PASSWORD_LENGTH
+            password.length >= MIN_PASSWORD_LENGTH &&
+            (termsVersionId == null || termsAccepted)
 
     companion object {
         /**
@@ -130,6 +158,9 @@ sealed interface SignUpFailure {
     /** The server refused the password. */
     data object PasswordTooWeak : SignUpFailure
 
+    /** The terms changed while the form was open, and the box is unticked again. */
+    data object TermsChanged : SignUpFailure
+
     /** A field the server rejected for a reason of its own. */
     data object Invalid : SignUpFailure
 
@@ -148,6 +179,7 @@ private fun LumoError.asFailure(): SignUpFailure = when (this) {
     is LumoError.Api -> when (code) {
         ErrorCode.EMAIL_ALREADY_REGISTERED -> SignUpFailure.EmailMayExist
         ErrorCode.PASSWORD_TOO_WEAK -> SignUpFailure.PasswordTooWeak
+        ErrorCode.LEGAL_VERSION_NOT_CURRENT -> SignUpFailure.TermsChanged
         ErrorCode.VALIDATION_FAILED -> SignUpFailure.Invalid
         ErrorCode.RATE_LIMITED -> SignUpFailure.TooManyAttempts(retryAfterSeconds)
         // The `else` is required rather than tidy: new codes may appear within

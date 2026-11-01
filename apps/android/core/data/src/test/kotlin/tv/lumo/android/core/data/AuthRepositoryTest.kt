@@ -165,6 +165,17 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `the version of the terms the user ticked is sent with the registration`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(authSession()))
+        val version = java.util.UUID.fromString("7c52f258-8226-4f83-a956-faac0a389773")
+
+        repository().register("someone@example.test", "a long password", null, Locale.EN, version)
+
+        assertThat(server.takeRequest().body.readUtf8())
+            .contains("\"accepted_terms_version_id\":\"$version\"")
+    }
+
+    @Test
     fun `a blank display name is left out rather than sent empty`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(201).setBody(authSession()))
 
@@ -268,6 +279,7 @@ class AuthRepositoryTest {
               "user": {
                 "id": "${UUID.randomUUID()}",
                 "email": "someone@example.test",
+                "is_admin": false,
                 "locale": "fr",
                 "created_at": "$now",
                 "updated_at": "$now"
