@@ -211,10 +211,19 @@ Une version d'un document légal, les deux langues dans la même ligne (ADR 0015
 | `version` | int nullable | attribué à la publication, null pour un brouillon |
 | `title_fr` / `title_en` / `body_fr` / `body_en` | text | Markdown restreint ; requis à la publication |
 | `change_summary` | text nullable | ce qui change |
+| `requires_acceptance` | boolean | choisi à la publication, CGU seulement : cette version redemande l'acceptation (ADR 0016) |
 | `published_at` | timestamptz nullable | |
 | `created_at` / `updated_at` | timestamptz | |
 
 Une version publiée ne change plus et ne se supprime pas.
+
+### `legal_acceptance`
+Qui a accepté quelle version des CGU, et quand (ADR 0016). Clé primaire `(user_id, version_id)` ;
+`accepted_at` garde la première date. Aucune adresse, aucun appareil. Supprimée avec le compte.
+
+Un compte est invité à accepter quand des CGU sont en vigueur et qu'il n'en a jamais accepté, ou que
+sa dernière version acceptée est plus ancienne que la dernière publiée avec `requires_acceptance`.
+L'invitation ne bloque rien : aucun autre endpoint ne lit cet état.
 
 ### `app_settings`
 Une seule ligne, une colonne par réglage (ADR 0015) : `support_email` (public, nullable),
@@ -300,6 +309,8 @@ PATCH  /me
 GET    /me/entitlement
 GET    /me/devices
 DELETE /me/devices/{id}
+GET    /me/terms-acceptance
+POST   /me/terms-acceptance
 ```
 
 ### Sources

@@ -68,7 +68,7 @@ en affiche la preuve.
 | Compte | `/[locale]/app/*` | SSR authentifié | `ƒ` |
 | Administration | `/[locale]/app/admin/*` | SSR, 404 sauf administrateur (`requireAdmin`, ADR 0015) | `ƒ` |
 | Activation | `/[locale]/activate` | SSR minimal | `ƒ` |
-| Auth | `/[locale]/login`, `/[locale]/register` | SSR / prérendu | `ƒ` / `●` |
+| Auth | `/[locale]/login`, `/[locale]/register` | SSR | `ƒ` |
 
 **Si une route marketing apparaît en `ƒ`, c'est une régression**, pas un détail
 de build : la page a cessé d'être servable depuis un CDN. La cause est toujours
@@ -162,6 +162,10 @@ possible dans l'arbre.
   `404 SOURCE_NOT_FOUND` de l'API vaut suppression ; panne, délai dépassé, `5xx`
   ou session expirée valent « inconnu » et n'arrêtent jamais la lecture
   (`lib/sources/existence.ts`, pur et testé).
+- **Les CGU s'acceptent par version et n'interdisent rien** (ADR 0016). `/register` lit
+  la version en vigueur à chaque visite et l'envoie avec la case cochée ; `/app` affiche
+  un bandeau tant que `GET /me/terms-acceptance` le demande. Pas de redirection à
+  l'acceptation : le bandeau peut surmonter un lecteur.
 - **Le résultat d'une Server Action voyage dans sa redirection**, jamais dans un
   cookie : un formulaire sans JavaScript ne reçoit rien d'autre. Le délai imposé
   par le serveur (`Retry-After`) arrive sur la page de la source sous la forme
@@ -247,13 +251,14 @@ rendu client différents et casse l'hydratation.
   PostgreSQL et lumo-api via `docker-compose.e2e.yml`, attend leurs deux
   healthchecks, et `global-teardown.ts` les arrête. Il faut donc Docker.
 
-  Quatre projets :
+  Cinq projets :
 
   | Projet | Ce qu'il couvre |
   |---|---|
   | `setup` | crée un compte via le formulaire et enregistre sa session |
   | `chromium`, `mobile` | `zones.spec.ts` — le web seul, sans session |
   | `journey` | `journey.spec.ts` — tout ce qui traverse jusqu'à l'API |
+  | `terms` | `terms-acceptance.last.ts` — publie des CGU, donc après tous les autres, et les retire |
 
   Ports, secrets et invocation de compose sont décrits dans
   `e2e/support/stack.ts`. Trois choses à ne pas défaire :

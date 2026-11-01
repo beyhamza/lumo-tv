@@ -77,8 +77,27 @@ installées depuis la piste de **test interne** de Google Play, sur un vrai tél
   - [ ] Hamza : accepter l'ADR 0015, se désigner administrateur en production
     ([procédure](../ops/deploy-vps.md)), compléter et publier la politique, rédiger CGU et CGV.
     Android non modifié : la fermeture des inscriptions y affiche le message générique
+- [ ] S16B-09 — acceptation des CGU par version — 90 % (demande de Hamza, 01/11, branche
+  `feat/S16B-09-terms-acceptance`, partie de `feat/S16B-08-admin-backoffice`,
+  [ADR 0016](../adr/0016-terms-acceptance-by-version.md), proposé) :
+  - [x] décision de Hamza : un bandeau, jamais de blocage ; une case à la publication décide si la
+    version redemande l'acceptation (rien pour une correction ou une reformulation)
+  - [x] contrat : `/me/terms-acceptance`, `RegisterRequest.accepted_terms_version_id`,
+    `requires_acceptance` à la publication, `LEGAL_VERSION_NOT_CURRENT`,
+    `LEGAL_ACCEPTANCE_NOT_APPLICABLE` ; clients régénérés
+  - [x] API : table `legal_acceptance` (migration 0025), règle testée,
+    `TermsAcceptanceIntegrationTest`
+  - [x] web : case à l'inscription (`/register` devient dynamique), bandeau dans `/app`, case à la
+    publication ; parcours e2e `terms-acceptance.last.ts`, vérifié à l'écran sur le build de
+    production local
+  - [x] Android mobile : case à l'inscription, lien vers les CGU sur le site ; tests unitaires, non
+    vérifié sur appareil
+  - [ ] Android mobile : bandeau de réacceptation. En attendant, l'invitation n'apparaît que sur le
+    site. Android TV : rien, elle ne crée pas de compte
+  - [ ] Hamza : accepter l'ADR 0016 ; à la rédaction, mentionner cette trace dans la politique de
+    confidentialité
 
-**Avancement global ≈ 72 %**.
+**Avancement global ≈ 74 %**.
 
 Branches : `feat/S16B-prod-stack` (pile VPS), `feat/S16B-account-privacy` (suppression de compte,
 confidentialité), `feat/S16B-play-release` (version, fiche Play) ; réunies dans `feat/merge-s16`.
@@ -108,6 +127,7 @@ confidentialité publiée.
 | S16B-06 | Envoi des deux bundles sur la piste de test interne, liste de testeurs. **Fait par Hamza** dans la Play Console : l'agent prépare, ne publie pas | Hamza ; tout le reste |
 | S16B-07 | Lecture web en https quand le panel Xtream l'annonce | Contrat, API, web |
 | S16B-08 | Administration réservée aux comptes administrateurs : versions des CGU, CGV et politique de confidentialité, configuration, réponses aux tâches de la Play Console | Contrat, API, web ; ADR 0015 |
+| S16B-09 | Acceptation des CGU par version : à l'inscription, puis par un bandeau quand une version publiée le demande | Contrat, API, web, Android mobile ; S16B-08 ; ADR 0016 |
 
 ## Sortie
 
