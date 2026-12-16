@@ -70,20 +70,22 @@ ouvert sera donc **S18**.
 ## 3. Le cycle de vie d'un ticket
 
 ```
-Backlog ─► Todo ─► In Progress ─► In Review ─► En recette ─► Done
-                                                    │
-   (à tout moment) ─► Cancelled                     └─► rouvert : In Progress
+Backlog ─► Todo ─► In Progress ─► En recette ─► Done
+                                     │
+   (à tout moment) ─► Cancelled      └─► rouvert : In Progress
 ```
 
 | État (Plane) | Veut dire | Qui l'y met | Condition de sortie |
 |---|---|---|---|
 | `Backlog` | Le besoin est écrit, pas encore prêt | quiconque l'écrit | Critères d'acceptation vérifiables, surfaces nommées, contrat vérifié (`openapi.yaml` couvre le besoin, ou une tâche de contrat existe) |
 | `Todo` | Prêt, affecté à un sprint ouvert | à l'ouverture du sprint | Le travail commence |
-| `In Progress` | Une branche existe | qui code | PR ouverte vers `dev` |
-| `In Review` | PR ouverte, CI en cours ou relecture | qui ouvre la PR | PR fusionnée, CI verte |
+| `In Progress` | Une branche existe, puis une PR vers `dev` (CI, relecture) | qui code | PR fusionnée, CI verte |
 | `En recette` | **Livré** : sur `dev`, mais pas encore vu sur un vrai appareil | qui fusionne | Recette sur appareils réels jouée (§4) |
 | `Done` | **Fait** : livré et recetté | après la recette | — |
 | `Cancelled` | Abandonné ou remplacé | décision de Hamza | Une ligne dans `DECISIONS-PRODUIT.md` qui dit pourquoi et ce qui le remplace |
+
+Ces six états sont ceux du projet Plane ; il n'y a pas d'état de relecture séparé, une
+PR ouverte est suivie sur GitHub.
 
 Dans la checklist d'un sprint : `- [ ]` avec un **pourcentage** et une ligne « Reste : … »
 tant que ce n'est pas `Done` ; `- [x]` seulement à `Done`. Un code qui existe n'est pas

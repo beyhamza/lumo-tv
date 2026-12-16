@@ -220,6 +220,7 @@ entre dans la checklist d'un sprint ouvert, ou quand il est fermé.
 
 | Bug | Surface | Gravité | Origine | Ce qui le fera traiter |
 |---|---|---|---|---|
+| `BUG-R020-03-02` — `POST /sources` ignore `auto_sync: false` à la création | API | faible | [notes 0.2.0](../releases/0.2.0/RELEASE-NOTES.md), laissé au backlog le 14/10 | Un prochain lot sur les sources |
 | `BUG-S10-05-02` — onglet Séries affiché hors ligne pour une source sans séries | Android | cosmétique | [S10](sprint-10.md), parqué le 07/10 | Une passe de finitions hors ligne |
 | `BUG-S11-06-03` — page Favoris web en erreur générique pendant une panne de l'API | web | majeur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
 | `BUG-S11-06-05` — la confirmation de suppression de source ne cite pas Ma liste | web | mineur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
