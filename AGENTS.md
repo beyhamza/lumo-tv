@@ -14,7 +14,7 @@ revend **aucun contenu**.
 
 | Surface | Nom technique | Rôle |
 |---|---|---|
-| Site web | `lumo-tv.com` | SEO, compte, sources, catalogue, lecture directe, réglages, activation des TV (abonnement hors 0.2.0) |
+| Site web | `lumo-tv.com` | SEO, compte, sources, catalogue, lecture directe, réglages, activation des TV, administration (pas d'abonnement à ce jour) |
 | Android mobile | `iptv-lumo` (`tv.lumo.android`) | Lecteur téléphone / tablette |
 | Android TV | `iptv-lumo-tv` (`tv.lumo.androidtv`) | Lecteur salon, navigation D-pad |
 | Backend | `lumo-api` | Comptes, sources, sync, EPG, favoris, droits d'accès |
@@ -44,14 +44,18 @@ lumo-tv/
 ├─ packages/
 │  └─ contracts/
 │     └─ openapi.yaml         ← SOURCE DE VÉRITÉ de l'API
-├─ docs/
+├─ docs/                      ← plan : docs/README.md
 │  ├─ architecture.md
 │  ├─ domain-model.md
 │  ├─ adr/                    # décisions techniques, immuables une fois acceptées
-│  ├─ backlog/                # sprints et stories — dupliqués dans Plane (§10)
+│  ├─ backlog/                # état, cycle de vie des tickets (README), sprints, stories — copiés dans Plane (§10)
 │  ├─ design/                 # spécifications d'écran, dérivées des maquettes
-│  └─ prompts/                # prompts d'initialisation
-├─ .github/workflows/         # contrat, api, android, web (§7)
+│  ├─ roadmap/                # cadrage de chaque version
+│  ├─ releases/               # notes de sortie, recettes et preuves, par version
+│  ├─ ops/                    # mise en ligne de la production
+│  └─ archive/                # documents retirés, à ne pas suivre
+├─ deploy/                    # pile de production (VPS) : compose, Caddy, sauvegarde
+├─ .github/workflows/         # contract, api, android, web, images (§7)
 ├─ docker-data/               # état des conteneurs, sur disque, gitignoré
 ├─ docker-compose.yml         # postgres + api en local
 └─ docker-compose.e2e.yml     # surcouche de la même pile pour Playwright
@@ -120,7 +124,9 @@ dans l'UI.
   et contenu des ADR en **anglais**. Documentation produit et backlog en **français**.
 - **Commits** : Conventional Commits, scopé par app.
   `feat(android-tv): add channel grid focus handling`
-- **Branches** : `feat/<US-id>-<slug>`, ex. `feat/US-06-xtream-source`.
+- **Branches** : `<type>/<ID>-<slug>`, l'ID étant celui du ticket (`docs/backlog/README.md` §2) :
+  `feat/S16B-10-blocked-stream-notice`, `fix/BUG-S15-01-01-resume-player`,
+  `docs/S17-00-release-shape`. Une branche = un ticket ; une PR vers `dev`.
 - **Tests** : toute logique métier (parsing M3U, mapping Xtream, calcul de droits,
   rotation de tokens) arrive avec ses tests unitaires. L'UI n'a pas besoin de couverture
   exhaustive ; le domaine si.
@@ -156,13 +162,19 @@ pas de récepteur personnalisé, jamais de relais ni de transcodage de flux (ADR
 
 ## 7. Boucle de travail attendue
 
-1. Lire la user story concernée dans `docs/backlog/`.
+Le cycle de vie complet d'un ticket (états, définition de fini « livré » / « fait »,
+ouverture et clôture d'un sprint, sortie d'une version) est dans
+[`docs/backlog/README.md`](docs/backlog/README.md). En pratique, pour chaque ticket :
+
+1. Lire le ticket dans le sprint ouvert (`docs/backlog/README.md` §1) et sa story.
 2. Vérifier si `openapi.yaml` couvre le besoin. Sinon → escalade.
-3. Écrire le test qui échoue, puis le code.
-4. Lancer le build et les tests de l'app concernée (commandes dans son `AGENTS.md` local).
-5. Mettre à jour la doc si un comportement observable change.
+3. Brancher depuis `dev`, écrire le test qui échoue, puis le code.
+4. Lancer le build et les tests de l'app concernée (commandes dans son `AGENTS.md` local) ;
+   vérifier le chemin principal à l'écran.
+5. Mettre à jour la checklist du sprint (pourcentage, « Reste : … ») et la doc si un
+   comportement observable change, dans la même PR.
 6. Reporter dans Plane tout changement de backlog fait dans `docs/` (§10).
-7. Commit atomique, message conventionnel.
+7. Commits atomiques, messages conventionnels, PR vers `dev`.
 
 **Ne fais jamais** : de refactor opportuniste hors du périmètre de la story ; de mise à
 jour de version de dépendance non demandée ; de `git push --force` ; de modification
@@ -184,7 +196,7 @@ d'un ADR accepté.
 
 ### Ce que la CI vérifie
 
-Quatre workflows dans `.github/workflows/`. Chacun garde une règle écrite ailleurs
+Cinq workflows dans `.github/workflows/`. Les quatre premiers gardent une règle écrite ailleurs
 dans ce fichier — si tu la casses, tu l'apprends sur ta pull request et pas trois
 semaines plus tard :
 
@@ -194,8 +206,9 @@ semaines plus tard :
 | `api` | Un build cassé, un test rouge. La suite démarre un vrai PostgreSQL |
 | `android` | Un build cassé, **et** une chaîne ajoutée en anglais sans sa traduction française : `MissingTranslation` est fatal (§5) |
 | `web` | Lint, types, tests unitaires, build, Playwright — **et** une page marketing qui cesse d'être servie statiquement (`docs/architecture.md` §4) |
+| `images` | Rien : il construit et publie sur GHCR les images de l'API et du site, sur un tag de version ou à la main ([`docs/ops/deploy-vps.md`](docs/ops/deploy-vps.md)) |
 
-La dernière est celle qu'on casse sans le voir : un `useState` dans un composant
+Le `web` est celui qu'on casse sans le voir : un `useState` dans un composant
 partagé, une lecture de `cookies()` dans un layout, et la route devient dynamique
 en silence. Rien dans le code ne le dit ; seule la sortie du build le montre.
 
@@ -256,7 +269,7 @@ d'après `docs/`, jamais l'inverse sans l'accord d'un humain.
 | story, tâche de sprint, dette (`US-xx`, `Sx-yy`, `SRV-xx`, `R020-xx`, `DETTE-n`…) | work item avec `external_source=lumo-docs` et `external_id` = l'ID du dépôt |
 | thème fonctionnel | module |
 | document Markdown | page |
-| case cochée / pourcentage de la checklist | état du work item (« En recette » = code livré, DoD non encore rapportée) |
+| case cochée / pourcentage de la checklist | état du work item, selon le cycle de vie de [`docs/backlog/README.md`](docs/backlog/README.md) §3 (« En recette » = livré sur `dev`, pas encore recetté sur appareil) |
 
 Pour mettre à jour un item, **retrouve-le par son `external_id`** ; ne le recrée pas.
 

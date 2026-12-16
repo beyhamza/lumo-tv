@@ -1,5 +1,8 @@
 # Recette — Sprint 8
 
+> **Archivé** — sprint clos le 14/10/2026 avec la sortie de la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Livrable de **S8-00** (parcours de référence et recettes historiques reprises) et
 plan de **S8-07** (recette de la verticale 0.2.0). Rédigé le 24 septembre 2026.
 **Non exécuté** sur appareil réel : ce qui a été vu sur l'émulateur TV est marqué

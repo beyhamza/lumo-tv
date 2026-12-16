@@ -1,6 +1,9 @@
 # Sprint 9 — Direct et guide sur les trois surfaces
 
-Statut : **code livré, cycle non clos — recette réelle reportée.** C1 gelé en S9-01,
+> **Archivé** — sprint clos le 14/10/2026 avec la sortie de la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
+Statut : **clos le 14 octobre 2026 avec la sortie de la 0.2.0**, sur recette partielle assumée (voir [`DECISIONS-PRODUIT.md`](DECISIONS-PRODUIT.md), 14/10). Historique du cycle : C1 gelé en S9-01,
 contrat et serveur livrés en S9-02 ; S9-00 et S9-03 en recette ; S9-04 **En recette**
 sur les trois surfaces (01→07 approuvées, correctifs des défauts #1 fusionnés) ;
 S9-05 **En recette** (01→04 `Done`, journée mobile `f77930e` fusionnée via PR #5 ; correctifs #2/#3/#4 fusionnés) ;

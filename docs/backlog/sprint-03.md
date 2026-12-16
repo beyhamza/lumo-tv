@@ -1,5 +1,8 @@
 # Backlog — Sprint 3
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Le web devient utilisable : source, catalogue, lecture
 
 > Un utilisateur enregistre sa source depuis `lumo.tv`, parcourt ses chaînes, et en

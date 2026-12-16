@@ -53,3 +53,6 @@ next-env.d.ts
 # pot à cookies par fichier journey (`e2e/support/stack.ts`, `sessionPathFor`).
 # De vraies sessions : jamais commitées.
 /.e2e/
+
+# État de session Playwright (cookies) enregistré par une passe locale.
+/e2e/.auth/

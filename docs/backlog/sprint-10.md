@@ -1,5 +1,8 @@
 # Sprint 10 — Recherche unifiée
 
+> **Archivé** — sprint clos le 07/10/2026, publié dans la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Statut : **cycle clos le 7 octobre 2026** (validé par Hamza le 30 septembre 2026). Sélection `Todo` : `S10-00` → `S10-05` + `US-021`, affectée au cycle Plane « Sprint 10 — Recherche unifiée ». `S10-00` (contrat `q`) démarre en premier ; l'ordre des lots suivants est fixé par le Tech Lead. Taille relative : M.
 Référence : [plan et DoD commune](../roadmap/0.2.0/delivery-plan.md).
 

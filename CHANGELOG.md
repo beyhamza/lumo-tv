@@ -3,8 +3,8 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Versionnage sémantique : tant que la version majeure est `0`, rien n'est stable.
 
-**Deux numéros à ne pas confondre.** La version de ce dépôt — applications, contrat,
-paquets — est `0.2.0`. Le préfixe d'URL de l'API reste `/v1` : c'est la version
+**Deux numéros à ne pas confondre.** La dernière version publiée est `0.2.0` ; les
+applications Android se construisent en `0.4.0` (`LUMO_VERSION_NAME`). Le préfixe d'URL de l'API reste `/v1` : c'est la version
 majeure de la surface HTTP, elle ne bouge que sur rupture, et elle n'a rien à voir
 avec la maturité du produit.
 
@@ -12,7 +12,42 @@ avec la maturité du produit.
 
 ## [Non publié]
 
-### Ajouté
+Tout ce qui suit est sur `dev` et sortira avec la 0.4.0, ou une 0.3.0 d'abord selon
+la décision S17-00. Détail et reste à faire : [`docs/backlog/README.md`](./docs/backlog/README.md).
+
+### Ajouté — fonctionnalités (0.3.0, sprints 11 à 13)
+
+- **Ma liste** (US-022) : films et séries enregistrés, partagés entre appareils, carte
+  « Indisponible » pour un contenu disparu ; favoris de chaînes organisés en groupes
+  (ajout, retrait, réordonnancement), sans doublon entre sources.
+- **Continuer** (US-019) : rail unifié piloté par le serveur, fiches Regarder /
+  Reprendre / Recommencer / Revoir, masquage partagé entre appareils.
+- **Lecteur et réglages** (US-023, US-025) : audio, sous-titres et qualité avec états
+  honnêtes, préférences et replis, enchaînement des épisodes, cinq rubriques de
+  réglages, lecture bloquée hors Wi-Fi sur mobile.
+
+### Ajouté — fonctionnalités (0.4.0, sprints 15 à 16-bis)
+
+- **Picture-in-Picture** (US-026, ADR 0013) sur Android mobile et le web.
+- **Chromecast en émetteur** (US-027) sur Android mobile et les navigateurs Chromium,
+  récepteur par défaut de Google, télécommande, reprise locale, message unique pour un
+  flux refusé. Pas encore essayé sur un vrai Chromecast.
+- **Suppression de compte** dans les trois applications et page publique
+  `/delete-account` ; **politique de confidentialité**, CGU et CGV publiées depuis
+  l'**administration du site** (`/app/admin`, comptes administrateurs seulement).
+- **Lecture web en https** quand le panel Xtream annonce un port https.
+- Android : un flux remplacé par une page web (blocage du fournisseur d'accès) est
+  nommé comme tel ; progression du premier téléchargement du catalogue.
+- **Pile de production** (`deploy/`) : PostgreSQL, API, site, Caddy, sauvegarde
+  quotidienne ; images publiées sur GHCR par le workflow `images`.
+
+### Ajouté — contrat (touche les trois applications)
+
+- `POST /me/delete`, confirmé par le mot de passe (S16B-02, ADR 0014).
+- `secure_stream_url` sur les trois réponses de lecture (S16B-07).
+- `User.is_admin`, `GET /legal/{document_type}`, `GET /config`,
+  `/admin/legal/versions`, `/admin/settings`, `403 REGISTRATION_CLOSED`
+  (S16B-08, ADR 0015).
 
 **Contrat — liste « À regarder » (S11-01, ADR 0011).** Touche les trois
 applications. `GET /me/watchlist`, `POST /me/watchlist` et

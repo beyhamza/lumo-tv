@@ -1,5 +1,8 @@
 # Sprint 14 — Qualifier la sortie gratuite 0.2.0
 
+> **Archivé** — sprint clos le 14/10/2026 avec la sortie de la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Statut : **clos le 14 octobre 2026 par la sortie de la 0.2.0**, sur recette partielle
 assumée (voir la [matrice](../releases/0.2.0/acceptance.md) et
 [`DECISIONS-PRODUIT.md`](DECISIONS-PRODUIT.md)). S14 n'a pas été joué comme un sprint

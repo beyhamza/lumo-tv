@@ -1,5 +1,8 @@
 # Backlog — Sprint 7
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 > **Planification 0.2.0 — 17 septembre 2026 :** ce chantier EPG est repris dans
 > [le sprint 9](sprint-09.md), avec les interactions validées et la grille horaire TV.
 > Le présent document conserve son périmètre et son estimation historiques ; ne pas

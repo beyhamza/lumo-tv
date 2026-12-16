@@ -1,5 +1,8 @@
 # Sprint 11 — Bibliothèque et liste à regarder
 
+> **Archivé** — sprint clos le 15/10/2026 à ≈ 89 %, reste reporté en recette groupée S17. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Statut : **clos le 15 octobre 2026** (≈ 89 %), version **0.3.0**. Code de S11-00 → S11-06 sur `dev` ; ce qui reste (recette sur une vraie TV et un vrai téléphone, `BUG-S11-06-03`/`-05` à rejouer sur le web, `-09` hors S11, G4 et FO non joués sur appareil) est reporté à la recette groupée de la 0.3.0 — décision de Hamza du 15/10 : moins de recette par sprint, plus de fonctionnalités.
 Référence : [plan et DoD commune](../roadmap/0.2.0/delivery-plan.md).
 

@@ -1,5 +1,8 @@
 # Backlog — Sprint 4
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Organiser son catalogue : favoris et groupes
 
 > Un utilisateur range ses chaînes dans ses propres groupes — « Documentaire »,

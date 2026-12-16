@@ -1,5 +1,8 @@
 # Backlog — Sprint 0 & Sprint 1
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Objectif de la verticale
 
 > Un utilisateur crée un compte (email ou Google), enregistre une source M3U ou Xtream,

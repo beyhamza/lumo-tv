@@ -1,6 +1,7 @@
 # US-017 — Retrouver mon accueil et mes destinations
 
-Statut : besoin validé, détails d'interaction et recette à préparer. Version cible : 0.2.0.
+État au 16/12/2026 : **Publiée dans la 0.2.0** (S8, 14/10/2026), sur recette partielle assumée.
+Statut initial : besoin validé, détails d'interaction et recette à préparer. Version cible : 0.2.0.
 Surfaces : web, Android mobile, Android TV, même priorité.
 
 ## Besoin
