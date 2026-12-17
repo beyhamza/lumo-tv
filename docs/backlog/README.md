@@ -16,7 +16,7 @@ règles techniques.
 | **0.2.0** | Accueil, sources, Direct et Guide, recherche (S8 → S10-bis) | **Publiée** le 14/10/2026, tag `v0.2.0` sur `main` |
 | **0.3.0** | Ma liste, Continuer, lecteur et réglages (S11 → S13) | Code sur `dev`, **jamais publiée seule** ; recette groupée en S17 |
 | **0.4.0** | Picture-in-Picture, Chromecast, préparation Google Play (S15 → S17) | En cours : code sur `dev`, branche `release/0.4.0`, test fermé Play ouvert |
-| **0.5.0** | Application TV au rendu du prototype (S18 → S21) | Cadrage proposé le 17/12/2026, à valider (S18-00) |
+| **0.5.0** | Application TV au rendu du prototype (S18 → S21) | Cadrage validé le 17/12/2026 (S18-00), sprints prévus |
 
 ### Sprints ouverts
 
@@ -36,7 +36,7 @@ règles techniques.
 | [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages, finitions | 0.5.0 |
 
 Ce qui attend une décision ou une action de Hamza est regroupé dans S16-bis (S16B-00,
-S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0), et S18-00 (cadrage de la 0.5.0).
+S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0).
 
 ### Autres documents vivants
 

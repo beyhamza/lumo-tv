@@ -7,7 +7,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S18-00 — décisions de cadrage prises — 0 %
+- [x] S18-00 — décisions de cadrage prises (17/12/2026)
 - [ ] S18-01 — échelle et typographie TV — 0 %
 - [ ] S18-02 — un seul style de focus — 0 %
 - [ ] S18-03 — menu latéral repliable à icônes — 0 %
@@ -15,7 +15,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 - [ ] S18-05 — accueil avec zone d'aperçu — 0 %
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 0 %**.
+**Avancement global ≈ 5 %** : le cadrage est fait, aucun écran n'est encore commencé.
 
 ## Objectif
 
@@ -26,12 +26,12 @@ montre ce qu'on va regarder avant de le lancer.
 
 | ID | Travail | Surfaces / dépendance |
 |---|---|---|
-| S18-00 | Faire trancher par Hamza : police (système recommandée, contre Sora du prototype) ; OK = fiche et Menu = options sur les cartes de l'accueil ; forme de la 0.5.0 ; propositions de réglages (taille des sous-titres, aperçu du Direct). Une ligne par décision dans `DECISIONS-PRODUIT.md`, roadmap validée | Décision Hamza |
+| S18-00 | **Fait le 17/12/2026** (Hamza). Police : système, Sora reste au web. Cartes de l'accueil : OK = fiche, Menu = options. Version : une 0.5.0 dédiée, après la 0.4.0. Réglages : taille des sous-titres et aperçu vidéo du Direct, tels que le prototype les montre (détail en S21-03). Roadmap validée, une ligne dans `DECISIONS-PRODUIT.md` | Décision Hamza |
 | S18-01 | Vérifier sur l'émulateur 1080p que l'écran fait 960 × 540 dp, puis appliquer la règle « taille du prototype ÷ 2 = dp/sp » à la typographie TV (`LumoTypography`) et aux espacements des écrans TV. Définir **tous** les styles utilisés par les écrans TV (environ 18 appels tombent aujourd'hui sur les valeurs par défaut de TV Material : `displaySmall`, `titleMedium`, `bodyMedium`…). Ajouter le pinceau du dégradé de marque (marque, focus actif, progression). Mettre `design-system.md` à jour, qui dit aujourd'hui « body 26 sp » | Android TV ; `core/designsystem` partagé : le mobile ne doit pas bouger |
 | S18-02 | Un seul langage de focus, celui du prototype : fond clair plein, texte sombre et agrandissement léger pour boutons, puces, entrées de liste ; carte agrandie à 1,08. Supprimer les fonds cyan au focus (puces Films et Séries, boutons de fiche, filtres de Ma liste). Durées et courbes des tokens (`fast` 120 ms, `base` 260 ms) | Android TV ; après S18-01 |
 | S18-03 | Menu latéral : logo, icônes seules au repos ; libellés et assombrissement du contenu au focus ; indicateur dégradé sur la destination active ; ordre Rechercher, Accueil, Direct, Films, Séries, Ma bibliothèque, puis Réglages et la source en bas. Films et Séries masqués sans VOD. « Ma liste » quitte le menu (elle devient un onglet de Ma bibliothèque en S21-02 ; d'ici là, elle reste joignable par la rangée Ma liste de l'accueil, S18-05 : les deux tickets se livrent ensemble). ▲ ▼ ne changent pas l'écran, OK l'ouvre, ▶ revient sur la dernière carte quittée | Android TV ; icônes dessinées pour Lumo, aucune icône de marque tierce |
 | S18-04 | Composant partagé d'aide des touches, en bas à droite (OK, Menu, Retour, selon l'élément sous le focus) et horloge en haut à droite, sur tous les écrans de navigation. Remplace les lignes d'aide en texte des écrans actuels | Android TV |
-| S18-05 | Accueil : zone d'aperçu en haut qui décrit la carte sous le focus (type, année, genre, titre, position et temps restant, synopsis), fond tiré de l'affiche ; rangées Continuer (cartes paysage avec progression), Ma liste, Chaînes favorites, En direct maintenant, puis le catalogue ; une rangée vide n'existe pas ; compte neuf ; bandeau de synchronisation ou d'erreur, focalisable seulement s'il propose une action. Si S18-00 l'adopte : OK = fiche partout, Menu = options (Retirer de Continuer, Ma liste…) | Android TV ; après S18-01 à S18-04 ; décision S18-00 |
+| S18-05 | Accueil : zone d'aperçu en haut qui décrit la carte sous le focus (type, année, genre, titre, position et temps restant, synopsis), fond tiré de l'affiche ; rangées Continuer (cartes paysage avec progression), Ma liste, Chaînes favorites, En direct maintenant, puis le catalogue ; une rangée vide n'existe pas ; compte neuf ; bandeau de synchronisation ou d'erreur, focalisable seulement s'il propose une action. OK = fiche sur toutes les cartes, Continuer compris (le bouton principal de la fiche reprend à la bonne position : OK OK suffit pour reprendre) ; Menu = options (Retirer de Continuer, Ma liste…), décision S18-00 | Android TV ; après S18-01 à S18-04 |
 | S18-06 | Retour : depuis le contenu, ouvre le menu sur la destination active ; depuis le menu hors Accueil, ouvre l'Accueil ; depuis le menu sur l'Accueil, dialogue « Quitter Lumo ? », focus sur « Rester ». Mettre `tv-focus-map.md` à jour | Android TV |
 
 ## Démo et sortie

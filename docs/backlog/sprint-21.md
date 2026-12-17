@@ -10,7 +10,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 - [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 0 %
 - [ ] S21-02 — Ma bibliothèque en trois onglets — 0 %
-- [ ] S21-03 — réglages restylés et réglages proposés — 0 %
+- [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
@@ -27,7 +27,7 @@ sans clavier système, sur des écrans du même dessin.
 |---|---|---|
 | S21-01 | Recherche : champ en tête, clavier à l'écran en ordre alphabétique sur 7 colonnes (chiffres, espace, effacer ; pas de touches accentuées, la recherche ignore les accents), Dicter, Tout effacer ; filtres Tout / Chaînes / Films / Séries / À l'antenne ; résultats en rangées qui se remplissent pendant la saisie ; recherches récentes, enregistrées sur la TV quand on ouvre un résultat. La rangée « Les films les mieux notés » du prototype attend un tri du contrat (voir S20-00) : sans lui, elle n'est pas faite | Android TV |
 | S21-02 | Ma bibliothèque : trois onglets, Ma liste (filtres Tout / Films / Séries, grille d'affiches), Chaînes favorites (avec leur réorganisation actuelle), Historique. « Ma liste » n'a plus d'entrée de menu (S18-03). Vérifier avant de commencer que `/me/progress` fournit l'historique ; sinon l'onglet attend une tâche de contrat. États vides du prototype | Android TV ; contrat à vérifier |
-| S21-03 | Réglages en deux colonnes restylés : sections à gauche (la section suit le focus), contenu à droite, valeur actuelle toujours écrite à droite. Si S18-00 les retient : **taille des sous-titres** avec un aperçu, **aperçu vidéo du Direct** activé ou non (S19-02). Les réglages qui n'existent pas sur la TV ne sont pas ajoutés sans décision | Android TV ; décision S18-00 |
+| S21-03 | Réglages en deux colonnes restylés : sections à gauche (la section suit le focus), contenu à droite, valeur actuelle toujours écrite à droite. Deux réglages ajoutés dans Lecture (décision S18-00, d'après le prototype) : **Taille des sous-titres** — Petite, Moyenne, Grande, Très grande, Moyenne par défaut, visible seulement quand les sous-titres sont activés, avec un aperçu dans le choix, appliquée par les trois lecteurs ; **Aperçu vidéo dans le Direct** — « La chaîne sous le focus se lance, son coupé, après un court instant. », activé par défaut, lu par S19-02. Les deux restent sur l'appareil, comme les réglages de lecture actuels (`PlaybackPreferencesRepository`, jamais synchronisés : aucun changement de contrat) ; la taille des sous-titres est propre au compte, l'aperçu à l'installation, parce qu'il dépend de ce que la box sait décoder. Les autres réglages qui n'existent pas sur la TV ne sont pas ajoutés | Android TV ; après S19-02 pour l'aperçu |
 | S21-04 | Activation (code, QR, adresse), écrans « aucune source », première importation, source injoignable, hors ligne, sur le dessin du prototype et du [parcours d'activation](../design/prototypes/parcours/activation.html). Aucun comportement ne change | Android TV |
 | S21-05 | `docs/design/design-system.md` (échelle, focus, menu), `docs/design/tv-focus-map.md` ; dans le prototype, chaque proposition livrée perd son marquage. Captures : flux du banc seulement | Docs ; prototype (AGENTS.md §11) |
 

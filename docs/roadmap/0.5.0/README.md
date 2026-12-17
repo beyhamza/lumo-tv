@@ -1,6 +1,6 @@
 # Roadmap 0.5.0 — L'application TV au rendu du prototype
 
-Date de cadrage : 17 décembre 2026. Statut : **proposée, à valider par Hamza** (décisions de
+Date de cadrage : 17 décembre 2026. Statut : **validée par Hamza le 17 décembre 2026** (décisions de
 `S18-00`). Mode de travail : rapide (décision du 15/10) — tests automatisés et vérification du chemin
 principal par lot, recette approfondie groupée sur la candidate.
 
@@ -57,15 +57,19 @@ La 0.5.0 peut avancer pendant la qualification de la 0.4.0 ([S17](../../backlog/
 repose surtout sur la recette sur appareils. Elle part de `dev` ; la 0.4.0 sort de
 `release/0.4.0`.
 
-## Décisions attendues (S18-00)
+## Décisions prises le 17/12/2026 (S18-00)
 
-1. **Police.** `docs/design/design-system.md` a écarté Sora sur Android (poids de l'APK, différence
-   invisible à trois mètres) ; le prototype est en Sora. Recommandation : garder la police système.
-2. **OK sur une carte de l'accueil** ouvre la fiche et Menu les options, au lieu de lancer la lecture
-   (proposition du prototype, comportement livré modifié). Recommandation : l'adopter, comme dans le
-   prototype.
-3. **Forme de la version** : une 0.5.0 dédiée après la 0.4.0, ou une autre forme.
-4. **Propositions de réglages** : taille des sous-titres, et un réglage pour couper l'aperçu du Direct.
+1. **Police : la police système.** `docs/design/design-system.md` a écarté Sora sur Android (poids de
+   l'APK, différence invisible à trois mètres) ; le prototype est en Sora. On garde ce choix : à trois
+   mètres, l'échelle compte plus que la police.
+2. **OK sur une carte de l'accueil ouvre la fiche**, et Menu les options, au lieu de lancer la
+   lecture (proposition du prototype, comportement livré modifié). Le bouton principal de la fiche
+   reprend à la bonne position : OK OK suffit.
+3. **Version : une 0.5.0 dédiée**, après la 0.4.0.
+4. **Deux réglages ajoutés, tels que le prototype les montre** : taille des sous-titres (Petite,
+   Moyenne, Grande, Très grande ; Moyenne par défaut) et aperçu vidéo dans le Direct (activé par
+   défaut). Hamza a laissé le détail à l'équipe, sous réserve de ses retours. Enregistrés sur
+   l'appareil comme les réglages de lecture actuels : aucun changement de contrat. Voir S21-03.
 
 ## Ce que le contrat ne couvre pas
 

@@ -1,6 +1,6 @@
 # US-028 — Une application TV lisible à trois mètres, au rendu du prototype
 
-Statut : `Backlog`, proposée le 17/12/2026, à valider par Hamza. Version cible : 0.5.0
+Statut : `Backlog`, validée par Hamza le 17/12/2026. Version cible : 0.5.0
 (sprints 18 à 21). Surfaces : Android TV. Référence : [roadmap 0.5.0](../../roadmap/0.5.0/README.md),
 [prototype TV](../../design/prototypes/tv/app.html).
 
@@ -34,6 +34,8 @@ touche.
   fera (Lecture, Reprendre à 52:00, Revoir) ; épisodes illustrés, focus sur l'épisode à regarder.
 - **Lecteur film.** Lecture/pause au bouton OK et aux touches média, barre de progression, heure de
   fin, Audio et sous-titres, Depuis le début.
+- **Réglages.** Taille des sous-titres (Petite à Très grande, appliquée par les trois lecteurs) et
+  aperçu vidéo du Direct (activé par défaut, désactivable) dans Lecture.
 - **Aide des touches.** En bas à droite, ce que font OK, Menu et Retour sur l'élément sous le focus.
 - **Sans image.** Toute carte et toute fiche ont un rendu soigné quand la source ne fournit ni
   affiche, ni logo, ni image d'épisode.
