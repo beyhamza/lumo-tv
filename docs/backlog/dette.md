@@ -24,6 +24,12 @@ pas, et n'a pas de date.
 
 ---
 
+## Relecture du 17 décembre 2026 — ouverture du sprint 18
+
+Rien n'a bougé sur les trois dettes. Aucune ne concerne le rendu de l'application TV, objet de
+la 0.5.0. Parmi les bugs en attente, seul `BUG-S10-05-02` touche un écran que la 0.5.0 refait :
+il est rattaché à S21-01 (recherche) et quittera la liste à l'ouverture du sprint 21.
+
 ## Relecture du 16 décembre 2026
 
 Rien n'a bougé sur les trois dettes ci-dessous. Google et Stripe ont été de nouveau
@@ -221,7 +227,7 @@ entre dans la checklist d'un sprint ouvert, ou quand il est fermé.
 | Bug | Surface | Gravité | Origine | Ce qui le fera traiter |
 |---|---|---|---|---|
 | `BUG-R020-03-02` — `POST /sources` ignore `auto_sync: false` à la création | API | faible | [notes 0.2.0](../releases/0.2.0/RELEASE-NOTES.md), laissé au backlog le 14/10 | Un prochain lot sur les sources |
-| `BUG-S10-05-02` — onglet Séries affiché hors ligne pour une source sans séries | Android | cosmétique | [S10](sprint-10.md), parqué le 07/10 | Une passe de finitions hors ligne |
+| `BUG-S10-05-02` — onglet Séries affiché hors ligne pour une source sans séries | Android | cosmétique | [S10](sprint-10.md), parqué le 07/10 | S21-01 (recherche TV, 0.5.0), sinon une passe de finitions hors ligne |
 | `BUG-S11-06-03` — page Favoris web en erreur générique pendant une panne de l'API | web | majeur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
 | `BUG-S11-06-05` — la confirmation de suppression de source ne cite pas Ma liste | web | mineur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
 | `BUG-S15-05-01` — fin d'un flux en direct annoncée comme un refus du fournisseur | web | mineur | [S15](sprint-15.md) | Recette S17-02 ou prochain sprint lecteur |

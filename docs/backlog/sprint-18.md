@@ -1,6 +1,7 @@
 # Sprint 18 — TV : fondations et coque
 
-Statut : **prévu**, version **0.5.0**. Taille relative : L.
+Statut : **ouvert le 17/12/2026**, version **0.5.0**, en mode rapide. Taille relative : L.
+À l'ouverture, la dette relue n'apporte aucun ticket à ce sprint (`BUG-S10-05-02` est rattaché à S21-01).
 Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 [US-028](stories/US-028-tv-prototype-rendering.md), prototype
 [`tv/app.html`](../design/prototypes/tv/app.html) (`tv/app.js`, `tv/tv.css`, `shared/base.css`).
