@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Lumo TV — prototype de l'application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="tv.css">
+  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="vod.css">
+  <link rel="stylesheet" href="lib.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="proto-main">
+    <div class="proto-viewport">
+      <div class="stage-frame">
+        <div class="stage tv">
+          <nav class="rail" data-zone="rail" data-entry=".is-active" aria-label="Menu principal"></nav>
+          <main class="screen"></main>
+          <div class="clock"></div>
+          <div class="hints"></div>
+          <div id="layers"></div>
+          <div class="closed" id="closed" data-layer hidden>
+            <div>
+              <p>Lumo est fermé. L'écran d'accueil du téléviseur s'afficherait ici.</p>
+              <div class="btn primary" data-f data-act="relaunch">Relancer Lumo</div>
+            </div>
+          </div>
+          <div class="toast" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../shared/data.js"></script>
+  <script src="../shared/art.js"></script>
+  <script src="../shared/focus.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="../shared/media.js"></script>
+  <script src="app.js"></script>
+  <script src="live.js"></script>
+  <script src="vod.js"></script>
+  <script src="lib.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

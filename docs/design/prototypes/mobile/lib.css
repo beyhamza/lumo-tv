@@ -1,0 +1,33 @@
+/* Lumo prototype — Android phone, step 4: search and library. */
+
+.s-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px var(--px) 10px; }
+.s-field { flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 14px; border-radius: 999px; background: var(--surface-1); border: 1.5px solid var(--cyan); color: var(--text-muted); }
+.s-field input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.s-field input::-webkit-search-cancel-button { display: none; }
+.ph-icon.xs { width: 32px; height: 32px; font-size: 14px; color: var(--text-2); }
+.ph-icon.xs[disabled] { opacity: .25; cursor: default; }
+.ph-icon.xs.del { color: var(--danger); }
+.s-chips { padding-bottom: 12px; }
+.chip-m.zero { opacity: .45; }
+.chip-m.zero.on { opacity: 1; }
+.s-res { padding-top: 0; }
+.s-body { padding-bottom: 20px; }
+.s-invite { color: var(--text-muted); font-size: 14px; margin: 18px var(--px); display: flex; gap: 10px; align-items: center; }
+.s-rec { padding: 11px var(--px); border-bottom: 0; }
+.s-sec { margin-bottom: 18px; }
+.s-sec .rail-h h2 .mut { font-size: 14px; font-weight: 500; }
+.lv-row .hit { color: var(--cyan); font-weight: 600; }
+.g-grid.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+.lib-bar { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 var(--px) 6px; font-size: 13px; }
+.fav-r .pos { flex: none; width: 18px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-align: right; }
+.fav-r.edit { background: var(--surface-1); border-bottom: 1px solid var(--border); animation: fade var(--base); }
+.fav-r.off .art-logo { opacity: .4; }
+.fav-r.off .pg { color: var(--warn); }
+.g-card.off .img { opacity: .45; }
+.g-card .unav { position: absolute; left: 4px; right: 4px; top: 40%; text-align: center; padding: 4px; border-radius: 6px; background: rgba(13, 12, 18, .85); font-size: 10px; font-weight: 600; }
+.danger-t { color: var(--danger); }
+.ph-toast .undo { margin-left: 8px; color: var(--cyan); }
+.m-strip { overflow-x: auto; scrollbar-width: none; }
+.m-strip::-webkit-scrollbar { display: none; }
+.m-strip button { flex: none; white-space: nowrap; padding: 0 14px; }
