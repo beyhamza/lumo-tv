@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,8 +82,11 @@ import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.effect.SOURCE_NOTICE_POLL_MILLIS
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -799,23 +802,22 @@ private fun CategoryChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
+        // The prototype's `.cat`: the open category is cyan ink on a raised
+        // surface, the focused one the light fill with dark ink (S18-02).
         color = when {
-            selected -> LumoColors.OnAccent
-            focused -> LumoColors.OnDark
+            focused -> LumoTvFocusColors.Content
+            selected -> LumoColors.Accent
             else -> LumoColors.OnDarkMuted
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.pill)
-            .clip(LumoTvShapes.pill)
-            .background(
-                when {
-                    selected -> LumoColors.OnDark
-                    focused -> LumoColors.SurfaceRaised
-                    else -> LumoColors.Surface
-                },
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.pill,
+                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.ControlScale,
             )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),

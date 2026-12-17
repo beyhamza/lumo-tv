@@ -35,9 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 
 /**
  * Choosing the language on a television.
@@ -157,9 +158,12 @@ internal fun TvTrackRow(
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.RowScale,
+            )
             // `enabled = false` also removes the row from the focus order, which
             // is what makes a remote skip it rather than stop on a row whose
             // centre key does nothing.

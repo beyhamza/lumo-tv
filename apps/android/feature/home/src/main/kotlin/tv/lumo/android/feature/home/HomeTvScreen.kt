@@ -55,16 +55,19 @@ import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.data.SourceNotice
 import tv.lumo.android.core.data.model.Channel
 import tv.lumo.android.core.data.model.ContinueItem
-import tv.lumo.android.core.data.model.UnavailableKind
 import tv.lumo.android.core.data.model.EpgProgramme
+import tv.lumo.android.core.data.model.UnavailableKind
 import tv.lumo.android.core.data.wording
 import tv.lumo.android.core.designsystem.component.LumoPoster
-import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.component.LumoTvButton
+import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.home.navigation.HomeActions
 
@@ -869,9 +872,12 @@ private fun ActionTile(label: String, onClick: () -> Unit) {
             .width(CHANNEL_CARD_WIDTH)
             .height(CHANNEL_CARD_HEIGHT)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.medium,
+                rest = LumoColors.Ink,
+                scale = LumoFocus.RowScale,
+            )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(LumoTvSpacing.md),
         contentAlignment = Alignment.Center,
@@ -879,9 +885,9 @@ private fun ActionTile(label: String, onClick: () -> Unit) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            // Selection-coloured ink, never a fill: it is a way onward, and it
-            // should not read as one more channel.
-            color = if (focused) LumoColors.OnDark else LumoColors.Accent,
+            // Selection-coloured ink at rest: it is a way onward, and it should
+            // not read as one more channel. Focused, a control like any other.
+            color = lumoTvOnControl(focused, LumoColors.Accent),
             textAlign = TextAlign.Center,
         )
     }

@@ -71,8 +71,10 @@ import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -610,14 +612,11 @@ private fun GroupItem(
                 if (blockDown) down = FocusRequester.Cancel
             }
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(
-                when {
-                    focused -> LumoColors.Accent
-                    selected -> LumoColors.SurfaceRaised
-                    else -> LumoColors.Surface
-                },
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.RowScale,
             )
             // `combinedClickable` alone: focusable, `OK` selects, holding `OK` opens
             // the options. A `focusable()` beside it would be a second target.
@@ -927,9 +926,12 @@ private fun MembershipRow(label: String, checked: Boolean, onClick: () -> Unit, 
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.RowScale,
+            )
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
         horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),

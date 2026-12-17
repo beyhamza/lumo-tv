@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -37,9 +36,10 @@ import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvWatchlistButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -255,9 +255,12 @@ private fun TvActionButton(
                 focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
             )
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.medium,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.ControlScale,
+            )
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },

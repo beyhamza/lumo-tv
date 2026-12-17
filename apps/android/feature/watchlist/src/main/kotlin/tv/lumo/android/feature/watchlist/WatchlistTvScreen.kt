@@ -56,8 +56,10 @@ import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.watchlist.navigation.WatchlistActions
@@ -306,14 +308,11 @@ private fun Filters(
                 },
                 modifier = Modifier
                     .onFocusChanged { focused = it.isFocused }
-                    .lumoTvFocus(focused, shape = LumoTvShapes.pill)
-                    .clip(LumoTvShapes.pill)
-                    .background(
-                        when {
-                            focused -> LumoColors.Accent
-                            isSelected -> LumoColors.SurfaceRaised
-                            else -> LumoColors.Surface
-                        },
+                    .lumoTvControlFocus(
+                        focused,
+                        shape = LumoTvShapes.pill,
+                        rest = if (isSelected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                        scale = LumoFocus.ControlScale,
                     )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },

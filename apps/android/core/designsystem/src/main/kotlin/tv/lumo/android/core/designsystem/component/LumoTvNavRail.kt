@@ -2,6 +2,7 @@ package tv.lumo.android.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,8 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -30,10 +29,12 @@ import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
 import tv.lumo.android.core.common.navigation.LumoDestination
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -123,25 +124,28 @@ private fun LumoTvNavRailItem(
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    // Focus is the cyan outline and the raised surface; selection is cyan ink.
-    // Neither is ever a cyan fill: the charter keeps the accent out of
-    // backgrounds, and a rail whose focused item is a cyan block gives the same
-    // look to "the remote is here" and to "this is open".
+    // Focus is the light fill and dark ink; selection is cyan ink. Never a cyan
+    // fill: the charter keeps the accent out of backgrounds, and a rail whose
+    // focused item is a cyan block gives the same look to "the remote is here"
+    // and to "this is open".
     Text(
         text = stringResource(destination.titleRes),
         style = LumoTypeScale.tv.label.copy(letterSpacing = RAIL_LETTER_SPACING),
         color = when {
+            focused -> LumoTvFocusColors.Content
             selected -> LumoColors.Accent
-            focused -> LumoColors.OnDark
             else -> LumoColors.OnDarkMuted
         },
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

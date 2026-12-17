@@ -48,9 +48,11 @@ import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvWatchlistButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -439,9 +441,12 @@ private fun EpisodeRow(
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.medium,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.WideRowScale,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -458,7 +463,7 @@ private fun EpisodeRow(
         Text(
             text = episode.episodeNumber.toString(),
             style = MaterialTheme.typography.titleLarge,
-            color = LumoColors.OnDarkMuted,
+            color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
             modifier = Modifier.width(NUMBER_WIDTH),
         )
 
@@ -469,7 +474,7 @@ private fun EpisodeRow(
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleLarge,
-                color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
+                color = lumoTvOnControl(focused, LumoColors.OnDarkMuted),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -479,7 +484,7 @@ private fun EpisodeRow(
                 Text(
                     text = stringResource(R.string.feature_series_episode_resume_at, startMs.asSheetClock()),
                     style = MaterialTheme.typography.labelLarge,
-                    color = LumoColors.Accent,
+                    color = lumoTvOnControl(focused, LumoColors.Accent, muted = true),
                 )
             }
 
@@ -511,7 +516,7 @@ private fun EpisodeRow(
                     (seconds / SECONDS_PER_MINUTE).toInt(),
                 ),
                 style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
+                color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
             )
         }
     }
@@ -539,9 +544,12 @@ private fun TvButton(label: String, focusRequester: FocusRequester, onClick: () 
         modifier = Modifier
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.medium,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.ControlScale,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

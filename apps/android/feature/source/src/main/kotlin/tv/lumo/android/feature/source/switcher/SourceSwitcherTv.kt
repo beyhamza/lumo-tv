@@ -43,9 +43,11 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.feature.source.R
 
 /**
@@ -203,9 +205,12 @@ private fun ActiveSourceTrigger(
             .fillMaxWidth()
             .focusRequester(trigger)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             // `clickable` alone: it makes the row focusable and binds the centre
             // key. A `focusable()` on top would be a second target on one control
             // (AGENTS.md §6).
@@ -225,7 +230,7 @@ private fun ActiveSourceTrigger(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDark,
+            color = lumoTvOnControl(focused, LumoColors.OnDark),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -235,7 +240,7 @@ private fun ActiveSourceTrigger(
         Text(
             text = "▾",
             style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDarkMuted,
+            color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
@@ -367,9 +372,12 @@ private fun SourceChoiceRow(
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             // `selectable` is `clickable` with a selected state: focusable, bound
             // to the centre key, and read as "selected" by a screen reader.
             .selectable(
@@ -387,7 +395,7 @@ private fun SourceChoiceRow(
             Text(
                 text = choice.label,
                 style = MaterialTheme.typography.titleMedium,
-                color = LumoColors.OnDark,
+                color = lumoTvOnControl(focused, LumoColors.OnDark),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -395,11 +403,11 @@ private fun SourceChoiceRow(
                 Text(
                     text = stringResource(status),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (choice.status == SourceChoiceStatus.Failed) {
-                        LumoColors.Error
-                    } else {
-                        LumoColors.OnDarkMuted
-                    },
+                    color = lumoTvOnControl(
+                        focused,
+                        if (choice.status == SourceChoiceStatus.Failed) LumoColors.Error else LumoColors.OnDarkMuted,
+                        muted = true,
+                    ),
                 )
             }
         }
@@ -407,7 +415,7 @@ private fun SourceChoiceRow(
             Text(
                 text = "✓",
                 style = MaterialTheme.typography.titleLarge,
-                color = LumoColors.Accent,
+                color = lumoTvOnControl(focused, LumoColors.Accent, muted = true),
                 modifier = Modifier.clearAndSetSemantics { },
             )
         }

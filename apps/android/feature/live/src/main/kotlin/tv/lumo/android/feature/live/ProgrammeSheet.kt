@@ -51,7 +51,8 @@ import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 
 /**
  * The programme detail sheet (US-16, S9-06-01, GD-07/08).
@@ -487,9 +488,7 @@ private fun TvSheetButton(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .clip(LumoTvShapes.pill)
-            .lumoTvFocus(focused = focused, shape = LumoTvShapes.pill)
-            .background(LumoColors.Surface)
+            .lumoTvControlFocus(focused, shape = LumoTvShapes.pill, rest = LumoColors.Surface)
             .focusRequester(focusRequester)
             .onFocusChanged {
                 focused = it.isFocused
@@ -501,7 +500,7 @@ private fun TvSheetButton(
         TvText(
             text = label,
             style = TvMaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDark,
+            color = lumoTvOnControl(focused, LumoColors.OnDark),
             maxLines = 1,
         )
     }

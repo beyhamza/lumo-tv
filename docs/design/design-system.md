@@ -80,6 +80,17 @@ distingue Lumo des lecteurs IPTV existants, tous en 400/500 serré.
 Transparence superposée, jamais d'ombre portée. Le focus est un
 **outline 2 px `accent-cyan`, offset 3 px**, posé sur `surface-2`.
 
+**Sur la TV, le focus a deux formes, celles du prototype (S18-02).** Une
+**carte** (affiche, tuile de chaîne) grandit à 1,08 et prend le contour cyan,
+décalé de l'élément ; son image n'est jamais recouverte (`lumoTvFocus`). Un
+**contrôle** — bouton, puce, onglet, entrée du menu, ligne de liste ou de
+réglage — se remplit de la couleur du texte (`#F2F0F7`), son encre passe au
+sombre (`#0D0C12`) et il grandit légèrement : 1,06 pour un bouton, 1,03 pour une
+ligne, 1,015 pour une ligne pleine largeur (`lumoTvControlFocus`). Le cyan reste
+à la sélection (« ceci est ouvert ») et au contour des cartes ; seul le bouton
+principal d'un écran se remplit de cyan au focus. Durées et courbe :
+`fast` 120 ms, `base` 260 ms, `cubic-bezier(.3, .7, 0, 1)` (`LumoMotion`).
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

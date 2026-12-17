@@ -1,5 +1,7 @@
 package tv.lumo.android.core.designsystem.theme
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -224,29 +226,41 @@ object LumoTvShapes {
 }
 
 /**
- * The TV focus signature.
+ * The TV focus language (S18-02), the prototype's, in two forms.
  *
- * docs/architecture.md §3 requires a focused element to be obvious through
- * **scale, border and elevation together**. One channel of feedback is not
- * enough on a television: colour alone disappears on a washed-out panel or for a
- * colour-blind viewer, scale alone is invisible in a dense grid, and a shadow
- * alone vanishes against a bright poster. Three cues survive all three cases.
+ * docs/architecture.md §3 requires a focused element to be obvious through more
+ * than one cue: colour alone disappears on a washed-out panel or for a
+ * colour-blind viewer, scale alone is invisible in a dense grid.
  *
- * <h2>Elevation is a lighter surface, not a shadow</h2>
+ * - **A control** (button, chip, tab, rail entry, list row) fills with the light
+ *   text colour, its ink turns dark, and it grows by [ControlScale],
+ *   [RowScale] or [WideRowScale] — `lumoTvControlFocus`. Contrast, a change of
+ *   shape and scale: three cues, and the strongest contrast the palette has.
+ * - **A card** (poster, channel tile) grows by [Scale] and takes a cyan outline
+ *   [BorderOffset] outside it — `lumoTvFocus`. Its picture is the content, and is
+ *   never covered.
+ *
+ * <h2>No shadow, and no cyan fill</h2>
  *
  * The charter's elevation principle reads *"Transparence superposée, jamais
- * d'ombre portée"*, and for a while `lumoTvFocus` drew a drop shadow anyway —
- * a disagreement S2-00 left open. It is settled the charter's way: the third
- * cue is the focused element stepping up one surface level
- * ([LumoColors.Surface] → [LumoColors.SurfaceRaised]), which is what every TV
- * component does on focus, and no shadow is drawn anywhere on the television.
- *
- * The same rule keeps cyan out of any fill. A focused rail item or chip is
- * outlined in cyan on a raised surface; it is never a cyan block, because a grid
- * of cyan tiles makes the focused one impossible to find.
+ * d'ombre portée"*: no shadow is drawn anywhere on the television. Cyan marks
+ * selection ("this is open") and the card outline; it fills only the one primary
+ * button of a screen, as the prototype's `.btn.primary.is-focus` does. Until
+ * S18-02 several screens filled focused chips and buttons with cyan, and a grid of
+ * cyan tiles made "the remote is here" and "this is selected" look alike.
  */
 object LumoFocus {
+    /** `.card.is-focus { transform: scale(1.08) }`. */
     const val Scale = 1.08f
+
+    /** A button, a chip, a tab: the prototype's 1.05–1.06. */
+    const val ControlScale = 1.06f
+
+    /** A list entry — a category, a channel row, a rail entry: the prototype's 1.03–1.04. */
+    const val RowScale = 1.03f
+
+    /** A row as wide as the content area, a settings row: the prototype's 1.015. */
+    const val WideRowScale = 1.015f
 
     /**
      * The charter specifies a 2 px outline. This is the television, where the
@@ -260,7 +274,21 @@ object LumoFocus {
     val BorderOffset = 2.5.dp
 
     /** `motion.duration-fast` — attached to the D-pad press, still readable. */
-    const val AnimationMillis = 120
+    const val AnimationMillis = LumoMotion.FastMillis
+}
+
+/**
+ * The charter's motion tokens, as the prototype uses them.
+ *
+ * [FastMillis] for what follows a key press (focus, a press), [BaseMillis] for
+ * what moves on screen because of it (a rail sliding, a row scrolling, a panel
+ * opening), and one curve for both: [Ease], `cubic-bezier(.3, .7, 0, 1)`, which
+ * starts fast and settles — the movement answers the key at once and lands softly.
+ */
+object LumoMotion {
+    const val FastMillis = 120
+    const val BaseMillis = 260
+    val Ease: Easing = CubicBezierEasing(0.3f, 0.7f, 0f, 1f)
 }
 
 /**

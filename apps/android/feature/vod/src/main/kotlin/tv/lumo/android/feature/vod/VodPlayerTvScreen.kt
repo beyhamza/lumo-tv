@@ -46,13 +46,14 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
+import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
-import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
 import tv.lumo.android.core.player.PlaybackProgress
 import tv.lumo.android.core.player.SeekAvailability
 import tv.lumo.android.core.player.ui.LumoVideoSurface
@@ -451,9 +452,12 @@ private fun TvFailure(
                 modifier = Modifier
                     .focusRequester(retryFocus)
                     .onFocusChanged { focused = it.isFocused }
-                    .lumoTvFocus(focused)
-                    .clip(LumoTvShapes.medium)
-                    .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+                    .lumoTvControlFocus(
+                        focused,
+                        shape = LumoTvShapes.medium,
+                        rest = LumoColors.SurfaceRaised,
+                        scale = LumoFocus.ControlScale,
+                    )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

@@ -16,13 +16,20 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   (`LumoBrush.Brand`) ; mobile inchangé ; tests, lint et build verts. Vu sur émulateur hors ligne : accueil,
   Direct, Réglages, panneau d'erreur du lecteur. Reste : fusion de la PR ; grilles, fiches et guide non vus
   (API locale éteinte) ; non vérifié sur appareil.
-- [ ] S18-02 — un seul style de focus — 0 %
+- [ ] S18-02 — un seul style de focus — 85 % : deux formes partagées, celles du prototype — contrôle (fond clair,
+  encre sombre, agrandissement 1,06 / 1,03 / 1,015, `lumoTvControlFocus`) et carte (1,08 et contour cyan,
+  `lumoTvFocus`) ; 25 contrôles convertis (menu, puces Films et Séries, onglets et catégories du Direct, filtres de
+  Ma liste, boutons de fiche et de lecteur, lignes de réglages, de sources, de pistes et de groupes) ; plus aucun
+  fond cyan au focus hors bouton principal ; sélection en encre cyan ou fond surélevé ; jetons `LumoMotion`
+  (120 / 260 ms, courbe du prototype). Vu sur émulateur hors ligne : menu, boutons, catégories du Direct, réglages.
+  Reste : fusion de la PR ; grilles Films et Séries, fiches et guide non vus (API locale éteinte) ; non vérifié
+  sur appareil
 - [ ] S18-03 — menu latéral repliable à icônes — 0 %
 - [ ] S18-04 — aide des touches et horloge — 0 %
 - [ ] S18-05 — accueil avec zone d'aperçu — 0 %
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 18 %** : cadrage fait, échelle TV livrée en PR (S18-01).
+**Avancement global ≈ 30 %** : cadrage fait, échelle TV (S18-01) et focus (S18-02) livrés en PR.
 
 ## Objectif
 

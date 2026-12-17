@@ -1,6 +1,5 @@
 package tv.lumo.android.core.designsystem.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,11 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text as TvText
 import tv.lumo.android.core.designsystem.R
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 
 /**
  * What a film or series sheet's "My list" button shows (US-022, S11-E06).
@@ -150,14 +150,12 @@ fun LumoTvWatchlistButton(
             Box(
                 modifier = Modifier
                     .onFocusChanged { focused = it.isFocused }
-                    .lumoTvFocus(focused)
-                    .clip(LumoTvShapes.medium)
-                    .background(
-                        when {
-                            focused && state.enabled -> LumoColors.Accent
-                            focused -> LumoColors.SurfaceRaised
-                            else -> LumoColors.Surface
-                        },
+                    .lumoTvControlFocus(
+                        focused,
+                        shape = LumoTvShapes.medium,
+                        rest = LumoColors.Surface,
+                        focusedFill = if (state.enabled) LumoTvFocusColors.Fill else LumoColors.SurfaceRaised,
+                        scale = LumoFocus.ControlScale,
                     )
                     // `clickable` alone, always enabled so the remote can land here;
                     // the press is ignored when the state says it does nothing.
