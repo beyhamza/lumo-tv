@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Lumo — prototypes de l'interface</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="shared/base.css">
+  <style>
+    body { overflow: auto; display: block; background: var(--bg); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 32px 80px; }
+    .mark { width: 48px; height: 48px; border-radius: 14px; background: var(--brand); display: grid; place-items: center; color: var(--on-accent); font-weight: 700; font-size: 22px; }
+    h1 { font-size: 36px; font-weight: 600; letter-spacing: -.02em; margin: 20px 0 8px; }
+    .lead { color: var(--text-2); font-weight: 300; font-size: 17px; max-width: 760px; line-height: 1.6; }
+    h2 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-2); margin: 44px 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { display: block; padding: 22px; border-radius: 16px; background: var(--surface-1); color: var(--text); text-decoration: none; border: 1px solid transparent; }
+    a.card:hover { background: var(--surface-2); border-color: var(--cyan); }
+    .card b { display: block; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .card span { color: var(--text-2); font-size: 14px; line-height: 1.5; }
+    .card .st { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+    .st.ok { background: rgba(110, 231, 240, .15); color: var(--cyan); }
+    .st.wip { background: rgba(167, 139, 250, .15); color: var(--violet); }
+    .st.todo { background: var(--surface-2); color: var(--text-muted); }
+    div.card { opacity: .6; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td, th { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); font-weight: 300; }
+    th { font-weight: 500; white-space: nowrap; }
+    ol { color: var(--text-2); line-height: 1.8; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark">L</div>
+    <h1>Prototypes de l'interface</h1>
+    <p class="lead">Des écrans qui se comportent comme l'application : focus, boutons, animations, états d'erreur.
+      Le catalogue, le compte et les chaînes sont inventés ; aucun contenu, logo ou flux réel.
+      La barre au-dessus de l'écran ne fait pas partie du design : elle simule des états et affiche les règles de chaque élément.</p>
+
+    <h2>Android TV</h2>
+    <div class="grid">
+      <a class="card" href="tv/app.html"><b>Application complète</b><span>Compte, source et catalogue déjà prêts. Menu latéral, accueil avec aperçu, options, changement de source ; Direct avec liste des chaînes, guide des programmes et lecteur ; films et séries avec fiches et lecteur vidéo ; recherche et Ma bibliothèque ; réglages, compte, appareils et sources.</span><br><span class="st ok">5 étapes livrées</span></a>
+      <a class="card" href="parcours/activation.html"><b>Inscription et activation</b><span>Téléviseur et téléphone côte à côte : le code du téléviseur scanné, connexion ou création du compte sur le téléphone, validation du code, puis le téléviseur qui attend sa source.</span><br><span class="st ok">Livré</span></a>
+      <a class="card" href="parcours/source.html"><b>Ajout d'une source (téléphone)</b><span>Xtream ou lien M3U, vérification avant enregistrement et ses refus, importation en arrière-plan, Mes sources.</span><br><span class="st ok">Livré</span></a>
+    </div>
+
+    <h2>Android mobile et web</h2>
+    <div class="grid">
+      <a class="card" href="mobile/app.html"><b>Application mobile</b><span>Compte, source et catalogue déjà prêts. Barre d'onglets Accueil · Explorer · Bibliothèque · Réglages, changement de source, accueil avec Continuer, Favoris, Direct ; Direct avec chaînes, guide et journée d'une chaîne ; lecteur portrait et paysage, diffusion, fenêtre flottante ; films et séries en grille, fiches, lecteur vidéo avec épisode suivant et position gardée ; recherche avec filtres, bibliothèque (favoris, ma liste, historique) ; réglages (compte et appareils, sources, lecture).</span><br><span class="st ok">5 étapes livrées</span></a>
+      <a class="card" href="web/site.html"><b>Site web (lumo-tv.com)</b><span>Dans un navigateur simulé, avec la vraie adresse de chaque page. Site public : accueil, guides, pages légales et de suppression ; connexion, création de compte, mot de passe oublié, confirmation de l'adresse ; application : barre latérale, choix de la source et ses états, accueil ; activation d'un téléviseur ; Direct : liste par catégories, grille du guide, fiche d'un programme, lecteur et ses refus, diffusion, fenêtre flottante ; films et séries : grilles, fiches, lecture, épisode suivant ; recherche ; favoris en groupes, Ma liste ; sources : ajout, import pas à pas, correction, gestion, suppression ; réglages (compte et appareils, lecture, application, aide) ; administration (documents légaux, configuration, Google Play) ; affichage téléphone.</span><br><span class="st ok">6 étapes livrées</span></a>
+    </div>
+
+    <h2>Télécommande au clavier</h2>
+    <table>
+      <tr><th><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></th><td>Croix directionnelle</td></tr>
+      <tr><th><kbd>Entrée</kbd></th><td>OK — maintenue 0,6 s : appui long</td></tr>
+      <tr><th><kbd>Échap</kbd> ou <kbd>Retour arrière</kbd></th><td>Retour</td></tr>
+      <tr><th><kbd>M</kbd></th><td>Menu (options de l'élément)</td></tr>
+      <tr><th><kbd>F2</kbd></th><td>Afficher ou masquer les annotations</td></tr>
+      <tr><th>Souris</th><td>Un clic donne le focus et vaut OK ; la télécommande de la barre fait le reste</td></tr>
+    </table>
+
+    <h2>Étapes de l'application TV</h2>
+    <ol>
+      <li>Menu latéral, accueil, options, sources, états simulés — <b>livré</b></li>
+      <li>Direct : liste des chaînes, guide des programmes, lecteur direct — <b>livré</b></li>
+      <li>Films et séries : grilles, fiches, lecteur, épisode suivant — <b>livré</b></li>
+      <li>Recherche et Ma bibliothèque — <b>livré</b></li>
+      <li>Réglages, compte, appareils, sources — <b>livré</b></li>
+    </ol>
+  </div>
+</body>
+</html>

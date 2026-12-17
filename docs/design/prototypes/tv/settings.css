@@ -1,0 +1,63 @@
+/* Lumo prototype — Android TV, step 5: Réglages (account, devices, sources, playback). */
+
+.settings .st-title { position: absolute; left: var(--content-x); top: var(--safe-y); margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -.02em; }
+.st-cats { position: absolute; left: var(--content-x); top: 150px; width: 400px; display: flex; flex-direction: column; gap: 6px; }
+.st-cats .cat { height: 70px; }
+.st-cats .cat .ic { width: 30px; color: var(--text-muted); font-size: 22px; text-align: center; margin-right: 14px; }
+.st-cats .cat > span:first-child { display: flex; align-items: center; }
+.st-cats .cat .badge { font-size: 16px; font-weight: 600; padding: 2px 10px; border-radius: 8px; background: rgba(255, 122, 138, .2); color: var(--danger); }
+.st-cats .cat.is-focus .ic { color: var(--on-accent); }
+
+.st-vp { position: absolute; left: calc(var(--content-x) + 460px); right: calc(var(--safe-x) - 12px); top: 132px; bottom: 0; overflow: hidden; padding: 18px 12px 40px; }
+.st-body { transition: transform var(--base) var(--ease); }
+.st-body h2 { font-size: 35px; font-weight: 600; margin: 0 0 8px; }
+.st-lead { color: var(--text-2); margin: 0 0 26px; max-width: 1040px; }
+.st-group { color: var(--text-muted); font-size: 18px; letter-spacing: .08em; text-transform: uppercase; margin: 30px 0 10px 6px; }
+.st-rows { display: flex; flex-direction: column; gap: 8px; }
+.st-row { display: flex; align-items: center; gap: 20px; min-height: 88px; padding: 14px 28px; border-radius: 20px; background: var(--surface-1); }
+.st-row .lbl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-row .lbl b { font-size: 25px; font-weight: 500; }
+.st-row .lbl small { font-size: 20px; color: var(--text-2); line-height: 1.35; }
+.st-row .val { color: var(--text-2); font-size: 22px; white-space: nowrap; }
+.st-row .chev { color: var(--text-muted); font-size: 26px; }
+.st-row.is-focus { background: var(--text); color: var(--on-accent); outline-color: transparent; transform: scale(1.015); }
+.st-row.is-focus .lbl small, .st-row.is-focus .val, .st-row.is-focus .chev { color: rgba(13, 12, 18, .7); }
+.st-row.danger .lbl b { color: var(--danger); }
+.st-row.danger.is-focus { background: var(--danger); }
+.st-row.danger.is-focus .lbl b { color: var(--on-accent); }
+.st-row.static { background: none; padding-left: 6px; min-height: 0; }
+.tog { position: relative; flex: none; width: 66px; height: 38px; border-radius: 999px; background: rgba(255, 255, 255, .18); transition: background-color var(--fast); }
+.tog::after { content: ''; position: absolute; left: 4px; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--text); transition: transform var(--base) var(--ease); }
+.tog.on { background: var(--cyan); }
+.tog.on::after { transform: translateX(28px); background: var(--on-accent); }
+.st-row.is-focus .tog { background: rgba(13, 12, 18, .25); }
+.st-row.is-focus .tog.on { background: #0f8f99; }
+
+/* Account card */
+.acc { display: flex; align-items: center; gap: 28px; padding: 28px 32px; border-radius: var(--r-lg); background: linear-gradient(120deg, rgba(110, 231, 240, .12), rgba(167, 139, 250, .12)); margin-bottom: 8px; }
+.acc .av { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; font-weight: 600; background: var(--brand); color: var(--on-accent); }
+.acc .who b { display: block; font-size: 32px; font-weight: 600; }
+.acc .who span { color: var(--text-2); }
+.plan { margin-left: auto; text-align: right; }
+.plan .tag-plan { display: inline-block; font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); }
+.plan .tag-plan.premium { background: var(--brand); color: var(--on-accent); }
+.plan small { display: block; color: var(--text-2); font-size: 20px; margin-top: 8px; }
+
+/* Sources */
+.src-state { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; }
+.src-state i { width: 12px; height: 12px; border-radius: 50%; background: #5ee39a; }
+.src-state.err i { background: var(--danger); }
+.src-state.sync i { background: var(--cyan); animation: blink 1s steps(1) infinite; }
+.st-row .bar { width: 220px; }
+.src-err { margin: 8px 0 0; padding: 18px 24px; border-radius: 16px; background: rgba(255, 122, 138, .12); color: var(--text); font-size: 21px; line-height: 1.45; }
+.src-err b { color: var(--danger); }
+
+/* QR dialog, subtitle preview */
+.qr { display: flex; gap: 40px; align-items: center; }
+.qr-code { flex: none; width: 260px; height: 260px; border-radius: 20px; background: #fff; padding: 18px; display: grid; grid-template-columns: repeat(21, 1fr); }
+.qr-code i { background: #0D0C12; }
+.qr-code i.o { background: transparent; }
+.qr .code { font-family: var(--mono); font-size: 44px; letter-spacing: .14em; color: var(--cyan); margin: 14px 0; }
+.sub-prev { position: relative; height: 230px; border-radius: 18px; overflow: hidden; margin-top: 24px; background: linear-gradient(135deg, hsl(230 40% 22%), hsl(300 40% 16%)); }
+.sub-prev span { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; padding: 4px 14px; border-radius: 8px; background: rgba(0, 0, 0, .55); }
+.panel .list.scroll { overflow: hidden; }

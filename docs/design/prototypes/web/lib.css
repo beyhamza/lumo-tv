@@ -1,0 +1,78 @@
+/* Lumo prototype — web, step 5: favourites, Ma liste, sources. */
+
+.gbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 18px 0 14px; }
+.chip-w.add { border-style: dashed; }
+button.chip-w { background: none; cursor: pointer; font: inherit; font-size: 13px; }
+.ginl { display: inline-flex; gap: 8px; align-items: center; }
+.ginl input { height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--w-border); background: rgba(255, 255, 255, .03); color: var(--w-fg); font: inherit; font-size: 13px; width: 200px; }
+.gtools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.w-box.conf { max-width: 640px; margin: 10px 0 16px; border-color: color-mix(in srgb, var(--w-danger) 45%, transparent); }
+.w-box .row, .conf .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.row.c { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.fl { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--w-border); border-radius: 14px; max-width: 980px; }
+.fr { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--w-border); }
+.fr:last-child { border-bottom: 0; }
+.fr > .art-logo { width: 44px; height: 44px; border-radius: 10px; flex: none; font-size: 11px; }
+.fr-n { min-width: 0; text-decoration: none; }
+.fr-n b { display: block; font-size: 14px; font-weight: 500; }
+.fr-n small { display: block; font-size: 12px; }
+.fr-a { display: flex; gap: 6px; flex-wrap: wrap; }
+.fr.broken .fr-n b { color: var(--w-mfg); }
+.fr .org, .fr .conf { flex-basis: 100%; }
+.org { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0 6px 58px; }
+.fr .conf { margin: 4px 0 6px 58px; }
+
+/* Ma liste */
+.wlg { list-style: none; padding: 0; margin: 6px 0 0; }
+.wlc { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wlc .wb { align-self: flex-start; }
+.wlc.gone .po { filter: grayscale(1) brightness(.5); }
+.wlc .po .bar { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; }
+
+/* Sources */
+.scl { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 12px; max-width: 760px; }
+.sc { padding: 16px 18px; border-radius: 16px; border: 1px solid var(--w-border); background: var(--w-card); }
+.sc-h { display: flex; align-items: center; gap: 10px; }
+.sc-h b { font-size: 16px; font-weight: 500; }
+.sc p { margin: 4px 0 0; }
+.sc .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.sc .bar.thin { margin-top: 10px; }
+.kb { font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--w-border); color: var(--w-mfg); text-transform: lowercase; }
+.st-l { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--w-mfg); }
+.st-l.err { color: var(--w-danger); }
+.ok { color: var(--w-accent); }
+.add-f { max-width: 560px; margin-top: 18px; }
+.add-f .row { display: flex; gap: 10px; margin-top: 8px; }
+.add-f .wf p { margin: 0; }
+.kinds { border: 0; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kinds legend { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.kind { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; border: 1px solid var(--w-border); cursor: pointer; }
+.kind.on { border-color: var(--w-accent); background: rgba(110, 231, 240, .05); }
+.kind input { margin-top: 3px; accent-color: var(--w-accent); }
+.kind b { display: block; font-size: 14px; font-weight: 500; }
+.kind small { display: block; font-size: 12px; margin-top: 2px; }
+.wf.err input { border-color: var(--w-danger); }
+.tryv { max-width: 560px; margin-top: 24px; }
+.tryv summary { cursor: pointer; }
+.sd { display: grid; gap: 0; max-width: 640px; }
+.sd > .w-box { margin-top: 16px; max-width: none; }
+.w-box.slim { padding: 16px 24px; }
+.w-box.slim p { margin: 0 0 8px; }
+.w-box.errb { border-color: color-mix(in srgb, var(--w-danger) 50%, transparent); }
+.steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: 14px; color: var(--w-mfg); }
+.steps li.on { color: var(--w-fg); }
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; font-size: 13px; margin: 10px 0 0; }
+.dl dt { color: var(--w-mfg); }
+.dl dd { margin: 0; }
+.ren .row { display: flex; gap: 10px; }
+.mg { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--w-border); }
+.mg p { margin: 2px 0 0; }
+.mg.dz { display: block; }
+.mg .conf h3 { font-size: 16px; margin: 0 0 6px; }
+.wb.out-d { background: none; border: 1px solid color-mix(in srgb, var(--w-danger) 50%, transparent); color: var(--w-danger); }
+
+@container (max-width: 720px) {
+  .kinds { grid-template-columns: 1fr; }
+  .org, .fr .conf { padding-left: 0; margin-left: 0; }
+  .fr-a { flex-basis: 100%; }
+}
