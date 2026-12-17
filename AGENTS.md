@@ -50,6 +50,7 @@ lumo-tv/
 │  ├─ adr/                    # décisions techniques, immuables une fois acceptées
 │  ├─ backlog/                # état, cycle de vie des tickets (README), sprints, stories — copiés dans Plane (§10)
 │  ├─ design/                 # spécifications d'écran, dérivées des maquettes
+│  │  └─ prototypes/          # prototypes HTML cliquables des trois surfaces (§11)
 │  ├─ roadmap/                # cadrage de chaque version
 │  ├─ releases/               # notes de sortie, recettes et preuves, par version
 │  ├─ ops/                    # mise en ligne de la production
@@ -127,6 +128,12 @@ dans l'UI.
 - **Branches** : `<type>/<ID>-<slug>`, l'ID étant celui du ticket (`docs/backlog/README.md` §2) :
   `feat/S16B-10-blocked-stream-notice`, `fix/BUG-S15-01-01-resume-player`,
   `docs/S17-00-release-shape`. Une branche = un ticket ; une PR vers `dev`.
+  Un travail qui n'a pas de ticket (entretien de la documentation, prototypes)
+  prend `docs/<slug>`, et sa PR dit pourquoi il n'a pas d'ID. Tout ce qui change
+  un comportement livré a un ticket : sinon, on le crée d'abord (`docs/` et Plane, §10).
+- **Mettre une branche à jour** : on fusionne `dev` dedans, on ne la rebase pas une
+  fois poussée. Une PR en revue garde son historique ; un `push --force` est interdit
+  (§7).
 - **Tests** : toute logique métier (parsing M3U, mapping Xtream, calcul de droits,
   rotation de tokens) arrive avec ses tests unitaires. L'UI n'a pas besoin de couverture
   exhaustive ; le domaine si.
@@ -170,7 +177,10 @@ ouverture et clôture d'un sprint, sortie d'une version) est dans
 2. Vérifier si `openapi.yaml` couvre le besoin. Sinon → escalade.
 3. Brancher depuis `dev`, écrire le test qui échoue, puis le code.
 4. Lancer le build et les tests de l'app concernée (commandes dans son `AGENTS.md` local) ;
-   vérifier le chemin principal à l'écran.
+   vérifier le chemin principal à l'écran. C'est tout ce qu'exige une PR : la recette
+   approfondie se joue une fois, sur la candidate de la version (`docs/backlog/README.md`
+   §4). Ce qui n'a pas été vu sur un appareil s'écrit « non vérifié sur appareil », et un
+   bug trouvé en route va au backlog plutôt que de bloquer le lot.
 5. Mettre à jour la checklist du sprint (pourcentage, « Reste : … ») et la doc si un
    comportement observable change, dans la même PR.
 6. Reporter dans Plane tout changement de backlog fait dans `docs/` (§10).
@@ -272,11 +282,17 @@ d'après `docs/`, jamais l'inverse sans l'accord d'un humain.
 | case cochée / pourcentage de la checklist | état du work item, selon le cycle de vie de [`docs/backlog/README.md`](docs/backlog/README.md) §3 (« En recette » = livré sur `dev`, pas encore recetté sur appareil) |
 
 Pour mettre à jour un item, **retrouve-le par son `external_id`** ; ne le recrée pas.
+Les pages n'ont pas d'`external_id` : elles se retrouvent par leur nom
+(`GET pages/?per_page=100`) et commencent par « Importé depuis le dépôt : `<chemin>` ».
+Leur contenu est `description_html`. Aucun outil de synchronisation n'est dans le dépôt :
+chaque report se fait par l'API.
 
 ### Accès à l'API
 
 API REST : `http://localhost:8585/api/v1/workspaces/lumo-tv/projects/<id>/…`, en-tête
-`X-API-Key`. Limite : 60 requêtes par minute.
+`X-API-Key`. Limite : 60 requêtes par minute. Depuis un script Python, appelle
+`127.0.0.1` plutôt que `localhost` : sous Windows, la résolution de `localhost` coûte
+environ deux secondes par requête.
 
 La clé ne figure **pas** dans le dépôt (§5). Elle se lit dans `.env.plane`, à la racine,
 gitignoré :
@@ -290,3 +306,63 @@ PLANE_API_KEY=<clé générée dans Plane : Settings → API tokens>
 
 Si `.env.plane` est absent ou si Plane ne répond pas, **dis-le** dans ton compte rendu
 et liste ce qui reste à reporter — ne passe pas la synchronisation sous silence.
+
+---
+
+## 11. Prototypes interactifs
+
+[`docs/design/prototypes/`](docs/design/prototypes/README.md) contient des prototypes
+HTML cliquables des trois surfaces : l'application TV à la télécommande, l'application
+mobile, le site et l'application web dans un navigateur simulé, et les parcours
+d'activation et d'ajout d'une source. Point d'entrée : `index.html`, servi en local.
+
+**Ce qu'ils sont.** Une reproduction du comportement livré — textes de
+`apps/web/src/messages/fr.json` et des `strings.xml`, codes d'erreur du contrat, états
+réels — sur laquelle se posent des **propositions**, marquées comme telles (un libellé
+violet « Proposition : » dans les annotations, un badge « proposition » à l'écran,
+souvent derrière un état à cocher).
+
+**Ce qu'ils ne sont pas.** Une spécification. Le code fait foi pour ce qui est livré ;
+une proposition n'entre dans le produit que par un ticket (`docs/backlog/`, Plane), et
+elle se retire alors du prototype ou perd son marquage.
+
+**Règles :**
+
+- **§1 s'applique à la lettre** : noms de chaînes générés, domaines `exemple.test` et
+  `example.com`, aucun logo ni flux réel. Le job `no-content` de la CI **exclut
+  `docs/**`** : rien ne te rattrapera, vérifie toi-même avant de commiter.
+- Un texte repris de l'application est copié de `fr.json` ou des `strings.xml`, pas
+  reformulé. Ce qui n'existe pas dans le produit est une proposition.
+- On avance par étapes, chacune montrée et validée par un humain avant la suivante,
+  et chaque étape se joue dans un navigateur : parcours, états, affichage étroit,
+  console sans erreur.
+- Quand un comportement change dans le produit, le prototype qui le montre est mis à
+  jour dans la même PR, ou la PR dit qu'il ne l'est pas.
+
+Architecture, conventions et pièges : [`docs/design/prototypes/README.md`](docs/design/prototypes/README.md).
+
+---
+
+## 12. Poste de développement et environnement de test
+
+Ce qui a coûté du temps et ne se déduit pas du code.
+
+- **Le poste est sous Windows.** Les commandes du dépôt sont écrites pour Git Bash.
+  Git Bash réécrit les chemins qui commencent par `/` passés à un programme Windows :
+  `MSYS_NO_PATHCONV=1` devant une commande `adb` qui cite `/sdcard/…`.
+- **Une source de test qui « ne lit plus » est d'abord une affaire de DNS.** Les DNS des
+  fournisseurs d'accès français bloquent certains serveurs IPTV (blocage ARCOM) : le
+  serveur répond `301` vers une page de l'offre légale, le lecteur suit la redirection et
+  échoue sur un format illisible. Avant de soupçonner le lecteur, compare
+  `nslookup <hôte>` avec le DNS système et avec `1.1.1.1`.
+- **L'ingestion refuse les adresses privées** (garde anti-SSRF). Une playlist servie
+  depuis la machine (`http://host.docker.internal:…`) ne se lit que si l'API tourne avec
+  `LUMO_INGEST_ALLOW_PRIVATE_HOSTS=true`, à `false` partout ailleurs. Relancer l'API avec
+  ce réglage est une décision humaine : demande-la.
+- **Le compte de test et ses sources ne sont jamais écrits dans le dépôt**, pas plus que
+  leurs identifiants. Les sources du compte de test sont réelles : leurs noms de chaînes
+  et leurs affiches n'entrent dans aucune capture (§1).
+- **Une capture d'écran d'émulateur se prend l'application au premier plan.** Le lanceur
+  Android TV affiche de vraies affiches de films.
+- Piloter l'émulateur TV (chemin d'`adb`, `adb reverse`, paquet de debug, reprise
+  quand il se fige) : [`apps/android/AGENTS.md`](apps/android/AGENTS.md) §6.
