@@ -14,6 +14,7 @@ ce qui se passe quand la donnée manque.
 | Tokens | [`canvas/lumo-tokens.json`](./canvas/lumo-tokens.json) | Source des valeurs de design |
 | Contrat d'API | `packages/contracts/openapi.yaml` | Source de vérité de l'API (AGENTS.md §3) |
 | Cette documentation | `docs/design/` | Source de la **traduction** maquette → implémentation |
+| Prototypes | [`prototypes/`](./prototypes/README.md) | Comportement livré reproduit, plus des **propositions** marquées. Ni spécification ni source visuelle : le code fait foi pour ce qui est livré |
 
 Les maquettes sont **dans le dépôt** ([`canvas/`](./canvas/)), pour qu'on puisse
 les ouvrir sans compte et relire ce qu'un écran disait à une date donnée. Elles
@@ -33,6 +34,7 @@ en v2.
 | [`web-sprint-1.md`](./web-sprint-1.md) | Écrans W1 → W4 (landing, gabarit de guide, espace compte, `/activate`), états compris |
 | [`api-gaps.md`](./api-gaps.md) | Ce que les maquettes impliquent côté API et que `openapi.yaml` ne couvre pas. Deux lots : **G1 → G7** (web, portés dans le contrat) et **M1 → M6** (mobile et TV, listés, contrat non modifié) |
 | [`canvas/`](./canvas/) | Les maquettes elles-mêmes, exportées du projet Claude Design |
+| [`prototypes/`](./prototypes/README.md) | Prototypes HTML cliquables : TV à la télécommande, mobile, site et application web, parcours d'activation et d'ajout d'une source (AGENTS.md §11) |
 
 ## Règles qui s'appliquent à toute maquette
 

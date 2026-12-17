@@ -1,6 +1,7 @@
 # US-025 — Retrouver mes réglages et contrôler la lecture mobile
 
-Statut : organisation validée le 17 septembre 2026, cas particuliers à préciser.
+État au 16/12/2026 : `En recette` — cinq rubriques livrées sur `dev` en S13-04 (0.3.0) ; recette en S17-01.
+Statut initial : organisation validée le 17 septembre 2026, cas particuliers à préciser.
 Version cible : 0.2.0. Surfaces : web, Android mobile, Android TV.
 
 ## Besoin

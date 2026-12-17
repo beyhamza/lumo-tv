@@ -1,5 +1,8 @@
 # Recette — Sprint 4
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Plan de qualification d'US-12 sur les trois surfaces. Il se déroule **à la main**,
 sur des appareils réels et dans un navigateur, et il ne remplace ni les
 122 tests Android ni les 28 tests web : il vérifie ce qu'aucun des deux ne voit —

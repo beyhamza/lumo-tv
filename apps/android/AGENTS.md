@@ -217,6 +217,33 @@ du sprint). Une souris produit du *hover*, pas du focus, et le hover masque
 exactement les bugs que ces règles évitent. `adb shell input keyevent 19/20/21/22/23`
 sur un émulateur est un filet de sécurité, pas une validation.
 
+### Piloter l'émulateur TV
+
+- `adb` n'est pas dans le `PATH` : `$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`.
+  Sous Git Bash, `MSYS_NO_PATHCONV=1` devant toute commande qui cite `/sdcard/…`.
+- L'API tourne dans Docker sur le port 8080. L'émulateur la joint par
+  `adb reverse tcp:8080 tcp:8080`, à refaire après chaque redémarrage de l'émulateur
+  ou d'`adb`.
+- Le paquet de debug est `tv.lumo.androidtv.debug` :
+  `adb shell am start -n tv.lumo.androidtv.debug/tv.lumo.androidtv.TvActivity`. Le nom du
+  paquet de release ne lance rien.
+- Activer la TV sans le site : `POST /v1/auth/login` (avec `device.platform` en
+  majuscules, `WEB` ou `ANDROID_TV`), puis `POST /v1/auth/device/approve` avec
+  `{"user_code": "<code sans espace>"}`. Chaque connexion par `curl` crée un appareil :
+  supprime-le ensuite (`DELETE /v1/me/devices/{id}`).
+- Une séquence de `keyevent` se désynchronise de l'écran : environ deux secondes entre
+  deux touches, une capture après chacune.
+- `adb devices` bloqué en `authorizing` ou `offline` : l'instantané est figé. Tue
+  `qemu-system-x86_64.exe`, supprime les `*.lock` de l'AVD et relance avec
+  `-no-snapshot-load`.
+- Les flèches n'ont plus d'effet : essaie-les dans le lanceur système avant de soupçonner
+  l'application. La croix directionnelle de l'émulateur meurt parfois seule ; `adb reboot`
+  la rétablit (puis refais les `adb reverse`).
+- Vérifie la date de l'APK installé (`lastUpdateTime`) avant de tester un correctif, et
+  réinstalle s'il est plus vieux que ta branche.
+- Une capture se prend l'application au premier plan : le lanceur montre de vraies
+  affiches (AGENTS.md §1).
+
 ---
 
 ## 7. i18n
@@ -273,12 +300,10 @@ OkHttp 5, il faut la surcharge `KClass`.
 
 ## 10. Ce qui n'est pas encore fait
 
-Le scaffolding s'arrête volontairement là où le sprint 1 commence.
+Les deux applications sont livrées en 0.4.0 ; l'état ticket par ticket est dans
+[`docs/backlog/`](../../docs/backlog/README.md). Ce qui reste ici, ce sont des limites
+connues de l'outillage et du code :
 
-- Aucun écran réel : chaque feature affiche un placeholder. Aucun appel API n'est
-  déclenché par l'UI.
-- `core:database` n'a pas de `RemoteMediator` : le cache existe, ce qui le
-  remplit reste à écrire (US-08).
 - `LUMO_ACTIVATION_URL` est lu par `feature:settings` (lien d'appairage, guides
   web). `LUMO_GOOGLE_WEB_CLIENT_ID` n'existe plus : le bouton Google a quitté
   les écrans avec le périmètre 0.2.0 (US-025), le code serveur reste une dette
@@ -287,4 +312,5 @@ Le scaffolding s'arrête volontairement là où le sprint 1 commence.
   1 → 8 (`core:database`, `LumoDatabaseMigrationTest`, S10B-06). **La CI ne les lance
   pas** : `./gradlew :core:database:connectedDebugAndroidTest` sur un émulateur avant
   toute PR qui ajoute une version de base.
-- L'app TV n'a pas encore été pilotée à la télécommande sur un appareil réel.
+- La validation à la télécommande sur un vrai téléviseur se fait à la recette groupée de
+  la version (`docs/backlog/README.md` §4), pas à chaque PR.

@@ -1,5 +1,8 @@
 # Recette — Sprint 6
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Plan de qualification d'**US-15** sur les trois surfaces, plus le rattrapage
 d'**US-12** sur le web. Il se déroule **à la main**, sur des appareils réels et
 dans un navigateur, et il ne remplace ni les 253 tests API, ni les 171 tests

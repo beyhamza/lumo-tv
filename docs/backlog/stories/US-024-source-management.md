@@ -1,6 +1,7 @@
 # US-024 — Consulter et gérer mes sources
 
-Statut : organisation validée le 17 septembre 2026, détails des actions à préciser.
+État au 16/12/2026 : **Publiée dans la 0.2.0** (S8, R020-03, 14/10/2026), sur recette partielle assumée.
+Statut initial : organisation validée le 17 septembre 2026, détails des actions à préciser.
 Version cible : 0.2.0. Surfaces : web, Android mobile, Android TV.
 
 ## Besoin

@@ -1,6 +1,9 @@
 # Sprint 8 — Navigation, accueil et sources
 
-Statut : en cours depuis le 19 septembre 2026. Taille relative : L.
+> **Archivé** — sprint clos le 14/10/2026 avec la sortie de la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
+Statut : **clos le 14 octobre 2026** avec la sortie de la 0.2.0 (ouvert le 19 septembre 2026). Taille relative : L.
 Référence : [plan 0.2.0 et DoD commune](../roadmap/0.2.0/delivery-plan.md).
 
 [Première proposition d’écrans](../design/0.2.0/sprint-08-screens.md) disponible

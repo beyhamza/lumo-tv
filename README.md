@@ -16,9 +16,10 @@ Codes) ; Lumo ne fournit aucun contenu.
 2. **[docs/architecture.md](./docs/architecture.md)** — vue d'ensemble technique.
 3. **[docs/domain-model.md](./docs/domain-model.md)** — vocabulaire, entités, API.
 4. **[docs/adr/](./docs/adr/)** — décisions structurantes et leurs raisons.
-5. **[docs/backlog/sprint-01.md](./docs/backlog/sprint-01.md)** — la verticale en cours.
+5. **[docs/backlog/README.md](./docs/backlog/README.md)** — où en est le projet, et le
+   cycle de vie des tickets.
 
-Les prompts d'initialisation des agents sont dans **[docs/prompts/](./docs/prompts/)**.
+Plan complet de la documentation : **[docs/README.md](./docs/README.md)**.
 
 ## Règles qui cassent le projet si on les ignore
 
@@ -36,16 +37,17 @@ lumo-tv/
 │  └─ api/               # Spring Boot
 ├─ packages/
 │  └─ contracts/         # openapi.yaml + génération des trois clients
-├─ docs/                 # architecture, modèle de domaine, ADR, backlog, prompts
-├─ .github/workflows/    # contrat, api, android, web
+├─ docs/                 # architecture, ADR, backlog, design, roadmap, releases, ops
+├─ deploy/               # pile de production (VPS)
+├─ .github/workflows/    # contract, api, android, web, images
 ├─ docker-data/          # état des conteneurs, sur disque et gitignoré
 └─ docker-compose.yml    # postgres + api en local
 ```
 
-Les trois applications sont scaffoldées (S0-04, S0-05, S0-06) et la verticale du
-sprint 1 tourne de bout en bout en local : inscription, source M3U, ingestion,
-catalogue, lecture, activation TV. Les écrans restent des placeholders — les
-stories sont à faire. Commandes de build et conventions propres à chaque
+La 0.2.0 est publiée (accueil, sources, Direct et Guide, recherche). La 0.3.0
+(Ma liste, Continuer, lecteur et réglages) et la 0.4.0 (Picture-in-Picture,
+Chromecast, préparation Google Play) sont sur `dev` et se qualifient ensemble en
+sprint 17 — état détaillé dans le [backlog](./docs/backlog/README.md). Commandes de build et conventions propres à chaque
 application dans son `AGENTS.md` : [`apps/api`](./apps/api/AGENTS.md),
 [`apps/web`](./apps/web/AGENTS.md), [`apps/android`](./apps/android/AGENTS.md).
 

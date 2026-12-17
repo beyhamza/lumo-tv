@@ -1,6 +1,7 @@
 # US-019 — Reprendre un film ou une série depuis l'accueil
 
-Statut : besoin validé, complété le 17 septembre 2026 ; retrait de la rangée en
+État au 16/12/2026 : `En recette` — rail Continuer complet (S12, ADR 0012) livré sur `dev` pour la 0.3.0 ; recette sur appareils réels en S17-01.
+Statut initial : besoin validé, complété le 17 septembre 2026 ; retrait de la rangée en
 attente de couverture contractuelle. Version cible : 0.2.0.
 Surfaces : web, Android mobile, Android TV.
 

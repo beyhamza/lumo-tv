@@ -1,5 +1,8 @@
 # Backlog — Sprint 5
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Les films
 
 > Un utilisateur parcourt les films de sa source, ouvre une fiche, en lance un — et

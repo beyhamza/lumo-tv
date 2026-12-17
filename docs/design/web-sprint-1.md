@@ -2,7 +2,7 @@
 
 Maquette : `Lumo - Web Sprint 1.dc.html`, quatre artboards larges de 1280 px.
 Correspond à la passe 2 du prompt d'initialisation
-(`docs/prompts/01-init-claude-design.md`), écrans 9 à 12.
+(`docs/archive/prompts/01-init-claude-design.md`), écrans 9 à 12.
 
 Rappel du découpage en zones (`docs/architecture.md` §4, `apps/web/AGENTS.md` §2) —
 il conditionne ce que chaque écran a le droit de faire :

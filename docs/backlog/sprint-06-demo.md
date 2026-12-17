@@ -1,5 +1,8 @@
 # Plan de démo — Sprint 6
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 La Definition of Done exige une démo sur appareils réels, téléphone **et**
 télévision pilotée à la télécommande. Ce document est le déroulé de celle-ci.
 

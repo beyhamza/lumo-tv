@@ -1,5 +1,8 @@
 # Backlog — Sprint 2
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Terminer la verticale : les clients Android
 
 > Un utilisateur crée un compte, enregistre une source M3U ou Xtream, et regarde sa

@@ -339,9 +339,9 @@ contorsions.
   `/login` et `/register`, plus de route `/api/auth/google`, plus de
   `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (`docs/backlog/dette.md` §1). Le serveur garde
   `POST /auth/oauth/google` ; le réintroduire côté web est une décision produit.
-- Réglages (US-025, S8-06) : `/app/settings/{account|application|about}`,
-  liste à gauche et rubrique à droite. Pas de rubrique Lecture (sprint 13), pas
-  de choix de langue (sprint 13). `/app/devices` redirige vers la rubrique Compte. Depuis S16B,
+- Réglages (US-025, S8-06, puis sprint 13) : `/app/settings/{account|playback|application|about}`,
+  liste à gauche et rubrique à droite ; `/app/settings` mène à `account`. Les préférences de
+  Lecture sont gardées dans ce navigateur, pas sur le compte. `/app/devices` redirige vers la rubrique Compte. Depuis S16B,
   Compte et appareils propose « Supprimer mon compte » (mot de passe,
   `POST /me/delete`, ADR 0014), et Aide lie `/privacy` et `/delete-account`,
   deux pages marketing statiques — la seconde est le lien de suppression donné
@@ -355,7 +355,7 @@ contorsions.
   acceptation des conditions n'est demandée ni tracée. Les CGV ne sont pas liées depuis le
   pied de page tant que rien n'est vendu.
 - **La lecture web est directe ou refusée, jamais relayée** (`adr/0007`). Elle ne
-  marche donc pas chez tous les fournisseurs, et l`échec est nommé plutôt que
+  marche donc pas chez tous les fournisseurs, et l'échec est nommé plutôt que
   silencieux — c'est la moitié du travail, pas un détail. Sur une page `https`, un
   flux `http` cède la place à `secure_stream_url` quand le panel Xtream annonce un
   port https (`lib/playback/browser-stream.ts`). L'annonce n'est pas vérifiée : si
@@ -365,8 +365,7 @@ contorsions.
 - Le rafraîchissement dédoublonne dans **un** processus. Derrière plusieurs
   instances, deux requêtes simultanées peuvent encore rafraîchir en parallèle :
   il faudra un verrou partagé (voir le commentaire dans `lib/session/refresh.ts`).
-- Les parcours e2e s'arrêtent à la création de compte et à l'activation. Ils
-  traversent bien l'API depuis que la pile est branchée, mais aucun ne va
-  jusqu'à la lecture — et ce qui manque n'est plus l'environnement, ce sont les
-  écrans. Ils vont désormais jusqu'à une image décodée dans le lecteur, contre le
-  banc d'essai du sprint 3.
+- Les parcours e2e traversent l'API, de la création de compte et de l'activation
+  jusqu'à une image décodée dans le lecteur, contre le banc d'essai du sprint 3. Les
+  autres fichiers `e2e/*.journey.spec.ts` portent l'ID du ticket qu'ils verrouillent
+  (guide, recherche, plafond de sources) : lis leur nom avant d'en écrire un nouveau.

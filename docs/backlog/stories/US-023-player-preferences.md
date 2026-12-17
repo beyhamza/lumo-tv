@@ -1,6 +1,7 @@
 # US-023 — Choisir l'audio, les sous-titres et la qualité
 
-Statut : besoin validé le 17 septembre 2026 ; capacités par lecteur à vérifier.
+État au 16/12/2026 : `En recette` — livrée sur `dev` en S13 (0.3.0) ; recette des médias multipistes en S17-01.
+Statut initial : besoin validé le 17 septembre 2026 ; capacités par lecteur à vérifier.
 Version cible : 0.2.0. Surfaces : web, Android mobile, Android TV, même priorité.
 
 ## Besoin

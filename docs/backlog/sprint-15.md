@@ -1,5 +1,8 @@
 # Sprint 15 — Picture-in-Picture et essai Cast
 
+> **Archivé** — sprint clos le 19/10/2026 à ≈ 88 %, reste reporté en S17. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Statut : **clos le 19 octobre 2026 à ≈ 88 %** (ouvert le même jour), version **0.4.0** ; le reste
 (vrais appareils, Firefox/Safari, Chromecast réel) rejoint la recette groupée en [S17](sprint-17.md). Mode rapide (tests automatisés et
 vérification rapide du chemin principal ; recette approfondie groupée en S17). Taille relative : M.

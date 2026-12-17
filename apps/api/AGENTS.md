@@ -139,7 +139,8 @@ src/main/resources/db/
 
 ### Ajouter une migration
 
-1. Nouveau fichier `changelog/0009-<sujet>.sql`, numéroté à la suite.
+1. Nouveau fichier `changelog/00NN-<sujet>.sql`, numéroté à la suite du dernier
+   (`0024-admin-and-legal.sql` au 17 décembre 2026).
    `includeAll` trie alphabétiquement : **le nom du fichier EST l'ordre
    d'exécution**.
 2. En-tête `--liquibase formatted sql`.
@@ -223,6 +224,14 @@ timeout d'acquisition est fixé à 10 s et la métrique à surveiller est
 `hikaricp.connections.timeout` : non nulle, elle signifie que le pool est trop
 petit pour la charge, et le symptôme visible sera une synchronisation en échec,
 pas un message parlant du pool.
+
+### Adresses privées
+
+L'ingestion refuse les hôtes privés et la boucle locale : c'est la garde anti-SSRF, et
+elle protège le serveur, pas l'utilisateur. `lumo.ingest.allow-private-hosts`
+(`LUMO_INGEST_ALLOW_PRIVATE_HOSTS`) la lève pour lire une playlist servie depuis le poste
+de développement. Il est à `false` dans `application.yml` et dans `apps/api/.env`, et le
+reste partout ailleurs : ne le change pas sans qu'un humain le demande.
 
 ### Parsing
 

@@ -1,6 +1,7 @@
 # US-020 — Retrouver mes chaînes favorites et récentes
 
-Statut : besoin, ordre et dédoublonnage validés. Version cible : 0.2.0.
+État au 16/12/2026 : **Publiée dans la 0.2.0** (S8–S9, 14/10/2026), sur recette partielle assumée.
+Statut initial : besoin, ordre et dédoublonnage validés. Version cible : 0.2.0.
 Surfaces : web, Android mobile, Android TV.
 
 ## Besoin

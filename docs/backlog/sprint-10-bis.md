@@ -1,5 +1,8 @@
 # Sprint 10-bis — Correctifs de qualité avant la 0.2.0
 
+> **Archivé** — sprint clos le 14/10/2026 avec la sortie de la 0.2.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Statut : **clos le 14 octobre 2026** avec la sortie de la 0.2.0 (cycle ouvert le 10/10,
 prévu jusqu'au 16/10). Pas de `v0.2.0-rc.2` : la 0.2.0 sort directement (décision du
 14/10). Les six lots sont fusionnés ; les preuves sur appareil de S10B-03/04 et l'e2e de

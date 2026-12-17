@@ -1,6 +1,7 @@
 # US-026 — Regarder dans une fenêtre flottante (Picture-in-Picture)
 
-Statut : validée le 18 octobre 2026. Version cible : 0.4.0 (sprint 15).
+État au 16/12/2026 : `En recette` — livrée sur `dev` en S15 (0.4.0) ; recette sur téléphone et navigateurs en S17-02.
+Statut initial : validée le 18 octobre 2026. Version cible : 0.4.0 (sprint 15).
 Surfaces : Android mobile, web. Ouverture du périmètre : [ADR 0013](../../adr/0013-advanced-playback-pip-cast.md).
 
 ## Besoin

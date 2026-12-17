@@ -1,5 +1,8 @@
 # Recette — Sprint 2
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 Plan de qualification de la verticale sur les deux applications Android. Il se
 déroule **à la main, sur des devices réels**, et il ne remplace ni les tests
 unitaires ni la CI : il vérifie ce qu'aucun des deux ne voit — qu'un utilisateur qui

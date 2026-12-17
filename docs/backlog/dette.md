@@ -24,6 +24,19 @@ pas, et n'a pas de date.
 
 ---
 
+## Relecture du 16 décembre 2026
+
+Rien n'a bougé sur les trois dettes ci-dessous. Google et Stripe ont été de nouveau
+**non retenus** pour la 0.4.0 (arbitrage du 18/10/2026, [roadmap 0.4.0](../roadmap/0.4.0/README.md)).
+La dette n° 3 (recette des sprints 1 et 2) n'est pas rattrapée cas par cas : la recette
+groupée de la sortie (S17) rejoue les parcours de compte, de source et de lecture sur
+appareils réels, ce qui couvre l'essentiel de `R-10` → `R-73` sans les cas Google. Ce qui
+n'y aura pas été joué restera non joué, et dit.
+
+Depuis le 15/10/2026, la règle n° 4 ci-dessous est **remplacée** par le mode rapide :
+pas de démo sur appareil réel à chaque sprint, mais une recette groupée avant chaque
+sortie ([backlog](README.md) §4).
+
 ## État documenté au 31 août 2026 — arbitrage produit du 17 septembre 2026
 
 **Périmètre 0.2.0 décidé avec l'utilisateur : version gratuite, sans chantier Google
@@ -177,7 +190,7 @@ client OAuth, pas avec du code. Une tâche qui vous emmène dans `apps/api/auth`
 `feature:auth` est le signe qu'elle a dérivé — sauf si elle est justement là pour
 fermer la dette n° 1.
 
-**4. La démo de fin de sprint porte sur ce que le sprint a livré**, sur appareil réel,
+**4. *(Remplacée le 15/10/2026 par la recette groupée avant sortie.)* La démo de fin de sprint porte sur ce que le sprint a livré**, sur appareil réel,
 télécommande en main pour la partie TV. C'est le compromis assumé contre un sprint de
 recette d'un bloc.
 
@@ -200,13 +213,29 @@ chiffrage.
 
 ---
 
+## Bugs en attente
+
+Bugs connus, non bloquants, qui n'ont pas de sprint. Un bug quitte cette liste quand il
+entre dans la checklist d'un sprint ouvert, ou quand il est fermé.
+
+| Bug | Surface | Gravité | Origine | Ce qui le fera traiter |
+|---|---|---|---|---|
+| `BUG-R020-03-02` — `POST /sources` ignore `auto_sync: false` à la création | API | faible | [notes 0.2.0](../releases/0.2.0/RELEASE-NOTES.md), laissé au backlog le 14/10 | Un prochain lot sur les sources |
+| `BUG-S10-05-02` — onglet Séries affiché hors ligne pour une source sans séries | Android | cosmétique | [S10](sprint-10.md), parqué le 07/10 | Une passe de finitions hors ligne |
+| `BUG-S11-06-03` — page Favoris web en erreur générique pendant une panne de l'API | web | majeur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
+| `BUG-S11-06-05` — la confirmation de suppression de source ne cite pas Ma liste | web | mineur | [S11](sprint-11.md), corrigé, **non rejoué** | Recette S17-01 |
+| `BUG-S15-05-01` — fin d'un flux en direct annoncée comme un refus du fournisseur | web | mineur | [S15](sprint-15.md) | Recette S17-02 ou prochain sprint lecteur |
+
+---
+
 ## Ce qui n'est pas de la dette
 
 Pour que ce document ne devienne pas la décharge où l'on range tout ce qu'on ne fait
 pas :
 
-- **Le hors-périmètre v1** — Chromecast, PiP, timeshift, enregistrement,
-  multi-profils, contrôle parental, Stalker, Play Billing. C'est `AGENTS.md` §6, et ce
+- **Le hors-périmètre v1** — timeshift, enregistrement,
+  multi-profils, contrôle parental, Stalker, Play Billing (PiP et Chromecast en sont
+  sortis avec l'ADR 0013). C'est `AGENTS.md` §6, et ce
   sont des choix de produit, pas des travaux en retard.
 - **Les décisions prises contre.** Le relais du flux par nos serveurs
   ([`ADR 0007`](../adr/0007-web-playback-direct-only.md)), la synchronisation hors

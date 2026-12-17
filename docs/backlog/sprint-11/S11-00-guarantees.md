@@ -1,5 +1,8 @@
 # S11-00 — Garanties Q3/Q8 (référentiel normatif)
 
+> **Archivé** — annexe du sprint 11, clos le 15/10/2026. Document historique, plus mis à jour.
+> État courant et reports : [backlog](../README.md).
+
 Date : 8 octobre 2026. Statut : **normatif**, porté par le `@Tech Lead`. Développement
 et recette des garanties non commencés.
 Références : [US-022](../stories/US-022-library-watchlist.md),

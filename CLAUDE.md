@@ -13,3 +13,11 @@ Rappel des trois règles qui cassent le projet si on les ignore :
    fixtures et captures d'écran comprises.
 3. Les droits d'accès (`Entitlement`) sont calculés côté serveur. Un client ne demande
    jamais au store s'il est premium.
+
+Et deux habitudes que la revue rattrape trop tard :
+
+4. Un changement de backlog se fait dans `docs/backlog/` **et** dans Plane, dans la même
+   session (AGENTS.md §10). Le cycle de vie d'un ticket est dans
+   [`docs/backlog/README.md`](./docs/backlog/README.md).
+5. Les prototypes de `docs/design/prototypes/` suivent la règle 2 comme le reste ; la CI
+   ne les contrôle pas (AGENTS.md §11).

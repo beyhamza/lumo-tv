@@ -1,5 +1,8 @@
 # Backlog — Sprint 6
 
+> **Archivé** — sprint clos, version 0.1.0. Document historique, plus mis à jour.
+> État courant et reports : [backlog](README.md).
+
 ## Les séries
 
 > Un utilisateur ouvre une série, choisit une saison, lance un épisode — et quand il

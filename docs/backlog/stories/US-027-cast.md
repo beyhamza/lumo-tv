@@ -1,6 +1,7 @@
 # US-027 — Envoyer la lecture sur un Chromecast
 
-Statut : validée le 18 octobre 2026. Version cible : 0.4.0 (essai en sprint 15, réalisation
+État au 16/12/2026 : `En recette` — livrée sur `dev` en S16 (0.4.0) ; essai sur un vrai Chromecast en S17-02.
+Statut initial : validée le 18 octobre 2026. Version cible : 0.4.0 (essai en sprint 15, réalisation
 en sprint 16). Surfaces : Android mobile, web (navigateurs Chromium). Ouverture du périmètre :
 [ADR 0013](../../adr/0013-advanced-playback-pip-cast.md).
 
