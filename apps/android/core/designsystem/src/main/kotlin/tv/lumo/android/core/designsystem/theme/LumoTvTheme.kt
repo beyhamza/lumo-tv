@@ -2,7 +2,6 @@ package tv.lumo.android.core.designsystem.theme
 
 import androidx.compose.runtime.Composable
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 
 /**
@@ -19,8 +18,6 @@ import androidx.tv.material3.darkColorScheme
  */
 @Composable
 fun LumoTvTheme(content: @Composable () -> Unit) {
-    val type = LumoTypeScale.tv.withDefaultFamily()
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             // Same reasoning as the phone: cyan is what "the remote is here"
@@ -39,12 +36,7 @@ fun LumoTvTheme(content: @Composable () -> Unit) {
             error = LumoColors.Error,
             onError = LumoColors.OnError,
         ),
-        typography = Typography(
-            displayMedium = type.display,
-            titleLarge = type.title,
-            bodyLarge = type.body,
-            labelLarge = type.label,
-        ),
+        typography = LumoTvTypography.typography(),
         content = content,
     )
 }

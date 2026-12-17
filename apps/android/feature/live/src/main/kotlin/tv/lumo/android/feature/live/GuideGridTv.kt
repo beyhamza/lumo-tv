@@ -1,6 +1,5 @@
 package tv.lumo.android.feature.live
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
@@ -32,7 +31,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -66,9 +64,12 @@ import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.format.formatTimeOfDay
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 
 /**
  * The day the television's grid is showing, and what its reads have answered.
@@ -349,7 +350,7 @@ internal fun GuideGridTv(
                 color = LumoColors.OnDarkMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(vertical = LumoSpacing.xs),
+                modifier = Modifier.padding(vertical = LumoTvSpacing.xs),
             )
         }
 
@@ -429,7 +430,7 @@ internal fun GuideGridTv(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = LumoSpacing.xs),
+                    contentPadding = PaddingValues(vertical = LumoTvSpacing.xs),
                 ) {
                     items(
                         count = channels.itemCount,
@@ -489,8 +490,8 @@ private fun GuideGridHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = LumoSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(vertical = LumoTvSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
         // The tabs on their own line. Scrollable so a day window with more tabs
         // than a narrow panel can show never makes the last ones unreachable.
@@ -498,7 +499,7 @@ private fun GuideGridHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             days.forEach { day ->
@@ -512,7 +513,7 @@ private fun GuideGridHeader(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GuideChip(
@@ -544,29 +545,26 @@ private fun GuideChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
+        // The prototype's `.tab`: the open view is a raised pill with light ink,
+        // the focused one the light fill with dark ink (S18-02). Before, the open
+        // view was the light fill, and would have read as focused.
         color = when {
-            // Selected background is OnDark, so the ink has to come from the
-            // dark side: OnDark on OnDark is white on white and the tab reads as
-            // a blank pill (BUG-S9-05-03-02).
-            selected -> LumoColors.Surface
-            primary -> LumoColors.OnDark
+            focused -> LumoTvFocusColors.Content
+            selected || primary -> LumoColors.OnDark
             else -> LumoColors.OnDarkMuted
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.pill)
-            .clip(LumoTvShapes.pill)
-            .background(
-                when {
-                    selected -> LumoColors.OnDark
-                    focused || primary -> LumoColors.SurfaceRaised
-                    else -> LumoColors.Surface
-                },
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.pill,
+                rest = if (selected || primary) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.ControlScale,
             )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -650,7 +648,7 @@ private fun GuideChannelRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .width(GRID_NAME_WIDTH)
-                .padding(end = LumoSpacing.sm, top = LumoSpacing.xs, bottom = LumoSpacing.xs),
+                .padding(end = LumoTvSpacing.sm, top = LumoTvSpacing.xs, bottom = LumoTvSpacing.xs),
         )
 
         Row(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -703,9 +701,12 @@ private fun RowScope.GuideCell(
     Box(
         modifier = cells
             .padding(horizontal = 1.dp)
-            .lumoTvFocus(focused = selected, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (selected) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused = selected,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             .then(
                 if (!selected) {
                     Modifier
@@ -719,23 +720,23 @@ private fun RowScope.GuideCell(
                     Modifier.focusRequester(focusRequester).focusable()
                 },
             )
-            .padding(horizontal = LumoSpacing.sm, vertical = LumoSpacing.xs),
+            .padding(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (block.isEmpty) {
             Text(
                 text = stringResource(R.string.feature_live_guide_empty_slot),
                 style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
+                color = lumoTvOnControl(selected, LumoColors.OnDarkMuted, muted = true),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xxs)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxs)) {
                 Text(
                     text = block.title.orEmpty(),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                    color = LumoColors.OnDark,
+                    color = lumoTvOnControl(selected, LumoColors.OnDark),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -746,7 +747,7 @@ private fun RowScope.GuideCell(
                 Text(
                     text = timeLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = LumoColors.OnDarkMuted,
+                    color = lumoTvOnControl(selected, LumoColors.OnDarkMuted, muted = true),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -803,10 +804,10 @@ private fun GuideWindow.fraction(end: Instant, start: Instant): Float {
 private val GRID_NAME_WIDTH = GRID_NAME_WIDTH_DP.dp
 
 /** The hour-label line. */
-private val GRID_HEADER_HEIGHT = 28.dp
+private val GRID_HEADER_HEIGHT = 14.dp
 
 /** One channel row: two lines of title and one line of programme. */
-private val GRID_ROW_HEIGHT = 84.dp
+private val GRID_ROW_HEIGHT = 42.dp
 
 /**
  * `focusRequester.requestFocus()` after the frame that moved the selection.

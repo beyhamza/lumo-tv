@@ -61,8 +61,8 @@ import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.format.formatTimeOfDay
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 import tv.lumo.android.core.player.ui.LumoVideoSurface
 import tv.lumo.android.core.player.ui.PlayerLifecycleEffect
@@ -344,18 +344,18 @@ private fun InfoBar(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // The number, in the monospaced face the canvas gives every
                 // technical figure.
                 Box(
                     modifier = Modifier
-                        .size(width = 96.dp, height = 64.dp)
+                        .size(width = 48.dp, height = 32.dp)
                         .clip(LumoTvShapes.small)
                         .background(LumoColors.SurfaceRaised),
                     contentAlignment = Alignment.Center,
@@ -369,7 +369,7 @@ private fun InfoBar(
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
                 ) {
                     Text(
                         text = channelName ?: stringResource(R.string.feature_live_tv_unknown_channel),
@@ -415,7 +415,7 @@ private fun InfoBar(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LumoTvButton(
@@ -434,7 +434,7 @@ private fun InfoBar(
 
                 Column(
                     horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
                 ) {
                     if (mockNotice) LumoMockNotImplemented(scale = TV_TYPE_SCALE)
                     Text(
@@ -457,15 +457,15 @@ private fun InfoBar(
 private fun LiveBadge() {
     Row(
         modifier = Modifier
-            .border(2.dp, LumoColors.Error.copy(alpha = 0.5f), LumoTvShapes.pill)
+            .border(1.dp, LumoColors.Error.copy(alpha = 0.5f), LumoTvShapes.pill)
             .background(LumoColors.Error.copy(alpha = 0.12f), LumoTvShapes.pill)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(10.dp)
+                .size(5.dp)
                 .clip(CircleShape)
                 .background(LumoColors.Error),
         )
@@ -501,9 +501,9 @@ private fun Failure(
                 .width(FAILURE_WIDTH)
                 .clip(LumoTvShapes.large)
                 .background(LumoColors.Surface)
-                .padding(LumoSpacing.xxl),
+                .padding(LumoTvSpacing.xxl),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Text(
                 text = "⚠",
@@ -524,8 +524,8 @@ private fun Failure(
                 style = MaterialTheme.typography.bodyLarge,
                 color = LumoColors.OnDarkMuted,
             )
-            Spacer(modifier = Modifier.height(LumoSpacing.sm))
-            Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+            Spacer(modifier = Modifier.height(LumoTvSpacing.sm))
+            Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
                 if (failure == PlayerFailure.CredentialsRefused) {
                     // The provider refused the credentials (C4, D2): every channel
                     // of this source would be refused alike, so "next channel" is
@@ -581,7 +581,7 @@ private fun PlayerFailure.tvMessage(): String = when (this) {
 }
 
 private const val INFO_BAR_TIMEOUT_MILLIS = 5_000L
-private val FAILURE_WIDTH = 760.dp
+private val FAILURE_WIDTH = 380.dp
 
 /** `platforms.tv.typeScale` — what the mock badge grows by on a television. */
 private const val TV_TYPE_SCALE = 1.75f

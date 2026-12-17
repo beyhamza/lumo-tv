@@ -50,7 +50,9 @@ import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 
 /**
  * The programme detail sheet (US-16, S9-06-01, GD-07/08).
@@ -275,8 +277,8 @@ internal fun ProgrammeSheetTv(
                 .onFocusChanged { focusInside = it.hasFocus }
                 .focusGroup()
                 .onPreviewKeyEvent { event -> sheetKey(event, watchAvailable(moment), watchRequester, closeRequester) }
-                .padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                .padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             sheet.channelName?.takeIf { it.isNotBlank() }?.let { channel ->
                 TvText(
@@ -486,21 +488,19 @@ private fun TvSheetButton(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .clip(LumoTvShapes.pill)
-            .lumoTvFocus(focused = focused, shape = LumoTvShapes.pill)
-            .background(LumoColors.Surface)
+            .lumoTvControlFocus(focused, shape = LumoTvShapes.pill, rest = LumoColors.Surface)
             .focusRequester(focusRequester)
             .onFocusChanged {
                 focused = it.isFocused
                 onFocused(it.isFocused)
             }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.sm),
     ) {
         TvText(
             text = label,
             style = TvMaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDark,
+            color = lumoTvOnControl(focused, LumoColors.OnDark),
             maxLines = 1,
         )
     }
@@ -514,7 +514,7 @@ private fun requesterFor(
 ): FocusRequester = if (target == ProgrammeSheetFocus.Watch) watch else close
 
 /** The panel's width on a television: a side sheet, not a full-width screen. */
-private val SHEET_PANEL_WIDTH = 360.dp
+private val SHEET_PANEL_WIDTH = 180.dp
 
 /** A short grace so "the end" is unambiguously past when the clock is re-read. */
 private const val SHEET_TICK_GRACE_MILLIS = 50L

@@ -45,8 +45,8 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.coroutines.delay
 import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 
 /**
@@ -120,7 +120,7 @@ fun AuthTvScreen(
 @Composable
 private fun Waiting(step: ActivationStep.Waiting) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xxl),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxl),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -130,10 +130,10 @@ private fun Waiting(step: ActivationStep.Waiting) {
             // to scan it.
             modifier = Modifier
                 .weight(1f)
-                .widthIn(max = 1_000.dp),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                .widthIn(max = 500.dp),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
-            LumoWordmark(height = 44.dp)
+            LumoWordmark(height = 22.dp)
 
             // Title size, not display: the canvas sets the headline at the
             // title step, and the display step wraps it onto three lines in
@@ -159,7 +159,7 @@ private fun Waiting(step: ActivationStep.Waiting) {
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             QrCode(content = step.verificationUriComplete)
             Text(
@@ -187,15 +187,15 @@ private fun CodeCells(userCode: String) {
             liveRegion = LiveRegionMode.Polite
             contentDescription = spoken
         },
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         userCode.forEachIndexed { index, char ->
             if (index == userCode.length / 2) {
                 Box(
                     modifier = Modifier
-                        .width(LumoSpacing.md)
-                        .height(3.dp)
+                        .width(LumoTvSpacing.md)
+                        .height(1.5.dp)
                         .background(LumoColors.Outline),
                 )
             }
@@ -203,7 +203,7 @@ private fun CodeCells(userCode: String) {
             // column has once the QR and the overscan have taken theirs.
             Box(
                 modifier = Modifier
-                    .size(width = 54.dp, height = 76.dp)
+                    .size(width = 27.dp, height = 38.dp)
                     .clip(LumoTvShapes.medium)
                     .background(LumoColors.SurfaceRaised),
                 contentAlignment = Alignment.Center,
@@ -256,7 +256,7 @@ private fun Expiry(expiresAtMillis: Long) {
  * use it.
  */
 @Composable
-private fun QrCode(content: String, size: Dp = 320.dp) {
+private fun QrCode(content: String, size: Dp = 160.dp) {
     val matrix = remember(content) { encodeQr(content) }
 
     Box(
@@ -264,7 +264,7 @@ private fun QrCode(content: String, size: Dp = 320.dp) {
             .size(size)
             .clip(LumoTvShapes.large)
             .background(Color.White)
-            .padding(LumoSpacing.md),
+            .padding(LumoTvSpacing.md),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val modules = matrix.width
@@ -303,11 +303,11 @@ private fun encodeQr(content: String): BitMatrix = QRCodeWriter().encode(
 @Composable
 private fun Message(title: String, body: String) {
     Column(
-        modifier = Modifier.widthIn(max = 1_200.dp),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        modifier = Modifier.widthIn(max = 600.dp),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
-        LumoWordmark(height = 44.dp)
-        Spacer(modifier = Modifier.height(LumoSpacing.sm))
+        LumoWordmark(height = 22.dp)
+        Spacer(modifier = Modifier.height(LumoTvSpacing.sm))
         Text(text = title, style = MaterialTheme.typography.displayMedium, color = LumoColors.OnDark)
         Text(text = body, style = MaterialTheme.typography.bodyLarge, color = LumoColors.OnDarkMuted)
     }

@@ -56,8 +56,10 @@ import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.watchlist.navigation.WatchlistActions
@@ -137,8 +139,8 @@ internal fun WatchlistTvContent(
             .tvOverscanEdges(top = true, end = true, bottom = true),
     ) {
         Column(
-            modifier = Modifier.padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            modifier = Modifier.padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             var titleFocused by remember { mutableStateOf(false) }
             val emptyNow = state.phase == WatchlistPhase.Ready && state.items.isEmpty()
@@ -270,7 +272,7 @@ private fun Notices(state: WatchlistState, onRetry: () -> Unit) {
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = text,
@@ -292,7 +294,7 @@ private fun Filters(
     selected: WatchlistFilter,
     onSelect: (WatchlistFilter) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         filters.forEach { filter ->
             var focused by remember { mutableStateOf(false) }
             val isSelected = filter == selected
@@ -306,20 +308,17 @@ private fun Filters(
                 },
                 modifier = Modifier
                     .onFocusChanged { focused = it.isFocused }
-                    .lumoTvFocus(focused, shape = LumoTvShapes.pill)
-                    .clip(LumoTvShapes.pill)
-                    .background(
-                        when {
-                            focused -> LumoColors.Accent
-                            isSelected -> LumoColors.SurfaceRaised
-                            else -> LumoColors.Surface
-                        },
+                    .lumoTvControlFocus(
+                        focused,
+                        shape = LumoTvShapes.pill,
+                        rest = if (isSelected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                        scale = LumoFocus.ControlScale,
                     )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                     ) { onSelect(filter) }
-                    .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.sm),
+                    .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.sm),
             )
         }
     }
@@ -346,10 +345,10 @@ private fun Grid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         state = gridState,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         // Room for the focus scale: a lazy grid clips to its bounds.
-        contentPadding = PaddingValues(LumoSpacing.sm),
+        contentPadding = PaddingValues(LumoTvSpacing.sm),
         modifier = Modifier.fillMaxSize(),
     ) {
         itemsIndexed(state.items, key = { _, entry -> entry.id }) { index, entry ->
@@ -369,7 +368,7 @@ private fun Grid(
 
         if (state.hasMore || state.loadMoreFailed) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+                Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
                     if (state.loadMoreFailed) {
                         Text(
                             text = stringResource(R.string.feature_watchlist_load_more_failed),
@@ -418,8 +417,8 @@ private fun Card(
                 onClick = onSelect,
             )
             .semantics { contentDescription = description }
-            .padding(LumoSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            .padding(LumoTvSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         LumoPoster(posterUrl = entry.cardPoster, title = entry.title)
         Text(
@@ -447,7 +446,7 @@ private fun Empty(actions: WatchlistActions, focusArrival: Boolean) {
 
     Column(
         modifier = Modifier.widthIn(max = MESSAGE_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = stringResource(R.string.feature_watchlist_empty_title),
@@ -459,7 +458,7 @@ private fun Empty(actions: WatchlistActions, focusArrival: Boolean) {
             style = MaterialTheme.typography.bodyLarge,
             color = LumoColors.OnDarkMuted,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
             LumoTvButton(
                 text = stringResource(R.string.feature_watchlist_open_films),
                 onClick = actions.onOpenFilms,
@@ -479,7 +478,7 @@ private fun FilterEmpty(filter: WatchlistFilter, onShowAll: () -> Unit) {
     val showAll = remember { FocusRequester() }
     LaunchedEffect(filter) { runCatching { showAll.requestFocus() } }
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
         Text(
             text = filterEmptyLabel(filter),
             style = MaterialTheme.typography.titleLarge,
@@ -523,9 +522,9 @@ private fun UnavailablePanel(
                 .width(PANEL_WIDTH)
                 .clip(LumoTvShapes.large)
                 .background(LumoColors.Surface)
-                .padding(LumoSpacing.lg)
+                .padding(LumoTvSpacing.lg)
                 .testTag(PANEL_TAG),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Text(
                 text = entry.title,
@@ -552,7 +551,7 @@ private fun UnavailablePanel(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
                 LumoTvButton(
                     text = stringResource(
                         when {
@@ -582,6 +581,6 @@ internal const val PANEL_TAG = "watchlist-panel"
 
 /** Four posters across a 1080p panel beside the rail, readable at three metres. */
 private const val GRID_COLUMNS = 4
-private val NOTICE_WIDTH = 900.dp
-private val MESSAGE_WIDTH = 900.dp
-private val PANEL_WIDTH = 640.dp
+private val NOTICE_WIDTH = 450.dp
+private val MESSAGE_WIDTH = 450.dp
+private val PANEL_WIDTH = 320.dp

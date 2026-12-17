@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 
 /**
@@ -92,8 +92,8 @@ fun LumoTvPlayerOptionsSheet(
                 .heightIn(max = SHEET_MAX_HEIGHT)
                 .clip(LumoTvShapes.large)
                 .background(LumoColors.Surface),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
             item(key = "title") {
                 Text(
@@ -115,7 +115,7 @@ fun LumoTvPlayerOptionsSheet(
                         style = MaterialTheme.typography.titleMedium,
                         color = LumoColors.OnDarkMuted,
                         modifier = Modifier
-                            .padding(top = LumoSpacing.sm)
+                            .padding(top = LumoTvSpacing.sm)
                             .semantics { heading() },
                     )
                 }
@@ -124,7 +124,7 @@ fun LumoTvPlayerOptionsSheet(
                     // stays on the row that was pressed (asynchronous states do not
                     // steal focus). Retry is reachable with UP from the rows.
                     item(key = "status:${section.key}") {
-                        Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
                             Text(
                                 text = section.status,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -159,7 +159,7 @@ fun LumoTvPlayerOptionsSheet(
     }
 }
 
-private val SHEET_WIDTH = 640.dp
+private val SHEET_WIDTH = 320.dp
 
 /** Inside the 5 % overscan of a 540 dp-high television, with room to spare. */
-private val SHEET_MAX_HEIGHT = 460.dp
+private val SHEET_MAX_HEIGHT = 230.dp

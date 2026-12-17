@@ -55,9 +55,12 @@ import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -150,8 +153,8 @@ fun SearchTvScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+                .padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
         ) {
             TvSearchField(
                 value = field,
@@ -335,9 +338,9 @@ private fun TvSearchField(
             .lumoTvFocus(focused, shape = LumoTvShapes.pill)
             .clip(LumoTvShapes.pill)
             .background(LumoColors.Surface)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
         Text(
             text = stringResource(R.string.feature_search_glyph_search),
@@ -392,7 +395,7 @@ private fun TvSearchField(
                 modifier = Modifier
                     .clip(LumoTvShapes.pill)
                     .clickable(onClick = onClear)
-                    .padding(LumoSpacing.xs)
+                    .padding(LumoTvSpacing.xs)
                     .semantics { contentDescription = clearDescription },
             )
         }
@@ -411,7 +414,7 @@ private fun FilterTabs(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
         filters.forEachIndexed { index, filter ->
             LumoTvButton(
@@ -453,7 +456,7 @@ private fun TvNoResults(query: String, source: String?, onClear: () -> Unit) {
         stringResource(R.string.feature_search_empty, query)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
@@ -495,7 +498,7 @@ private fun GroupedResults(
     filmCard: @Composable (VodItem, FocusRequester?) -> Unit,
     seriesCard: @Composable (Series, FocusRequester?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xl)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xl)) {
         TvSection(
             title = stringResource(R.string.feature_search_filter_channels),
             section = state.channels,
@@ -562,9 +565,9 @@ private fun <T> TvSection(
 ) {
     if (section is SearchSection.Idle) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -616,7 +619,7 @@ private fun <T> TvTypeResults(
     onLoadMore: () -> Unit,
     card: @Composable (T, FocusRequester?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
         when (section) {
             SearchSection.Idle, SearchSection.Loading -> TvLoadingLine()
             is SearchSection.Failed -> TvErrorLine(onRetry)
@@ -671,7 +674,7 @@ private fun <T> TvCardRow(
 ) {
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         items.forEach { item ->
             val key = keyOf(item)
@@ -692,18 +695,21 @@ private fun TvChannelCard(channel: Channel, focusRequester: FocusRequester?, onC
     Text(
         text = channel.name,
         style = MaterialTheme.typography.bodyLarge,
-        color = LumoColors.OnDark,
+        color = lumoTvOnControl(focused, LumoColors.OnDark),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
-            .width(220.dp)
+            .width(110.dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.ControlScale,
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -718,15 +724,15 @@ private fun TvMediaCard(
 
     Column(
         modifier = Modifier
-            .width(180.dp)
+            .width(90.dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .lumoTvFocus(focused, shape = LumoTvShapes.small)
             .clip(LumoTvShapes.small)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
             .clickable(onClick = onClick)
-            .padding(LumoSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            .padding(LumoTvSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         LumoPoster(
             posterUrl = posterUrl,
@@ -748,9 +754,9 @@ private fun TvMediaCard(
 private fun TvLoadingLine() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.dp)
         Text(
             text = stringResource(R.string.feature_search_loading),
             style = MaterialTheme.typography.bodyMedium,
@@ -773,7 +779,7 @@ private fun TvEmptyLine(query: String) {
 private fun TvErrorLine(onRetry: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = stringResource(R.string.feature_search_error),
@@ -791,7 +797,7 @@ private fun TvErrorLine(onRetry: () -> Unit) {
 private fun TvPageErrorLine(onRetry: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = stringResource(R.string.feature_search_page_error),

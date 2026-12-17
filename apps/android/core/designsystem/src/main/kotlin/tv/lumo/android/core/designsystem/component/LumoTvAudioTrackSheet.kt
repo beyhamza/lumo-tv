@@ -35,9 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 
 /**
  * Choosing the language on a television.
@@ -107,8 +108,8 @@ fun LumoTvAudioTrackSheet(
                 .width(SHEET_WIDTH)
                 .clip(LumoTvShapes.large)
                 .background(LumoColors.Surface)
-                .padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                .padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Text(
                 text = title,
@@ -118,7 +119,7 @@ fun LumoTvAudioTrackSheet(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
                 items(tracks, key = { it.id }) { track ->
                     TvTrackRow(
                         track = track,
@@ -157,9 +158,12 @@ internal fun TvTrackRow(
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.RowScale,
+            )
             // `enabled = false` also removes the row from the focus order, which
             // is what makes a remote skip it rather than stop on a row whose
             // centre key does nothing.
@@ -169,8 +173,8 @@ internal fun TvTrackRow(
                 enabled = track.enabled,
                 onClick = onSelect,
             )
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A glyph rather than a Material control, as elsewhere on this surface:
@@ -207,4 +211,4 @@ internal fun TvTrackRow(
  * enough that the picture stays visible around it — which is what says the sheet
  * is a layer over something still playing, not a new screen.
  */
-private val SHEET_WIDTH = 560.dp
+private val SHEET_WIDTH = 280.dp

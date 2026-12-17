@@ -17,9 +17,20 @@ import androidx.compose.ui.unit.sp
  * down — 56 / 35 / 26 / 21 — with one line that is not a suggestion, **`body ≥
  * 24px non négociable à 3 m`**.
  *
- * That line is why the TV body size moved from 20 sp to 26 sp in S2-00. Twenty
- * was under the floor the charter sets, which is the kind of miss nobody notices
- * on a desk and everybody notices on a sofa.
+ * <h2>The charter's TV figures are pixels of a 1080p frame, not sp (S18-01)</h2>
+ *
+ * 56 / 35 / 26 / 21 are measured on a 1920 × 1080 picture — the frame the
+ * prototype (`docs/design/prototypes/tv/`) is drawn on, and the only one the
+ * charter's `px` can mean on a television. Android TV lays a 1080p panel out at
+ * 320 dpi, that is **960 × 540 dp**: one dp is two of those pixels. Until S18-01
+ * the figures were written here as sp, which drew every TV text at twice the
+ * charter's size — `Applicati…` in the settings menu, a five-line rail, a home
+ * screen with room for two cards.
+ *
+ * The rule is therefore **charter or prototype pixels ÷ 2 = dp / sp**, and the
+ * body floor survives it: 13 sp is 26 px, above `body ≥ 24px`. The roles the
+ * charter does not name (headline, the small title, body and label) are taken
+ * from the prototype by the same division; see [LumoTvTypography].
  *
  * <h2>The font family is the platform default, and that is a decision</h2>
  *
@@ -62,22 +73,89 @@ internal object LumoTypeScale {
         ),
     )
 
+    /** The charter's TV scale, 56 / 35 / 26 / 21 px, halved into sp (see the class comment). */
     val tv = LumoTypeSet(
         display = TextStyle(
-            fontSize = 56.sp,
-            lineHeight = 62.sp,
+            fontSize = 28.sp,
+            lineHeight = 31.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = (-0.02).em,
         ),
-        title = TextStyle(fontSize = 35.sp, lineHeight = 42.sp, fontWeight = FontWeight.SemiBold),
-        body = TextStyle(fontSize = 26.sp, lineHeight = 39.sp, fontWeight = FontWeight.Light),
+        title = TextStyle(fontSize = 17.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+        body = TextStyle(fontSize = 13.sp, lineHeight = 19.5.sp, fontWeight = FontWeight.Light),
         label = TextStyle(
-            fontSize = 21.sp,
-            lineHeight = 29.sp,
+            fontSize = 10.5.sp,
+            lineHeight = 14.5.sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = 0.1.em,
         ),
     )
+}
+
+/**
+ * Every role of the TV Material [androidx.tv.material3.Typography], so that no TV
+ * text falls back to the library's defaults (S18-01: about twenty call sites used
+ * `titleMedium`, `bodyMedium`, `labelMedium`… which the theme did not set, and
+ * drew at sizes nobody had chosen).
+ *
+ * Each value is the prototype's size in pixels on 1920 × 1080, divided by two:
+ *
+ * | Role | Prototype | Used for |
+ * |---|---|---|
+ * | `displayLarge` | 64 px | the title of a film or series page |
+ * | `displayMedium` | 56 px (charter `display`) | the home preview title |
+ * | `displaySmall`, `headline*` | 44 px | a screen title (Films, Réglages) |
+ * | `titleLarge` | 35 px (charter `title`) | panel, dialog and section headings |
+ * | `titleMedium` | 30 px | the focused card's name, an account name |
+ * | `titleSmall` | 22 px, semibold | a card or list item's name |
+ * | `bodyLarge` | 26 px (charter `body`) | running text |
+ * | `bodyMedium` | 24 px | secondary lines; the charter's body floor |
+ * | `bodySmall` | 22 px | metadata next to something that already says it |
+ * | `labelLarge` | 21 px (charter `detail`) | buttons, chips, rail entries, kickers |
+ * | `labelMedium`, `labelSmall` | 19 / 18 px | counts and key hints |
+ *
+ * `bodySmall` and the two small labels sit under the 24 px body floor on
+ * purpose: the prototype keeps them for metadata, counts and key hints, never
+ * for a sentence someone has to read to understand the screen.
+ */
+internal object LumoTvTypography {
+    private fun semibold(size: Float, line: Float, tracking: Float = 0f) = TextStyle(
+        fontSize = size.sp,
+        lineHeight = line.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = tracking.em,
+        fontFamily = FontFamily.Default,
+    )
+
+    private fun text(size: Float, line: Float, weight: FontWeight, tracking: Float = 0f) = TextStyle(
+        fontSize = size.sp,
+        lineHeight = line.sp,
+        fontWeight = weight,
+        letterSpacing = tracking.em,
+        fontFamily = FontFamily.Default,
+    )
+
+    fun typography(): androidx.tv.material3.Typography {
+        val charter = LumoTypeScale.tv.withDefaultFamily()
+        val screenTitle = semibold(22f, 25f, -0.02f)
+        return androidx.tv.material3.Typography(
+            displayLarge = semibold(32f, 35f, -0.02f),
+            displayMedium = charter.display,
+            displaySmall = screenTitle,
+            headlineLarge = screenTitle,
+            headlineMedium = semibold(20f, 24f, -0.01f),
+            headlineSmall = semibold(18f, 22f),
+            titleLarge = charter.title,
+            titleMedium = semibold(15f, 19f),
+            titleSmall = semibold(11f, 14f),
+            bodyLarge = charter.body,
+            bodyMedium = text(12f, 17f, FontWeight.Light),
+            bodySmall = text(11f, 15f, FontWeight.Normal),
+            labelLarge = charter.label,
+            labelMedium = text(9.5f, 13f, FontWeight.Medium, 0.04f),
+            labelSmall = text(9f, 12f, FontWeight.Medium, 0.04f),
+        )
+    }
 }
 
 internal data class LumoTypeSet(

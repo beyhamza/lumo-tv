@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
@@ -62,7 +62,7 @@ fun LumoTvPlaceholder(
 
         Column(
             modifier = Modifier
-                .widthIn(max = 900.dp)
+                .widthIn(max = 450.dp)
                 .then(
                     if (focusable) {
                         Modifier
@@ -82,8 +82,8 @@ fun LumoTvPlaceholder(
                         Modifier.clip(LumoTvShapes.large).background(LumoColors.SurfaceRaised)
                     },
                 )
-                .padding(LumoSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                .padding(LumoTvSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Text(
                 text = title,

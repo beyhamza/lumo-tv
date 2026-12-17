@@ -295,7 +295,7 @@ class GuideFocusTest {
     @Test
     fun `two hours fit from four readable half-hours per hour`() {
         assertThat(guideVisibleWindow(4 * MIN_HALF_HOUR_WIDTH_DP)).isEqualTo(Duration.ofHours(2))
-        assertThat(guideVisibleWindow(1200)).isEqualTo(Duration.ofHours(2))
+        assertThat(guideVisibleWindow(600)).isEqualTo(Duration.ofHours(2))
     }
 
     @Test
@@ -304,25 +304,26 @@ class GuideFocusTest {
         // single legible hour instead of two cut to "…".
         assertThat(guideVisibleWindow(4 * MIN_HALF_HOUR_WIDTH_DP - 1))
             .isEqualTo(Duration.ofHours(1))
-        assertThat(guideVisibleWindow(432)).isEqualTo(Duration.ofHours(1))
-        assertThat(guideVisibleWindow(200)).isEqualTo(Duration.ofHours(1))
+        assertThat(guideVisibleWindow(216)).isEqualTo(Duration.ofHours(1))
+        assertThat(guideVisibleWindow(100)).isEqualTo(Duration.ofHours(1))
         // Even a grid too narrow for a full hour shows one, not zero: a column
         // with something in it beats an empty grid.
-        assertThat(guideVisibleWindow(120)).isEqualTo(Duration.ofHours(1))
+        assertThat(guideVisibleWindow(60)).isEqualTo(Duration.ofHours(1))
         assertThat(guideVisibleWindow(0)).isEqualTo(Duration.ofHours(1))
     }
 
     @Test
     fun `the Guide recovers the hours the channel filter column starves`() {
         // Emulator Television_1080p: 1920x1080 at density 320, so 960x540 dp.
-        // 5% overscan on each side (LUMO_TV_OVERSCAN_FRACTION) and the 220 dp
-        // navigation rail leave the screen 644 dp — the width the recette
-        // measured on the panel (grid 824 px = 412 dp with the filter column
-        // drawn, which is 412 - 200 name = 212 dp of hours).
+        // 5% overscan on each side (LUMO_TV_OVERSCAN_FRACTION) and the 122 dp
+        // navigation rail leave the screen 742 dp. Before S18-01 (rail 220 dp,
+        // every TV dimension doubled) it was 644 dp and the filter column left
+        // the hours 212 dp, a 106 dp half-hour clipped to "Jour…"
+        // (BUG-S9-05-03-01).
         val panelDp = 960
         val overscanDp = (panelDp * LUMO_TV_OVERSCAN_FRACTION).toInt()
-        val screenDp = panelDp - 2 * overscanDp - 220
-        assertThat(screenDp).isEqualTo(644)
+        val screenDp = panelDp - 2 * overscanDp - 122
+        assertThat(screenDp).isEqualTo(742)
 
         // The Guide does not draw the filter column; the channel list does.
         val filtersVisible = guideFiltersColumnVisible(DirectView.Guide)
@@ -330,12 +331,9 @@ class GuideFocusTest {
 
         val hourAreaDp = guideHourColumnsWidthDp(screenDp, filtersVisible)
 
-        // Two readable half-hours need 2 x MIN_HALF_HOUR_WIDTH_DP = 288 dp.
-        // With the filter column drawn the hours got 212 dp, a 106 dp
-        // half-hour, and the cell clipped its title and times to "Jour…"
-        // (BUG-S9-05-03-01).
-        assertThat(hourAreaDp).isAtLeast(2 * MIN_HALF_HOUR_WIDTH_DP)
-        assertThat(guideVisibleWindow(hourAreaDp)).isEqualTo(Duration.ofHours(1))
+        // The two hours the design asks for fit, each half-hour readable.
+        assertThat(hourAreaDp).isAtLeast(4 * MIN_HALF_HOUR_WIDTH_DP)
+        assertThat(guideVisibleWindow(hourAreaDp)).isEqualTo(Duration.ofHours(2))
         val halfHours = guideVisibleWindow(hourAreaDp).toMinutes() / 30f
         assertThat(hourAreaDp / halfHours).isAtLeast(MIN_HALF_HOUR_WIDTH_DP.toFloat())
     }

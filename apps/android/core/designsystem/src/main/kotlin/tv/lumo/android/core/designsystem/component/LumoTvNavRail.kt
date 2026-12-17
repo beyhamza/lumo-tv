@@ -2,6 +2,7 @@ package tv.lumo.android.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,8 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -30,10 +29,12 @@ import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
 import tv.lumo.android.core.common.navigation.LumoDestination
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -78,7 +79,7 @@ fun LumoTvNavRail(
             .width(RAIL_WIDTH)
             .background(LumoColors.Surface)
             .tvOverscanEdges(start = true, top = true, bottom = true)
-            .padding(end = LumoSpacing.sm)
+            .padding(end = LumoTvSpacing.sm)
             // `LEFT` from the content comes back to the entry that is open, not
             // to whichever entry happens to be level with the card the remote
             // left (BUG-S11-06-07): the rail is one zone, and re-entering a zone
@@ -97,7 +98,7 @@ fun LumoTvNavRail(
         // 1080p panel and pushed the footer — the active source's name — off
         // the bottom, clipped to "Banc Xtr…" or to an empty outline
         // (BUG-S11-06-10). See [RAIL_ITEM_VERTICAL_PADDING] for the budget.
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         destinations.forEachIndexed { index, destination ->
             LumoTvNavRailItem(
@@ -123,52 +124,56 @@ private fun LumoTvNavRailItem(
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    // Focus is the cyan outline and the raised surface; selection is cyan ink.
-    // Neither is ever a cyan fill: the charter keeps the accent out of
-    // backgrounds, and a rail whose focused item is a cyan block gives the same
-    // look to "the remote is here" and to "this is open".
+    // Focus is the light fill and dark ink; selection is cyan ink. Never a cyan
+    // fill: the charter keeps the accent out of backgrounds, and a rail whose
+    // focused item is a cyan block gives the same look to "the remote is here"
+    // and to "this is open".
     Text(
         text = stringResource(destination.titleRes),
         style = LumoTypeScale.tv.label.copy(letterSpacing = RAIL_LETTER_SPACING),
         color = when {
+            focused -> LumoTvFocusColors.Content
             selected -> LumoColors.Accent
-            focused -> LumoColors.OnDark
             else -> LumoColors.OnDarkMuted
         },
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onSelect,
             )
-            .padding(horizontal = LumoSpacing.sm, vertical = RAIL_ITEM_VERTICAL_PADDING),
+            .padding(horizontal = LumoTvSpacing.sm, vertical = RAIL_ITEM_VERTICAL_PADDING),
     )
 }
 
 /**
  * The vertical padding of a destination, and the reason it is not `sm`.
  *
- * A 1080p panel is 540 dp tall, 486 dp inside the 5 % overscan. Eight entries of
- * a 29 sp line with `sm` above and below, `sm` apart, took 416 dp and left the
- * footer 54 dp: not enough for the "Source" heading and the source's name, which
- * were clipped (BUG-S11-06-10). At 6 dp and `xs` apart they take 356 dp, which
- * leaves the footer room for the heading and a name on two lines.
+ * A 1080p panel is 540 dp tall, 486 dp inside the 5 % overscan. Before S18-01
+ * halved the TV scale, eight entries of a 29 sp line with `sm` above and below,
+ * `sm` apart, took 416 dp and left the footer 54 dp: not enough for the "Source"
+ * heading and the source's name, which were clipped (BUG-S11-06-10). Tighter
+ * padding fixed it then; at half the scale the rail now uses about half the
+ * height. The rail itself is redrawn in S18-03.
  */
-private val RAIL_ITEM_VERTICAL_PADDING = 6.dp
+private val RAIL_ITEM_VERTICAL_PADDING = 3.dp
 
 // Wide enough that the start overscan margin does not eat the label, and no
 // wider: the canvas has no rail at all, so every dp given to this column is a
-// dp taken from screens drawn for the full panel. 244 dp, with `sm` at its end and inside each
-// entry and the tighter tracking below, is the narrowest that keeps the longest
-// label, « Ma bibliothèque », on one line (S15-05); at 220 dp it broke inside
-// the word. It still leaves room for a sub-menu and its panel side by side.
-private val RAIL_WIDTH = 244.dp
+// dp taken from screens drawn for the full panel. 244 dp kept the longest label,
+// « Ma bibliothèque », on one line (S15-05); S18-01 halved the TV type scale
+// and this width with it. It still leaves room for a sub-menu and its panel
+// side by side. The collapsible rail of the prototype comes with S18-03.
+private val RAIL_WIDTH = 122.dp
 
 // The label style's 0.1 em tracking is drawn for short labels; in a column this
 // narrow it is what pushed French names onto a second line (S15-05).

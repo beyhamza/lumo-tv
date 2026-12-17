@@ -59,9 +59,13 @@ import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.component.LumoTvPlayerOptionsSheet
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 import tv.lumo.android.network.generated.model.Device
 import tv.lumo.android.network.generated.model.Source
@@ -134,7 +138,7 @@ fun SettingsTvScreen(
                 .fillMaxSize()
                 .background(LumoColors.Ink)
                 .tvOverscan(),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xxl),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxl),
         ) {
             Column(
                 // A third of the width for the menu, as the canvas: a fixed width is
@@ -142,14 +146,14 @@ fun SettingsTvScreen(
                 modifier = Modifier
                     .weight(MENU_SHARE)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             ) {
                 Text(
                     text = stringResource(R.string.feature_settings_title),
                     style = MaterialTheme.typography.displaySmall,
                     maxLines = 1,
                     color = LumoColors.OnDark,
-                    modifier = Modifier.padding(bottom = LumoSpacing.md),
+                    modifier = Modifier.padding(bottom = LumoTvSpacing.md),
                 )
                 SettingsSection.entries.forEach { entry ->
                     MenuItem(
@@ -173,7 +177,7 @@ fun SettingsTvScreen(
                     .fillMaxHeight()
                     .onFocusChanged { panelFocused = it.hasFocus }
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 when (section) {
                     SettingsSection.Account -> AccountPanel(
@@ -272,7 +276,7 @@ private fun TvDeleteAccountDialog(
         // Read here, inside the dialog's window: the screen's own focus manager
         // knows nothing of the buttons below, and DOWN would go nowhere.
         val focusManager = LocalFocusManager.current
-        Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
             Text(text = label, style = MaterialTheme.typography.labelLarge, color = LumoColors.OnDarkMuted)
             BasicTextField(
                 value = password,
@@ -296,7 +300,7 @@ private fun TvDeleteAccountDialog(
                     .lumoTvFocus(focused)
                     .clip(LumoTvShapes.medium)
                     .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
-                    .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+                    .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
             )
         }
     }
@@ -322,8 +326,8 @@ private fun MenuItem(
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         color = when {
+            focused -> LumoTvFocusColors.Content
             selected -> LumoColors.Accent
-            focused -> LumoColors.OnDark
             else -> LumoColors.OnDarkMuted
         },
         modifier = modifier
@@ -332,11 +336,14 @@ private fun MenuItem(
                 focused = it.isFocused
                 if (it.isFocused) onFocused()
             }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused || selected) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             .focusable()
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm + LumoSpacing.xs),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm + LumoTvSpacing.xs),
     )
 }
 
@@ -368,7 +375,7 @@ private fun SourcesPanel(
             Text(
                 text = stringResource(R.string.feature_settings_tv_press_ok),
                 style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
+                color = lumoTvOnControl(it, LumoColors.OnDarkMuted, muted = true),
             )
         },
         onClick = onOpenSources,
@@ -460,7 +467,7 @@ private fun AccountPanel(
                 text = stringResource(R.string.feature_settings_tv_other_devices),
                 style = MaterialTheme.typography.labelLarge,
                 color = LumoColors.OnDarkMuted,
-                modifier = Modifier.padding(top = LumoSpacing.sm),
+                modifier = Modifier.padding(top = LumoTvSpacing.sm),
             )
             if (state.otherDevices.isEmpty()) {
                 PanelRow(title = stringResource(R.string.feature_settings_tv_no_other_device))
@@ -541,26 +548,26 @@ private fun PlaybackPanel(
             PlaybackRow.AudioLanguage -> PanelRow(
                 title = stringResource(R.string.feature_settings_audio_language),
                 subtitle = stringResource(R.string.feature_settings_audio_language_note),
-                trailing = { TrailingValue(playbackLanguageName(tracks.audioLanguage) ?: notSet, active = true) },
+                trailing = { TrailingValue(playbackLanguageName(tracks.audioLanguage) ?: notSet, active = true, focused = it) },
                 onClick = { onChooseLanguage(CHOOSE_AUDIO) },
                 focusRequester = audioRow,
             )
             PlaybackRow.Subtitles -> PanelRow(
                 title = stringResource(R.string.feature_settings_subtitles),
-                trailing = { OnOff(tracks.subtitlesEnabled) },
+                trailing = { OnOff(tracks.subtitlesEnabled, it) },
                 onClick = { viewModel.setSubtitlesEnabled(!tracks.subtitlesEnabled) },
             )
             PlaybackRow.SubtitleLanguage -> PanelRow(
                 title = stringResource(R.string.feature_settings_subtitle_language),
                 subtitle = stringResource(R.string.feature_settings_subtitle_language_note),
-                trailing = { TrailingValue(playbackLanguageName(tracks.subtitleLanguage) ?: notSet, active = true) },
+                trailing = { TrailingValue(playbackLanguageName(tracks.subtitleLanguage) ?: notSet, active = true, focused = it) },
                 onClick = { onChooseLanguage(CHOOSE_SUBTITLES) },
                 focusRequester = subtitleRow,
             )
             PlaybackRow.AutoplayNext -> PanelRow(
                 title = stringResource(R.string.feature_settings_autoplay_next),
                 subtitle = stringResource(R.string.feature_settings_autoplay_next_note),
-                trailing = { OnOff(state.playback.autoplayNext) },
+                trailing = { OnOff(state.playback.autoplayNext, it) },
                 onClick = { viewModel.setAutoplayNext(!state.playback.autoplayNext) },
             )
             PlaybackRow.MobileData, PlaybackRow.FloatingWindow -> Unit
@@ -581,17 +588,18 @@ private fun PlaybackPanel(
 }
 
 @Composable
-private fun OnOff(on: Boolean) = TrailingValue(
+private fun OnOff(on: Boolean, focused: Boolean) = TrailingValue(
     text = stringResource(if (on) R.string.feature_settings_on else R.string.feature_settings_off),
     active = on,
+    focused = focused,
 )
 
 @Composable
-private fun TrailingValue(text: String, active: Boolean) {
+private fun TrailingValue(text: String, active: Boolean, focused: Boolean) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
-        color = if (active) LumoColors.Accent else LumoColors.OnDarkMuted,
+        color = lumoTvOnControl(focused, if (active) LumoColors.Accent else LumoColors.OnDarkMuted, muted = true),
     )
 }
 
@@ -722,7 +730,7 @@ private fun AboutPanel(state: SettingsUiState) {
 private fun PanelRow(
     title: String,
     subtitle: String? = null,
-    trailing: (@Composable () -> Unit)? = null,
+    trailing: (@Composable (focused: Boolean) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
 ) {
@@ -734,9 +742,12 @@ private fun PanelRow(
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.medium,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.WideRowScale,
+            )
             .then(
                 if (onClick != null) {
                     Modifier.clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
@@ -744,20 +755,30 @@ private fun PanelRow(
                     Modifier
                 },
             )
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge, color = LumoColors.OnDark)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = lumoTvOnControl(focused, LumoColors.OnDark),
+            )
             subtitle?.let {
-                Text(text = it, style = MaterialTheme.typography.labelLarge, color = LumoColors.OnDarkMuted)
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
+                )
             }
         }
-        trailing?.invoke()
+        // The trailing value is told whether the row is focused: on the light fill
+        // its cyan or grey ink turns dark, as the prototype's `.st-row.is-focus .val`.
+        trailing?.invoke(focused)
     }
 }
 
@@ -766,11 +787,11 @@ private fun StatusPill(label: String, color: androidx.compose.ui.graphics.Color)
     Row(
         modifier = Modifier
             .background(color.copy(alpha = 0.12f), LumoTvShapes.pill)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(10.dp).clip(LumoTvShapes.pill).background(color))
+        Box(modifier = Modifier.size(5.dp).clip(LumoTvShapes.pill).background(color))
         Text(text = label, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }

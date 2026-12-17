@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,8 +82,11 @@ import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.effect.SOURCE_NOTICE_POLL_MILLIS
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -371,8 +374,8 @@ private fun Browsing(
     }
 
     Column(
-        modifier = Modifier.padding(LumoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+        modifier = Modifier.padding(LumoTvSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
     ) {
         // The Guide's initial error is a screen of its own (GD-10). The view
         // toggle is shell chrome, not a way out of that state: hiding it leaves
@@ -386,7 +389,7 @@ private fun Browsing(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -472,7 +475,7 @@ private fun Browsing(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 // The Guide's initial error is a full screen of its own (GD-10):
                 // the shell gives it the search field's band too, so title, body
@@ -536,10 +539,10 @@ private fun Browsing(
 
                     else -> LazyVerticalGrid(
                         columns = GridCells.Fixed(GRID_COLUMNS),
-                        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
-                        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
                         state = gridState,
-                        contentPadding = PaddingValues(LumoSpacing.sm),
+                        contentPadding = PaddingValues(LumoTvSpacing.sm),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(
@@ -606,7 +609,7 @@ private fun Browsing(
  */
 @Composable
 private fun ViewToggle(view: DirectView, onSelectView: (DirectView) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         CategoryChip(
             label = stringResource(R.string.feature_live_view_channels),
             selected = view == DirectView.Channels,
@@ -646,9 +649,9 @@ private fun TvSearchField(
             .lumoTvFocus(focused, shape = LumoTvShapes.pill)
             .clip(LumoTvShapes.pill)
             .background(LumoColors.Surface)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
         Text(
             text = stringResource(R.string.feature_live_glyph_search),
@@ -685,7 +688,7 @@ private fun TvSearchField(
                 modifier = Modifier
                     .clip(LumoTvShapes.pill)
                     .clickable(onClick = onClear)
-                    .padding(LumoSpacing.xs)
+                    .padding(LumoTvSpacing.xs)
                     .semantics { contentDescription = clearDescription },
             )
         }
@@ -734,8 +737,8 @@ private fun FiltersColumn(
 ) {
     LazyColumn(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
-        contentPadding = PaddingValues(LumoSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
+        contentPadding = PaddingValues(LumoTvSpacing.xs),
     ) {
         item(key = "all") {
             CategoryChip(
@@ -766,7 +769,7 @@ private fun FiltersColumn(
         // The two blocks were separated by an interval and not a label on the
         // strip; a column keeps the same, with a gap in place of a heading line.
         if (groups.isNotEmpty() && categories.isNotEmpty()) {
-            item(key = "gap") { Spacer(modifier = Modifier.height(LumoSpacing.md)) }
+            item(key = "gap") { Spacer(modifier = Modifier.height(LumoTvSpacing.md)) }
         }
         items(categories, key = { "category-" + it.id }) { category ->
             CategoryChip(
@@ -799,26 +802,25 @@ private fun CategoryChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
+        // The prototype's `.cat`: the open category is cyan ink on a raised
+        // surface, the focused one the light fill with dark ink (S18-02).
         color = when {
-            selected -> LumoColors.OnAccent
-            focused -> LumoColors.OnDark
+            focused -> LumoTvFocusColors.Content
+            selected -> LumoColors.Accent
             else -> LumoColors.OnDarkMuted
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.pill)
-            .clip(LumoTvShapes.pill)
-            .background(
-                when {
-                    selected -> LumoColors.OnDark
-                    focused -> LumoColors.SurfaceRaised
-                    else -> LumoColors.Surface
-                },
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.pill,
+                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.ControlScale,
             )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -860,22 +862,22 @@ private fun ChannelCard(
                 onLongClick = { channel?.let(onFavorite) },
                 onLongClickLabel = stringResource(R.string.feature_live_tv_favorite_hint),
             ) { channel?.let { onPlay(it.id, it.name) } }
-            .padding(LumoSpacing.md),
+            .padding(LumoTvSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs, Alignment.CenterVertically),
     ) {
         // Smaller than body, and two lines: the canvas names its channels in
         // nine characters, real playlists in twenty-five.
         Text(
             text = channel?.name.orEmpty(),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, lineHeight = 28.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp, lineHeight = 14.sp),
             color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             channel?.number?.let { number ->
@@ -911,8 +913,8 @@ private fun ChannelCard(
 @Composable
 private fun Message(title: String, body: String) {
     Column(
-        modifier = Modifier.padding(LumoSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        modifier = Modifier.padding(LumoTvSpacing.xxl),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = title,
@@ -937,7 +939,7 @@ private fun Centered(content: @Composable () -> Unit) {
 private const val GRID_COLUMNS = 4
 
 /** Two lines of name, the number, and one line of programme (S7-04). Two rows still fit a 1080p panel. */
-private val CARD_HEIGHT = 140.dp
+private val CARD_HEIGHT = 70.dp
 
 /**
  * The category column's width.

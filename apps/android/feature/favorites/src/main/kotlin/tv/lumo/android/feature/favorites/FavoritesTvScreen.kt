@@ -71,8 +71,10 @@ import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -216,10 +218,10 @@ internal fun FavoritesTvContent(
             .tvOverscanEdges(top = true, end = true, bottom = true),
     ) {
         Column(
-            modifier = Modifier.padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            modifier = Modifier.padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg)) {
                 Text(
                     text = stringResource(R.string.feature_favorites_tv_title),
                     style = MaterialTheme.typography.displayMedium,
@@ -247,7 +249,7 @@ internal fun FavoritesTvContent(
 
                 state.nothingAtAll && state.groups.isEmpty() -> Empty(actions.onOpenLive)
 
-                else -> Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg)) {
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg)) {
                     GroupColumn(
                         state = state,
                         requesters = groupRequesters,
@@ -260,7 +262,7 @@ internal fun FavoritesTvContent(
                         },
                     )
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
                         modifier = Modifier.weight(1f),
                     ) {
                         Text(
@@ -516,8 +518,8 @@ private fun GroupColumn(
     onOptions: (index: Int, FavoriteGroup) -> Unit,
 ) {
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
-        contentPadding = PaddingValues(LumoSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
+        contentPadding = PaddingValues(LumoTvSpacing.sm),
         modifier = Modifier
             .width(GROUP_COLUMN_WIDTH)
             .fillMaxHeight(),
@@ -610,14 +612,11 @@ private fun GroupItem(
                 if (blockDown) down = FocusRequester.Cancel
             }
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(
-                when {
-                    focused -> LumoColors.Accent
-                    selected -> LumoColors.SurfaceRaised
-                    else -> LumoColors.Surface
-                },
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
+                scale = LumoFocus.RowScale,
             )
             // `combinedClickable` alone: focusable, `OK` selects, holding `OK` opens
             // the options. A `focusable()` beside it would be a second target.
@@ -628,7 +627,7 @@ private fun GroupItem(
                 onLongClickLabel = onLongClick?.let { stringResource(R.string.feature_favorites_group_actions) },
                 onClick = onClick,
             )
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -654,10 +653,10 @@ private fun Grid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         state = gridState,
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         // Room for the focus scale: a lazy grid clips to its bounds.
-        contentPadding = PaddingValues(LumoSpacing.sm),
+        contentPadding = PaddingValues(LumoTvSpacing.sm),
         modifier = Modifier.fillMaxSize(),
     ) {
         // By channel: in All favourites the membership on show may change while the
@@ -719,9 +718,9 @@ private fun ChannelCard(
                 onLongClickLabel = stringResource(R.string.feature_favorites_channel_actions),
                 onClick = onPlay,
             )
-            .padding(LumoSpacing.md),
+            .padding(LumoTvSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs, Alignment.CenterVertically),
     ) {
         Text(
             text = channel.name,
@@ -761,9 +760,9 @@ private fun TvDialog(onDismiss: () -> Unit, tag: String, content: @Composable ()
                     .width(DIALOG_WIDTH)
                     .clip(LumoTvShapes.large)
                     .background(LumoColors.Surface)
-                    .padding(LumoSpacing.xl)
+                    .padding(LumoTvSpacing.xl)
                     .testTag(tag),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) { content() }
         }
     }
@@ -788,7 +787,7 @@ private fun OptionColumn(options: List<Pair<String, () -> Unit>>) {
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         options.forEachIndexed { index, (label, onClick) ->
             LumoTvButton(
                 text = label,
@@ -889,7 +888,7 @@ private fun OrganizeDialog(
 
     TvDialog(onDismiss = onDismiss, tag = ORGANIZE_TAG) {
         DialogTitle(stringResource(R.string.feature_favorites_organize_title, channel.name))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
             items(state.groups, key = { it.id }) { group ->
                 MembershipRow(
                     label = group.displayName(),
@@ -907,7 +906,7 @@ private fun OrganizeDialog(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md), verticalAlignment = Alignment.CenterVertically) {
             LumoTvButton(text = stringResource(R.string.feature_favorites_done), onClick = onDismiss)
             if (state.busy) {
                 Text(
@@ -927,12 +926,15 @@ private fun MembershipRow(label: String, checked: Boolean, onClick: () -> Unit, 
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.SurfaceRaised,
+                scale = LumoFocus.RowScale,
+            )
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // A glyph rather than a Material checkbox, as in Live's group sheet.
@@ -1035,7 +1037,7 @@ private fun Outcome(title: String, body: String, onRetry: () -> Unit, onClose: (
             color = LumoColors.OnDarkMuted,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
             LumoTvButton(text = stringResource(R.string.feature_favorites_retry), onClick = onRetry)
             LumoTvButton(
                 text = stringResource(R.string.feature_favorites_close),
@@ -1075,7 +1077,7 @@ private fun NameDialog(
                 .lumoTvFocus(focused, shape = LumoTvShapes.small)
                 .clip(LumoTvShapes.small)
                 .background(LumoColors.SurfaceRaised)
-                .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+                .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
         ) {
             if (name.isEmpty()) {
                 Text(
@@ -1096,7 +1098,7 @@ private fun NameDialog(
                     .onFocusChanged { focused = it.isFocused },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
             LumoTvButton(
                 text = confirmLabel,
                 onClick = { if (name.isNotBlank()) onConfirm(name) },
@@ -1120,9 +1122,9 @@ private fun Empty(onOpenLive: () -> Unit) {
 
     Column(
         modifier = Modifier
-            .padding(top = LumoSpacing.lg)
+            .padding(top = LumoTvSpacing.lg)
             .widthIn(max = MESSAGE_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = stringResource(R.string.feature_favorites_empty_title),
@@ -1139,7 +1141,7 @@ private fun Empty(onOpenLive: () -> Unit) {
             onClick = onOpenLive,
             primary = true,
             focusRequester = button,
-            modifier = Modifier.padding(top = LumoSpacing.sm, start = LumoSpacing.xs),
+            modifier = Modifier.padding(top = LumoTvSpacing.sm, start = LumoTvSpacing.xs),
         )
     }
 }
@@ -1164,11 +1166,11 @@ internal const val NOTICE_TAG = "favorites-notice"
 
 // Three columns beside the group column: a name stays readable at three metres.
 private const val GRID_COLUMNS = 3
-private val CARD_HEIGHT = 150.dp
-private val GROUP_COLUMN_WIDTH = 180.dp
-private val MESSAGE_WIDTH = 900.dp
-private val NOTICE_WIDTH = 1100.dp
-private val DIALOG_WIDTH = 640.dp
+private val CARD_HEIGHT = 75.dp
+private val GROUP_COLUMN_WIDTH = 90.dp
+private val MESSAGE_WIDTH = 450.dp
+private val NOTICE_WIDTH = 550.dp
+private val DIALOG_WIDTH = 320.dp
 private const val NOTICE_MILLIS = 8_000L
 private const val REMOVAL_WAIT_MILLIS = 1_500L
 private const val DIALOG_SETTLE_MILLIS = 150L

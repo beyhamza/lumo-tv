@@ -48,13 +48,14 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
+import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
-import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
 import tv.lumo.android.core.player.PlaybackProgress
 import tv.lumo.android.core.player.SeekAvailability
 import tv.lumo.android.core.player.ui.LumoVideoSurface
@@ -370,18 +371,19 @@ private fun UpNextCard(
                 .width(CARD_WIDTH)
                 .focusRequester(focusRequester)
                 .onFocusChanged { focused = it.isFocused }
-                .lumoTvFocus(focused)
-                .clip(LumoTvShapes.medium)
-                // Opaque rather than a scrim: text read at three metres against
-                // moving video is text read twice.
-                .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+                .lumoTvControlFocus(
+                    focused,
+                    shape = LumoTvShapes.medium,
+                    rest = LumoColors.SurfaceRaised,
+                    scale = LumoFocus.RowScale,
+                )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onPlay,
                 )
-                .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         ) {
             Text(
                 text = offer.secondsLeft
@@ -429,8 +431,8 @@ private fun OverlayBar(title: String?, progress: PlaybackProgress, audioHint: Bo
                 .fillMaxWidth()
                 .clip(LumoTvShapes.medium)
                 .background(LumoColors.SurfaceRaised)
-                .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         ) {
             title?.let {
                 Text(
@@ -540,8 +542,8 @@ private fun TvFailure(
         modifier = Modifier
             .fillMaxSize()
             .tvOverscan()
-            .padding(LumoSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md, Alignment.CenterVertically),
+            .padding(LumoTvSpacing.xxl),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md, Alignment.CenterVertically),
     ) {
         title?.let {
             Text(
@@ -583,15 +585,18 @@ private fun TvFailure(
                 modifier = Modifier
                     .focusRequester(retryFocus)
                     .onFocusChanged { focused = it.isFocused }
-                    .lumoTvFocus(focused)
-                    .clip(LumoTvShapes.medium)
-                    .background(if (focused) LumoColors.Accent else LumoColors.SurfaceRaised)
+                    .lumoTvControlFocus(
+                        focused,
+                        shape = LumoTvShapes.medium,
+                        rest = LumoColors.SurfaceRaised,
+                        scale = LumoFocus.ControlScale,
+                    )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClick = onRetry,
                     )
-                    .padding(horizontal = LumoSpacing.xl, vertical = LumoSpacing.md)
+                    .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md)
                     .fillMaxWidth(fraction = RETRY_WIDTH_FRACTION),
             )
         }
@@ -671,9 +676,9 @@ private const val SEEK_STEP_MILLIS = 10_000L
 private const val OVERLAY_TIMEOUT_MILLIS = 5_000L
 
 /** Wide enough to read at three metres, narrow enough not to cover the picture. */
-private val CARD_WIDTH = 420.dp
+private val CARD_WIDTH = 210.dp
 
-private val BAR_HEIGHT = 8.dp
+private val BAR_HEIGHT = 4.dp
 
 private const val RETRY_WIDTH_FRACTION = 0.4f
 

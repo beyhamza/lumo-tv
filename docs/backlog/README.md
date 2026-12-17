@@ -5,7 +5,7 @@ Il remplace les conventions dispersées dans les anciens sprints et dans `docs/a
 (archivé). En cas de doute, il fait foi pour le processus ; `AGENTS.md` fait foi pour les
 règles techniques.
 
-État relu le **16 décembre 2026**.
+État relu le **17 décembre 2026**.
 
 ---
 
@@ -16,6 +16,7 @@ règles techniques.
 | **0.2.0** | Accueil, sources, Direct et Guide, recherche (S8 → S10-bis) | **Publiée** le 14/10/2026, tag `v0.2.0` sur `main` |
 | **0.3.0** | Ma liste, Continuer, lecteur et réglages (S11 → S13) | Code sur `dev`, **jamais publiée seule** ; recette groupée en S17 |
 | **0.4.0** | Picture-in-Picture, Chromecast, préparation Google Play (S15 → S17) | En cours : code sur `dev`, branche `release/0.4.0`, test fermé Play ouvert |
+| **0.5.0** | Application TV au rendu du prototype (S18 → S21) | Cadrage validé le 17/12/2026 (S18-00), sprints prévus |
 
 ### Sprints ouverts
 
@@ -24,6 +25,15 @@ règles techniques.
 | [S16](sprint-16.md) | Chromecast | ≈ 85 % — code livré ; ne reste que l'essai sur un vrai Chromecast (→ S17-02) |
 | [S16-bis](sprint-16-bis.md) | Préparer le test Google Play | ≈ 73 % — restent surtout des décisions et actions de Hamza |
 | [S17](sprint-17.md) | Qualification 0.4.0 | Prévu, 0 % |
+| [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 30 % — cadrage fait, échelle TV (S18-01) et focus (S18-02) en PR |
+
+### Sprints prévus
+
+| Sprint | Objet | Version |
+|---|---|---|
+| [S19](sprint-19.md) | TV : Direct et lecteur direct | 0.5.0 |
+| [S20](sprint-20.md) | TV : films, séries et lecteur film | 0.5.0 |
+| [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages, finitions | 0.5.0 |
 
 Ce qui attend une décision ou une action de Hamza est regroupé dans S16-bis (S16B-00,
 S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0).
@@ -32,8 +42,9 @@ S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0).
 
 - [`DECISIONS-PRODUIT.md`](DECISIONS-PRODUIT.md) — une ligne datée par arbitrage.
 - [`dette.md`](dette.md) — ce qui devra être fait et n'a pas de date. Relu à chaque ouverture de sprint.
-- [`stories/`](stories/) — les user stories `US-017` → `US-027` (les précédentes vivent dans les sprints 1 à 7).
+- [`stories/`](stories/) — les user stories `US-017` → `US-028` (les précédentes vivent dans les sprints 1 à 7).
 - [Roadmap 0.4.0](../roadmap/0.4.0/README.md) — la version en cours.
+- [Roadmap 0.5.0](../roadmap/0.5.0/README.md) — la suivante, proposée : la TV au rendu du prototype.
 
 ### Archives
 
@@ -56,14 +67,14 @@ Un identifiant ne se réutilise jamais, même pour un ticket annulé.
 
 | Type | Format | Exemple | Où il vit |
 |---|---|---|---|
-| Story (besoin utilisateur) | `US-NNN` — prochaine : **`US-028`** | `US-027` | `stories/US-NNN-slug.md` |
+| Story (besoin utilisateur) | `US-NNN` — prochaine : **`US-029`** | `US-028` | `stories/US-NNN-slug.md` |
 | Tâche de sprint | `S<sprint>-<nn>` — `S<sprint>-00` = cadrage/décisions | `S16-03` | ligne de la checklist du sprint |
 | Bug | `BUG-<tâche ou sprint>-<nn>` | `BUG-S11-06-09` | ligne de la checklist du sprint qui le corrige, ou section « Bugs » de [`dette.md`](dette.md) s'il attend |
 | Dette | `DETTE-n` | `DETTE-1` | [`dette.md`](dette.md) |
 
 **Pas de nouveaux sprints « -bis ».** Un sprint inséré prend le numéro suivant libre ;
 l'ordre de passage est donné par la roadmap, pas par le numéro. Le prochain sprint
-ouvert sera donc **S18**.
+ouvert est **S18** (17/12/2026) ; S19 → S21 sont déjà écrits, le prochain numéro libre est **S22**.
 
 ---
 

@@ -80,6 +80,17 @@ distingue Lumo des lecteurs IPTV existants, tous en 400/500 serré.
 Transparence superposée, jamais d'ombre portée. Le focus est un
 **outline 2 px `accent-cyan`, offset 3 px**, posé sur `surface-2`.
 
+**Sur la TV, le focus a deux formes, celles du prototype (S18-02).** Une
+**carte** (affiche, tuile de chaîne) grandit à 1,08 et prend le contour cyan,
+décalé de l'élément ; son image n'est jamais recouverte (`lumoTvFocus`). Un
+**contrôle** — bouton, puce, onglet, entrée du menu, ligne de liste ou de
+réglage — se remplit de la couleur du texte (`#F2F0F7`), son encre passe au
+sombre (`#0D0C12`) et il grandit légèrement : 1,06 pour un bouton, 1,03 pour une
+ligne, 1,015 pour une ligne pleine largeur (`lumoTvControlFocus`). Le cyan reste
+à la sélection (« ceci est ouvert ») et au contour des cartes ; seul le bouton
+principal d'un écran se remplit de cyan au focus. Durées et courbe :
+`fast` 120 ms, `base` 260 ms, `cubic-bezier(.3, .7, 0, 1)` (`LumoMotion`).
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |
@@ -89,6 +100,18 @@ Transparence superposée, jamais d'ombre portée. Le focus est un
 | web | ×1,1 | ×1,0 | ×1,0 | deux thèmes : `dark`, `light-marketing` |
 
 Valeurs web dérivées : `display` 35, `title` 22, `body` 16, `detail` 13.
+
+**Les valeurs TV sont des pixels d'une image 1080p.** `display` 56, `title` 35,
+`body` 26, `detail` 21, et les espacements et rayons ×1,5, se mesurent sur
+1920 × 1080 — l'image sur laquelle le [prototype TV](prototypes/tv/app.html) est
+dessiné. Android TV met une dalle 1080p en page à 320 dpi, soit **960 × 540 dp** :
+un dp vaut deux de ces pixels. La règle sur Android est donc **pixels de la
+charte ou du prototype ÷ 2 = dp / sp** (S18-01) : `display` 28 sp, `title`
+17,5 sp, `body` 13 sp (26 px, au-dessus du plancher), `detail` 10,5 sp ; rayons
+6 / 10,5 / 15 dp ; espacement TV = celui du téléphone × 0,75
+(`LumoTvSpacing`) ; contour de focus 1,5 dp à 2,5 dp de l'élément. Tous les rôles
+de la typographie TV Material sont définis (`LumoTvTypography`), aucun ne retombe
+sur les valeurs par défaut de la bibliothèque.
 
 ## État de l'implémentation
 
@@ -138,9 +161,11 @@ web, une police coûte une requête mise en cache et les pages marketing sont la
 porte d'entrée du produit : elle y reste. Les deux plateformes divergent ici
 exprès.
 
-**Le `body` TV est passé de 20 sp à 26 sp.** La charte écrit `body ≥ 24 px non
-négociable à 3 m` ; 20 était sous le plancher. C'est le genre d'écart que
-personne ne voit sur un bureau et que tout le monde voit sur un canapé.
+**Le `body` TV vaut 13 sp, soit 26 px.** La charte écrit `body ≥ 24 px non
+négociable à 3 m`. En S2-00 il est passé de 20 sp à 26 sp pour respecter ce
+plancher, en lisant ses pixels comme des sp : toute la TV était dessinée au
+double de la charte (titres de 56 sp, libellés tronqués). S18-01 a corrigé
+l'unité, pas le plancher : 13 sp donnent les 26 px voulus sur une dalle 1080p.
 
 **Les surfaces translucides sont aplaties.** La charte modélise l'élévation par
 transparence superposée (5 %, 9 %, 13 % de blanc). Compose sait l'exprimer

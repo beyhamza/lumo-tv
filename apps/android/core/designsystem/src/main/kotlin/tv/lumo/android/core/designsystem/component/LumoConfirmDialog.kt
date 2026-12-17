@@ -34,6 +34,7 @@ import androidx.tv.material3.Text as TvText
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 
 /**
  * A question with two answers, and **Cancel is the one the screen expects**.
@@ -152,8 +153,8 @@ fun LumoTvConfirmDialog(
                     // A long question, a field and a refusal can outgrow 1080
                     // lines: scrolling keeps the focused button on screen.
                     .verticalScroll(rememberScrollState())
-                    .padding(LumoSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+                    .padding(LumoTvSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
             ) {
                 TvText(
                     text = title,
@@ -173,7 +174,7 @@ fun LumoTvConfirmDialog(
                         color = LumoColors.Error,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
                     // The deed first and Cancel last, so that the focus arrives
                     // on the right and `LEFT` — the direction a viewer reaches
                     // for — is the one that costs a decision.
@@ -196,4 +197,4 @@ fun LumoTvConfirmDialog(
 }
 
 /** Wide enough for a question at three metres, narrow enough to read as a layer. */
-private val DIALOG_WIDTH = 640.dp
+private val DIALOG_WIDTH = 320.dp

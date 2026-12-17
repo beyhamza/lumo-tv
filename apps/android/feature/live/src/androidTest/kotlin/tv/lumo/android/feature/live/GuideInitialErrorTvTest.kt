@@ -151,7 +151,7 @@ class GuideInitialErrorTvTest {
                     verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
                 ) {
                     // The search field above the Guide or the channel grid (S9-04).
-                    Box(modifier = Modifier.fillMaxWidth().height(48.dp))
+                    Box(modifier = Modifier.fillMaxWidth().height(24.dp))
                     content()
                 }
             }
@@ -190,10 +190,10 @@ class GuideInitialErrorTvTest {
         }
 
         assertPaints(
-            "title" to title to 40.dp,
-            "body" to body to 16.dp,
-            "retry" to retry to 40.dp,
-            "see channels" to seeChannels to 40.dp,
+            "title" to title to 20.dp,
+            "body" to body to 8.dp,
+            "retry" to retry to 20.dp,
+            "see channels" to seeChannels to 20.dp,
         )
     }
 
@@ -220,10 +220,10 @@ class GuideInitialErrorTvTest {
         }
 
         assertPaints(
-            "title" to emptySearchTitle to 40.dp,
-            "body" to emptySearchBody to 16.dp,
-            "clear" to emptySearchClear to 40.dp,
-            "all" to emptySearchAll to 40.dp,
+            "title" to emptySearchTitle to 20.dp,
+            "body" to emptySearchBody to 8.dp,
+            "clear" to emptySearchClear to 20.dp,
+            "all" to emptySearchAll to 20.dp,
         )
     }
 

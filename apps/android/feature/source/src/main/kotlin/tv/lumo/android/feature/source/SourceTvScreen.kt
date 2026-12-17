@@ -37,8 +37,8 @@ import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 import tv.lumo.android.network.generated.model.SourceKind
 
@@ -147,12 +147,12 @@ private fun Listed(
 
     Column(
         modifier = Modifier
-            .widthIn(max = 1_100.dp)
+            .widthIn(max = 550.dp)
             // A column that scrolls rather than a lazy one: sources are counted in
             // ones and twos, and every card composed means `UP` and `DOWN` always
             // find a button. Focusing one scrolls it into view by itself.
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
     ) {
         Text(
             text = stringResource(R.string.feature_source_list_title),
@@ -216,23 +216,23 @@ private fun SourceCard(
             .background(LumoColors.Surface)
             .then(
                 if (failed) {
-                    Modifier.border(2.dp, LumoColors.Error.copy(alpha = 0.5f), LumoTvShapes.medium)
+                    Modifier.border(1.dp, LumoColors.Error.copy(alpha = 0.5f), LumoTvShapes.medium)
                 } else {
                     Modifier
                 },
             )
-            .padding(LumoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            .padding(LumoTvSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             KindMark(row.kind)
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
             ) {
                 Text(
                     text = row.label,
@@ -257,12 +257,12 @@ private fun SourceCard(
                     color = LumoColors.Accent,
                     modifier = Modifier
                         .background(LumoColors.Accent.copy(alpha = 0.12f), LumoTvShapes.pill)
-                        .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.xs),
+                        .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.xs),
                 )
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
             if (!row.active) {
                 LumoTvButton(
                     text = stringResource(R.string.feature_source_list_use),
@@ -301,7 +301,7 @@ private fun SourceCard(
 private fun KindMark(kind: SourceKind) {
     Box(
         modifier = Modifier
-            .size(72.dp)
+            .size(36.dp)
             .clip(LumoTvShapes.small)
             .background(
                 Brush.linearGradient(
@@ -410,8 +410,8 @@ private fun Guidance() {
             .fillMaxWidth()
             .clip(LumoTvShapes.medium)
             .border(1.dp, LumoColors.OnDarkMuted.copy(alpha = 0.3f), LumoTvShapes.medium)
-            .padding(LumoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            .padding(LumoTvSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         Text(
             text = stringResource(R.string.feature_source_tv_guidance_title),

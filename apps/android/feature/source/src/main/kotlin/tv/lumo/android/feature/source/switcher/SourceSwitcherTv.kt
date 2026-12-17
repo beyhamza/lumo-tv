@@ -43,9 +43,11 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.feature.source.R
 
 /**
@@ -164,13 +166,13 @@ private fun ActiveSource(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         Text(
             text = stringResource(R.string.feature_source_switcher_label),
             style = MaterialTheme.typography.labelLarge,
             color = LumoColors.OnDarkMuted,
-            modifier = Modifier.padding(horizontal = LumoSpacing.md),
+            modifier = Modifier.padding(horizontal = LumoTvSpacing.md),
         )
 
         if (canSwitch) {
@@ -182,7 +184,7 @@ private fun ActiveSource(
                 color = LumoColors.OnDark,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = LumoSpacing.md),
+                modifier = Modifier.padding(horizontal = LumoTvSpacing.md),
             )
         }
     }
@@ -203,9 +205,12 @@ private fun ActiveSourceTrigger(
             .fillMaxWidth()
             .focusRequester(trigger)
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             // `clickable` alone: it makes the row focusable and binds the centre
             // key. A `focusable()` on top would be a second target on one control
             // (AGENTS.md §6).
@@ -216,16 +221,16 @@ private fun ActiveSourceTrigger(
                 role = Role.Button,
                 onClick = onOpen,
             )
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Two lines, as the plain label: a rail is 220 dp wide and a source name
+        // Two lines, as the plain label: a rail is 122 dp wide and a source name
         // is the user's own, "Banc Xtr…" named nothing (BUG-S11-06-10).
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDark,
+            color = lumoTvOnControl(focused, LumoColors.OnDark),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -235,7 +240,7 @@ private fun ActiveSourceTrigger(
         Text(
             text = "▾",
             style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDarkMuted,
+            color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
@@ -283,8 +288,8 @@ private fun SourceListDialog(
                     .width(SHEET_WIDTH)
                     .clip(LumoTvShapes.large)
                     .background(LumoColors.Surface)
-                    .padding(LumoSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                    .padding(LumoTvSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 Text(
                     text = stringResource(
@@ -313,7 +318,7 @@ private fun SourceListDialog(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
                 ) {
                     state.choices.forEach { choice ->
                         SourceChoiceRow(
@@ -367,9 +372,12 @@ private fun SourceChoiceRow(
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .lumoTvFocus(focused, shape = LumoTvShapes.small)
-            .clip(LumoTvShapes.small)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.small,
+                rest = LumoColors.Surface,
+                scale = LumoFocus.RowScale,
+            )
             // `selectable` is `clickable` with a selected state: focusable, bound
             // to the centre key, and read as "selected" by a screen reader.
             .selectable(
@@ -379,15 +387,15 @@ private fun SourceChoiceRow(
                 role = Role.RadioButton,
                 onClick = onChoose,
             )
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = choice.label,
                 style = MaterialTheme.typography.titleMedium,
-                color = LumoColors.OnDark,
+                color = lumoTvOnControl(focused, LumoColors.OnDark),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -395,11 +403,11 @@ private fun SourceChoiceRow(
                 Text(
                     text = stringResource(status),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (choice.status == SourceChoiceStatus.Failed) {
-                        LumoColors.Error
-                    } else {
-                        LumoColors.OnDarkMuted
-                    },
+                    color = lumoTvOnControl(
+                        focused,
+                        if (choice.status == SourceChoiceStatus.Failed) LumoColors.Error else LumoColors.OnDarkMuted,
+                        muted = true,
+                    ),
                 )
             }
         }
@@ -407,7 +415,7 @@ private fun SourceChoiceRow(
             Text(
                 text = "✓",
                 style = MaterialTheme.typography.titleLarge,
-                color = LumoColors.Accent,
+                color = lumoTvOnControl(focused, LumoColors.Accent, muted = true),
                 modifier = Modifier.clearAndSetSemantics { },
             )
         }
@@ -419,4 +427,4 @@ private fun SourceChoiceRow(
  * at three metres, narrow enough that the screen stays visible around it — which
  * is what says this is a layer and not a new screen.
  */
-private val SHEET_WIDTH = 560.dp
+private val SHEET_WIDTH = 280.dp
