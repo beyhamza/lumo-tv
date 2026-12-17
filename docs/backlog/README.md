@@ -25,7 +25,7 @@ règles techniques.
 | [S16](sprint-16.md) | Chromecast | ≈ 85 % — code livré ; ne reste que l'essai sur un vrai Chromecast (→ S17-02) |
 | [S16-bis](sprint-16-bis.md) | Préparer le test Google Play | ≈ 73 % — restent surtout des décisions et actions de Hamza |
 | [S17](sprint-17.md) | Qualification 0.4.0 | Prévu, 0 % |
-| [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 5 % — cadrage fait, écrans à commencer par S18-01 |
+| [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 18 % — cadrage fait, échelle TV (S18-01) en PR |
 
 ### Sprints prévus
 

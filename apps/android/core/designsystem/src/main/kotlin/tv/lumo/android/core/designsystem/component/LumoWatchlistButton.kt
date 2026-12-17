@@ -34,6 +34,7 @@ import tv.lumo.android.core.designsystem.R
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 
@@ -141,10 +142,10 @@ fun LumoTvWatchlistButton(
     val inListDescription = stringResource(R.string.lumo_watchlist_in_state)
     val outDescription = stringResource(R.string.lumo_watchlist_out_state)
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Box(
                 modifier = Modifier
@@ -167,7 +168,7 @@ fun LumoTvWatchlistButton(
                     .semantics {
                         state.inList?.let { stateDescription = if (it) inListDescription else outDescription }
                     }
-                    .padding(horizontal = LumoSpacing.xl, vertical = LumoSpacing.md),
+                    .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md),
             ) {
                 TvText(
                     text = watchlistLabel(state.inList),
@@ -217,4 +218,4 @@ private fun noteText(note: LumoWatchlistNote): String = stringResource(
     },
 )
 
-private val NOTE_WIDTH = 640.dp
+private val NOTE_WIDTH = 320.dp

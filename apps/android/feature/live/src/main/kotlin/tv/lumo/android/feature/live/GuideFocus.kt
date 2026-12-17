@@ -388,9 +388,10 @@ internal fun guideVisibleWindow(hourColumnsWidthDp: Int): Duration {
 /**
  * The width a **half-hour** cell needs to stay readable at three metres: room
  * for a title and the two times under it once the cell's own padding is out
- * (BUG-S9-05-03-01).
+ * (BUG-S9-05-03-01). 72 dp since S18-01, which halved the TV type scale: the
+ * text it has to hold is half the size it was when 144 dp was measured.
  */
-internal const val MIN_HALF_HOUR_WIDTH_DP: Int = 144
+internal const val MIN_HALF_HOUR_WIDTH_DP: Int = 72
 
 /** The window the design asks for: two hours (direct-guide.md S9-E02). */
 internal val GUIDE_TARGET_WINDOW: Duration = Duration.ofHours(2)
@@ -411,7 +412,8 @@ private const val GUIDE_TARGET_HOURS: Int = 2
  * hour columns 212 dp — a 106 dp half-hour, clipped to "Jour…". GD-06 asks for
  * the day tabs, the exits and the gap cells, not the filter column, so the
  * Guide drops it; the filter itself stays in state (GD-01), only unshown on the
- * grid.
+ * grid. (Figures of 0.2.0; S18-01 halved every TV dimension, the budget with
+ * them.)
  */
 internal fun guideFiltersColumnVisible(view: DirectView): Boolean =
     view != DirectView.Guide
@@ -439,13 +441,17 @@ internal fun guideHourColumnsWidthDp(
 }
 
 /** The guide's channel-name column, `GRID_NAME_WIDTH` in GuideGridTv. */
-internal const val GRID_NAME_WIDTH_DP: Int = 200
+internal const val GRID_NAME_WIDTH_DP: Int = 100
 
-/** The channel-list filter column, `FILTER_COLUMN_WIDTH` in LiveTvScreen. */
-internal const val FILTER_COLUMN_WIDTH_DP: Int = 200
+/**
+ * The channel-list filter column, `FILTER_COLUMN_WIDTH` in LiveTvScreen: the
+ * prototype's 300 px category column, halved (S18-01). 100 dp, the old 200 dp
+ * halved, clipped « Recently watched ».
+ */
+internal const val FILTER_COLUMN_WIDTH_DP: Int = 150
 
-/** The gutter between the filter column and the grid, `LumoSpacing.xl`. */
-internal const val LIVE_COLUMN_GUTTER_DP: Int = 32
+/** The gutter between the filter column and the grid, `LumoTvSpacing.xl`. */
+internal const val LIVE_COLUMN_GUTTER_DP: Int = 24
 
 /**
  * The block of [blocks] that covers [instant], clamped to the ends.

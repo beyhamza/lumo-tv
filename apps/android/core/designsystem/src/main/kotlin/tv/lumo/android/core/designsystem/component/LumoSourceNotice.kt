@@ -27,6 +27,7 @@ import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 
 /**
  * What a source is doing, drawn **over** the content and never instead of it.
@@ -153,14 +154,14 @@ fun LumoTvSourceNotice(
                 .fillMaxWidth()
                 .clip(LumoTvShapes.medium)
                 .background(LumoColors.Surface)
-                .padding(LumoSpacing.lg)
+                .padding(LumoTvSpacing.lg)
         },
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
             if (runIn) {
                 // Title and message as one run of text: a notice on a line of its

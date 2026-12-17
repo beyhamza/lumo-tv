@@ -49,7 +49,7 @@ import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
@@ -292,8 +292,8 @@ private fun OverlayBar(title: String?, progress: PlaybackProgress, audioHint: Bo
                 // Opaque rather than a scrim over the picture: text read at three
                 // metres against moving video is text read twice.
                 .background(LumoColors.SurfaceRaised)
-                .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         ) {
             title?.let {
                 Text(
@@ -408,8 +408,8 @@ private fun TvFailure(
         modifier = Modifier
             .fillMaxSize()
             .tvOverscan()
-            .padding(LumoSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md, Alignment.CenterVertically),
+            .padding(LumoTvSpacing.xxl),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md, Alignment.CenterVertically),
     ) {
         title?.let {
             Text(
@@ -459,7 +459,7 @@ private fun TvFailure(
                         indication = null,
                         onClick = onRetry,
                     )
-                    .padding(horizontal = LumoSpacing.xl, vertical = LumoSpacing.md)
+                    .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md)
                     .fillMaxWidth(fraction = 0.4f),
             )
         }
@@ -526,7 +526,7 @@ private const val SEEK_STEP_MILLIS = 10_000L
 /** Five seconds of inactivity, as US-10 asks of the channel player. */
 private const val OVERLAY_TIMEOUT_MILLIS = 5_000L
 
-private val BAR_HEIGHT = 8.dp
+private val BAR_HEIGHT = 4.dp
 
 private const val MILLIS_PER_SECOND = 1_000L
 private const val SECONDS_PER_MINUTE_L = 60L

@@ -59,8 +59,8 @@ import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.component.LumoTvPlayerOptionsSheet
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 import tv.lumo.android.network.generated.model.Device
@@ -134,7 +134,7 @@ fun SettingsTvScreen(
                 .fillMaxSize()
                 .background(LumoColors.Ink)
                 .tvOverscan(),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xxl),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxl),
         ) {
             Column(
                 // A third of the width for the menu, as the canvas: a fixed width is
@@ -142,14 +142,14 @@ fun SettingsTvScreen(
                 modifier = Modifier
                     .weight(MENU_SHARE)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             ) {
                 Text(
                     text = stringResource(R.string.feature_settings_title),
                     style = MaterialTheme.typography.displaySmall,
                     maxLines = 1,
                     color = LumoColors.OnDark,
-                    modifier = Modifier.padding(bottom = LumoSpacing.md),
+                    modifier = Modifier.padding(bottom = LumoTvSpacing.md),
                 )
                 SettingsSection.entries.forEach { entry ->
                     MenuItem(
@@ -173,7 +173,7 @@ fun SettingsTvScreen(
                     .fillMaxHeight()
                     .onFocusChanged { panelFocused = it.hasFocus }
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 when (section) {
                     SettingsSection.Account -> AccountPanel(
@@ -272,7 +272,7 @@ private fun TvDeleteAccountDialog(
         // Read here, inside the dialog's window: the screen's own focus manager
         // knows nothing of the buttons below, and DOWN would go nowhere.
         val focusManager = LocalFocusManager.current
-        Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
             Text(text = label, style = MaterialTheme.typography.labelLarge, color = LumoColors.OnDarkMuted)
             BasicTextField(
                 value = password,
@@ -296,7 +296,7 @@ private fun TvDeleteAccountDialog(
                     .lumoTvFocus(focused)
                     .clip(LumoTvShapes.medium)
                     .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
-                    .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+                    .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
             )
         }
     }
@@ -336,7 +336,7 @@ private fun MenuItem(
             .clip(LumoTvShapes.small)
             .background(if (focused || selected) LumoColors.SurfaceRaised else LumoColors.Surface)
             .focusable()
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm + LumoSpacing.xs),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm + LumoTvSpacing.xs),
     )
 }
 
@@ -460,7 +460,7 @@ private fun AccountPanel(
                 text = stringResource(R.string.feature_settings_tv_other_devices),
                 style = MaterialTheme.typography.labelLarge,
                 color = LumoColors.OnDarkMuted,
-                modifier = Modifier.padding(top = LumoSpacing.sm),
+                modifier = Modifier.padding(top = LumoTvSpacing.sm),
             )
             if (state.otherDevices.isEmpty()) {
                 PanelRow(title = stringResource(R.string.feature_settings_tv_no_other_device))
@@ -744,13 +744,13 @@ private fun PanelRow(
                     Modifier
                 },
             )
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleLarge, color = LumoColors.OnDark)
             subtitle?.let {
@@ -766,11 +766,11 @@ private fun StatusPill(label: String, color: androidx.compose.ui.graphics.Color)
     Row(
         modifier = Modifier
             .background(color.copy(alpha = 0.12f), LumoTvShapes.pill)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(10.dp).clip(LumoTvShapes.pill).background(color))
+        Box(modifier = Modifier.size(5.dp).clip(LumoTvShapes.pill).background(color))
         Text(text = label, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }

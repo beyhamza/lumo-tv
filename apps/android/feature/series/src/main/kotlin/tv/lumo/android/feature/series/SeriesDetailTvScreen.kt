@@ -49,7 +49,7 @@ import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvWatchlistButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -122,14 +122,14 @@ fun SeriesDetailTvScreen(
             .fillMaxSize()
             .background(LumoColors.Ink)
             .tvOverscanEdges(top = true, end = true, bottom = true)
-            .padding(LumoSpacing.xl),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xl),
+            .padding(LumoTvSpacing.xl),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xl),
     ) {
         Header(state.series)
 
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             // The series as a whole (US-022, S11-E06), at the head of the right
             // column: `UP` from the seasons — or from the first episode when there
@@ -142,7 +142,7 @@ fun SeriesDetailTvScreen(
             // `UP` from the seasons or the first episode reaches the row, `LEFT`
             // and `RIGHT` walk it. The arrival focus stays on the episode list,
             // already on the episode this button would play.
-            Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
                 state.sheetPlay?.let { (episode, play) ->
                     val title = episodePlayerTitle(episode)
                     LumoTvButton(
@@ -183,7 +183,7 @@ fun SeriesDetailTvScreen(
 private fun Header(series: Series?) {
     Column(
         modifier = Modifier.width(POSTER_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         LumoPoster(
             posterUrl = series?.posterUrl,
@@ -244,7 +244,7 @@ private fun Tree(
             text = stringResource(R.string.feature_series_tv_loading),
             style = MaterialTheme.typography.titleLarge,
             color = LumoColors.OnDarkMuted,
-            modifier = Modifier.padding(LumoSpacing.xl),
+            modifier = Modifier.padding(LumoTvSpacing.xl),
         )
 
         SeriesTree.Unavailable -> Unavailable(texts = unavailableTitle, onRetry = onRetry)
@@ -285,7 +285,7 @@ private fun Unavailable(texts: Pair<Int, Int>, onRetry: () -> Unit) {
     val retry = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { retry.requestFocus() } }
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
         Text(
             text = stringResource(texts.first),
             style = MaterialTheme.typography.displayMedium,
@@ -316,8 +316,8 @@ private fun Seasons(seasons: List<Season>, openSeason: Season?, onSelectSeason: 
     if (seasons.size < 2) return
 
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
-        contentPadding = PaddingValues(LumoSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
+        contentPadding = PaddingValues(LumoTvSpacing.xs),
     ) {
         items(seasons.size) { index ->
             val season = seasons[index]
@@ -375,8 +375,8 @@ private fun Episodes(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
-        contentPadding = PaddingValues(vertical = LumoSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
+        contentPadding = PaddingValues(vertical = LumoTvSpacing.xs),
         modifier = Modifier.fillMaxHeight(),
     ) {
         items(episodes.size) { index ->
@@ -406,7 +406,7 @@ private fun Episodes(
                     ),
                     style = MaterialTheme.typography.labelLarge,
                     color = LumoColors.OnDarkMuted,
-                    modifier = Modifier.padding(top = LumoSpacing.sm),
+                    modifier = Modifier.padding(top = LumoTvSpacing.sm),
                 )
             }
         }
@@ -451,8 +451,8 @@ private fun EpisodeRow(
                 // resuming.
                 onPlay(episode.id, label, startMs)
             }
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.md),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -464,7 +464,7 @@ private fun EpisodeRow(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
             Text(
                 text = label,
@@ -547,7 +547,7 @@ private fun TvButton(label: String, focusRequester: FocusRequester, onClick: () 
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = LumoSpacing.xl, vertical = LumoSpacing.md),
+            .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md),
     ) {
         Text(
             text = label,
@@ -571,13 +571,13 @@ private fun Series.tvFacts(): List<String> = buildList {
 }
 
 /** The film screen's, for the film screen's reason: a picture seen from three metres. */
-private val POSTER_WIDTH = 280.dp
+private val POSTER_WIDTH = 140.dp
 
 /** Wide enough for three digits, so the titles line up down the whole season. */
-private val NUMBER_WIDTH = 48.dp
+private val NUMBER_WIDTH = 24.dp
 
 /** Thicker than the phone's: three metres away, three device pixels is nothing. */
-private val BAR_HEIGHT = 6.dp
+private val BAR_HEIGHT = 3.dp
 
 /** See [Header]: a cap, stated, rather than a third focus zone. */
 private const val SYNOPSIS_LINES = 8

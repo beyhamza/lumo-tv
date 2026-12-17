@@ -9,14 +9,20 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 ## Avancement
 
 - [x] S18-00 — décisions de cadrage prises (17/12/2026)
-- [ ] S18-01 — échelle et typographie TV — 0 %
+- [ ] S18-01 — échelle et typographie TV — 90 % : densité vérifiée (émulateur 1080p à 320 dpi = 960 × 540 dp) ;
+  typographie TV divisée par deux et tous ses rôles définis (`LumoTvTypography`), pas d'espacement TV
+  (`LumoTvSpacing`, téléphone × 0,75), rayons et contour de focus divisés par deux, dimensions en dur des
+  écrans TV divisées par deux, colonne des catégories du Direct à la largeur du prototype, dégradé de marque
+  (`LumoBrush.Brand`) ; mobile inchangé ; tests, lint et build verts. Vu sur émulateur hors ligne : accueil,
+  Direct, Réglages, panneau d'erreur du lecteur. Reste : fusion de la PR ; grilles, fiches et guide non vus
+  (API locale éteinte) ; non vérifié sur appareil.
 - [ ] S18-02 — un seul style de focus — 0 %
 - [ ] S18-03 — menu latéral repliable à icônes — 0 %
 - [ ] S18-04 — aide des touches et horloge — 0 %
 - [ ] S18-05 — accueil avec zone d'aperçu — 0 %
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 5 %** : le cadrage est fait, aucun écran n'est encore commencé.
+**Avancement global ≈ 18 %** : cadrage fait, échelle TV livrée en PR (S18-01).
 
 ## Objectif
 

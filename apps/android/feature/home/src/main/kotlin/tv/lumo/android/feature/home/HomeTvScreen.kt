@@ -62,7 +62,7 @@ import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
@@ -288,8 +288,8 @@ private fun Browsing(
             // card to land on — a rail that is not composed is not in the focus
             // search. Focusing a card scrolls it into view by itself.
             .verticalScroll(rememberScrollState())
-            .padding(LumoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.lg),
+            .padding(LumoTvSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
     ) {
         Text(
             text = stringResource(R.string.feature_home_title),
@@ -422,8 +422,8 @@ private fun ContinueOptions(
                     .width(OPTIONS_WIDTH)
                     .clip(LumoTvShapes.large)
                     .background(LumoColors.Surface)
-                    .padding(LumoSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                    .padding(LumoTvSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             ) {
                 Text(
                     text = view.title,
@@ -489,8 +489,8 @@ private fun ContinueGone(
                     .width(OPTIONS_WIDTH)
                     .clip(LumoTvShapes.large)
                     .background(LumoColors.Surface)
-                    .padding(LumoSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+                    .padding(LumoTvSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             ) {
                 Text(
                     text = view.title,
@@ -603,9 +603,9 @@ private fun ContinueRail(
     val listState = rememberLazyListState()
     PlaceFocus(keys = section.items.map { it.key }, cards = cards, scrollTo = listState::scrollToItem)
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             verticalAlignment = Alignment.Bottom,
         ) {
             RailTitle(stringResource(R.string.feature_home_continue))
@@ -620,7 +620,7 @@ private fun ContinueRail(
 
         LazyRow(
             state = listState,
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             // Room for the focus scale: a lazy row clips to its bounds, and a card
             // that grows by 8 % would otherwise lose its outline on the way.
             contentPadding = RAIL_PADDING,
@@ -679,8 +679,8 @@ private fun ContinueCard(
                     }
                 },
             )
-            .padding(LumoSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            .padding(LumoTvSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         LumoPoster(
             posterUrl = view.posterUrl,
@@ -760,12 +760,12 @@ private fun ChannelRail(
     val listState = rememberLazyListState()
     PlaceFocus(keys = channels.map { keyOf(it.id) }, cards = cards, scrollTo = listState::scrollToItem)
 
-    Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         RailTitle(title)
 
         LazyRow(
             state = listState,
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             contentPadding = RAIL_PADDING,
         ) {
             items(channels, key = { keyOf(it.id) }) { channel ->
@@ -824,9 +824,9 @@ private fun ChannelCard(
                 cards.onLaunch(key)
                 onPlay(channel.id, channel.name)
             }
-            .padding(LumoSpacing.md),
+            .padding(LumoTvSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs, Alignment.CenterVertically),
     ) {
         // The channel grid's card, deliberately: a name in two lines and a number
         // in a monospaced face. A logo at this size is a smudge at three metres.
@@ -873,7 +873,7 @@ private fun ActionTile(label: String, onClick: () -> Unit) {
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(LumoSpacing.md),
+            .padding(LumoTvSpacing.md),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -913,7 +913,7 @@ private fun Blank(actions: HomeActions) {
 
     Column(
         modifier = Modifier.widthIn(max = MESSAGE_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = stringResource(R.string.feature_home_blank_title),
@@ -931,8 +931,8 @@ private fun Blank(actions: HomeActions) {
         // catalogue doors stay under them, on a second line so five buttons do
         // not crowd one row.
         Row(
-            modifier = Modifier.padding(top = LumoSpacing.sm, start = LumoSpacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            modifier = Modifier.padding(top = LumoTvSpacing.sm, start = LumoTvSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             LumoTvButton(
                 text = stringResource(R.string.feature_home_all_channels),
@@ -946,8 +946,8 @@ private fun Blank(actions: HomeActions) {
             )
         }
         Row(
-            modifier = Modifier.padding(start = LumoSpacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            modifier = Modifier.padding(start = LumoTvSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             LumoTvButton(
                 text = stringResource(R.string.feature_home_explore_live),
@@ -986,9 +986,9 @@ private fun Message(
 
     Column(
         modifier = Modifier
-            .padding(LumoSpacing.xxl)
+            .padding(LumoTvSpacing.xxl)
             .widthIn(max = MESSAGE_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = title,
@@ -1002,8 +1002,8 @@ private fun Message(
         )
         if (action != null) {
             Row(
-                modifier = Modifier.padding(top = LumoSpacing.sm, start = LumoSpacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                modifier = Modifier.padding(top = LumoTvSpacing.sm, start = LumoTvSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 LumoTvButton(
                     text = action,
@@ -1027,22 +1027,23 @@ private fun Centered(content: @Composable () -> Unit) {
 /**
  * Poster width, chosen for three metres and for the page.
  *
- * Narrower than the film grid's 200 dp, because that grid is the whole screen and
- * this rail is a third of one: at 2:3 this is a 240 dp poster, which leaves the
+ * Narrower than the film grid's 100 dp, because that grid is the whole screen and
+ * this rail is a third of one: at 2:3 this is a 120 dp poster, which leaves the
  * heading of the next rail on screen under it — and what says "there is more
- * below" on a television is seeing the top of it.
+ * below" on a television is seeing the top of it. (Every TV dimension was halved
+ * in S18-01: the figures had been written in pixels of a 1080p frame as dp.)
  */
-private val POSTER_WIDTH = 160.dp
+private val POSTER_WIDTH = 80.dp
 
 /** The favourites' options dialog width, so the two read as one pattern. */
-private val OPTIONS_WIDTH = 640.dp
+private val OPTIONS_WIDTH = 320.dp
 
 /** The channel grid's card, a little narrower: a rail shows five and the edge of a sixth. */
-private val CHANNEL_CARD_WIDTH = 232.dp
+private val CHANNEL_CARD_WIDTH = 116.dp
 
 /** Two lines of name, the number, and room for the programme on air (S9-03). */
-private val CHANNEL_CARD_HEIGHT = 132.dp
-private val POSITION_BAR_HEIGHT = 6.dp
-private val MESSAGE_WIDTH = 900.dp
+private val CHANNEL_CARD_HEIGHT = 66.dp
+private val POSITION_BAR_HEIGHT = 3.dp
+private val MESSAGE_WIDTH = 450.dp
 
-private val RAIL_PADDING = PaddingValues(horizontal = LumoSpacing.sm, vertical = LumoSpacing.md)
+private val RAIL_PADDING = PaddingValues(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.md)

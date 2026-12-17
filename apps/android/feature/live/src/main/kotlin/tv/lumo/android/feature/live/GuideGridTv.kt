@@ -66,8 +66,8 @@ import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.format.formatTimeOfDay
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 
 /**
@@ -349,7 +349,7 @@ internal fun GuideGridTv(
                 color = LumoColors.OnDarkMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(vertical = LumoSpacing.xs),
+                modifier = Modifier.padding(vertical = LumoTvSpacing.xs),
             )
         }
 
@@ -429,7 +429,7 @@ internal fun GuideGridTv(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = LumoSpacing.xs),
+                    contentPadding = PaddingValues(vertical = LumoTvSpacing.xs),
                 ) {
                     items(
                         count = channels.itemCount,
@@ -489,8 +489,8 @@ private fun GuideGridHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = LumoSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            .padding(vertical = LumoTvSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
     ) {
         // The tabs on their own line. Scrollable so a day window with more tabs
         // than a narrow panel can show never makes the last ones unreachable.
@@ -498,7 +498,7 @@ private fun GuideGridHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             days.forEach { day ->
@@ -512,7 +512,7 @@ private fun GuideGridHeader(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GuideChip(
@@ -566,7 +566,7 @@ private fun GuideChip(
                 },
             )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -650,7 +650,7 @@ private fun GuideChannelRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .width(GRID_NAME_WIDTH)
-                .padding(end = LumoSpacing.sm, top = LumoSpacing.xs, bottom = LumoSpacing.xs),
+                .padding(end = LumoTvSpacing.sm, top = LumoTvSpacing.xs, bottom = LumoTvSpacing.xs),
         )
 
         Row(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -719,7 +719,7 @@ private fun RowScope.GuideCell(
                     Modifier.focusRequester(focusRequester).focusable()
                 },
             )
-            .padding(horizontal = LumoSpacing.sm, vertical = LumoSpacing.xs),
+            .padding(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (block.isEmpty) {
@@ -731,7 +731,7 @@ private fun RowScope.GuideCell(
                 overflow = TextOverflow.Ellipsis,
             )
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(LumoSpacing.xxs)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxs)) {
                 Text(
                     text = block.title.orEmpty(),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
@@ -803,10 +803,10 @@ private fun GuideWindow.fraction(end: Instant, start: Instant): Float {
 private val GRID_NAME_WIDTH = GRID_NAME_WIDTH_DP.dp
 
 /** The hour-label line. */
-private val GRID_HEADER_HEIGHT = 28.dp
+private val GRID_HEADER_HEIGHT = 14.dp
 
 /** One channel row: two lines of title and one line of programme. */
-private val GRID_ROW_HEIGHT = 84.dp
+private val GRID_ROW_HEIGHT = 42.dp
 
 /**
  * `focusRequester.requestFocus()` after the frame that moved the selection.

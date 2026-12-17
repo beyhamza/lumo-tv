@@ -56,7 +56,7 @@ import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.effect.SOURCE_NOTICE_POLL_MILLIS
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -236,11 +236,11 @@ private fun Browsing(
     }
 
     Column(
-        modifier = Modifier.padding(LumoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        modifier = Modifier.padding(LumoTvSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -336,9 +336,9 @@ private fun Browsing(
             // 100 dp wide, and a poster nobody recognises at three metres is a
             // card that has stopped being a card.
             rows = GridCells.Fixed(1),
-            horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             state = gridState,
-            contentPadding = PaddingValues(LumoSpacing.sm),
+            contentPadding = PaddingValues(LumoTvSpacing.sm),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(
@@ -385,8 +385,8 @@ private fun Categories(
     onSelectResume: () -> Unit,
 ) {
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm),
-        contentPadding = PaddingValues(LumoSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
+        contentPadding = PaddingValues(LumoTvSpacing.xs),
     ) {
         item {
             TvCategoryChip(
@@ -446,7 +446,7 @@ internal fun TvCategoryChip(label: String, selected: Boolean, onClick: () -> Uni
             )
             // `clickable` makes it focusable and binds the centre key at once.
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.md, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
     )
 }
 
@@ -485,8 +485,8 @@ private fun FilmCard(
                 interactionSource = interactionSource,
                 indication = null,
             ) { film?.let { onOpen(it.id) } }
-            .padding(LumoSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.xs),
+            .padding(LumoTvSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
     ) {
         LumoPoster(
             posterUrl = film?.posterUrl,
@@ -507,8 +507,8 @@ private fun FilmCard(
 @Composable
 internal fun TvMessage(title: String, body: String) {
     Column(
-        modifier = Modifier.padding(LumoSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+        modifier = Modifier.padding(LumoTvSpacing.xxl),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         Text(
             text = title,
@@ -531,8 +531,9 @@ internal fun TvCentered(content: @Composable () -> Unit) {
 /**
  * Poster width, chosen for three metres.
  *
- * At 2:3 this is a 300 dp poster, which is what a single row can afford under the
+ * At 2:3 this is a 150 dp poster, which is what a single row can afford under the
  * title and the category strip — and comfortably above the size at which a film
- * is recognisable from a sofa.
+ * is recognisable from a sofa. (Halved in S18-01 with every TV dimension; the
+ * grid of the prototype comes with S20-01.)
  */
-private val CARD_WIDTH = 200.dp
+private val CARD_WIDTH = 100.dp

@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import tv.lumo.android.core.designsystem.component.LumoWordmark
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -131,14 +131,14 @@ private fun Splash() {
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xl),
         ) {
-            LumoWordmark(height = 88.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.sm)) {
+            LumoWordmark(height = 44.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
                 repeat(3) { index ->
                     Box(
                         modifier = Modifier
-                            .size(10.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
                             .background(if (index == 0) LumoColors.Accent else LumoColors.SurfaceRaised),
                     )

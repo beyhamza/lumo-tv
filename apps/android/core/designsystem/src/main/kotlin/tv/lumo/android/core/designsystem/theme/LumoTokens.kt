@@ -1,6 +1,7 @@
 package tv.lumo.android.core.designsystem.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -147,6 +148,18 @@ object LumoColors {
     val LightError = Color(0xFFC2334A)
 }
 
+/**
+ * `gradient-brand` — `linear-gradient(90deg, #6EE7F0, #A78BFA)`, left to right.
+ *
+ * The charter reserves it for three uses, and this object is the only place it is
+ * built: the brand mark, the active focus (the bar beside the open destination in
+ * the TV rail, S18-03) and progress fills. **Never a background**: a gradient panel
+ * behind text is the one thing the charter forbids outright.
+ */
+object LumoBrush {
+    val Brand: Brush = Brush.horizontalGradient(listOf(LumoColors.Accent, LumoColors.AccentViolet))
+}
+
 /** A 4 dp rhythm. Every margin in the product is a multiple of it. */
 object LumoSpacing {
     val xxs = 2.dp
@@ -156,6 +169,28 @@ object LumoSpacing {
     val lg = 24.dp
     val xl = 32.dp
     val xxl = 48.dp
+}
+
+/**
+ * The television's spacing: the charter's `platforms.tv` spacing (the phone's
+ * × 1.5, in pixels of a 1080p frame) converted to dp, which is × 0.75 of
+ * [LumoSpacing] (S18-01).
+ *
+ * The figures in pixels are the ones the prototype is drawn with — a 24 px gap
+ * between two cards, 34 px between two rows. Android TV lays a 1080p panel out
+ * at 960 × 540 dp, so they are halved here, exactly like the type scale
+ * ([LumoTvTypography]). TV screens take their margins from this object; a TV
+ * screen that uses [LumoSpacing] is spaced for a phone held at arm's length,
+ * which on a television is twice too loose.
+ */
+object LumoTvSpacing {
+    val xxs = 1.5.dp
+    val xs = 3.dp
+    val sm = 6.dp
+    val md = 12.dp
+    val lg = 18.dp
+    val xl = 24.dp
+    val xxl = 36.dp
 }
 
 /**
@@ -173,14 +208,18 @@ object LumoShapes {
  * The same three radii × 1.5 — *"TV : radius × 1.5 (distance de visionnage
  * aplatit la perception des courbes)"*, `radius.$note` in the token file.
  *
+ * Those are 12 / 21 / 30 px on a 1080p frame, as the prototype draws them, and
+ * therefore 6 / 10.5 / 15 dp (S18-01: they used to be written as dp, twice the
+ * charter's curve).
+ *
  * A second object rather than a parameter: every television surface takes its
  * shapes from here and nowhere else, so a TV screen that imports [LumoShapes]
  * is a screen that forgot which panel it is drawn on.
  */
 object LumoTvShapes {
-    val small = RoundedCornerShape(12.dp)
-    val medium = RoundedCornerShape(21.dp)
-    val large = RoundedCornerShape(30.dp)
+    val small = RoundedCornerShape(6.dp)
+    val medium = RoundedCornerShape(10.5.dp)
+    val large = RoundedCornerShape(15.dp)
     val pill = RoundedCornerShape(999.dp)
 }
 
@@ -211,14 +250,14 @@ object LumoFocus {
 
     /**
      * The charter specifies a 2 px outline. This is the television, where the
-     * charter multiplies radius and spacing by 1.5 for viewing distance; the
-     * same factor applied to the outline gives 3 dp, which is the value that was
-     * already here.
+     * charter multiplies radius and spacing by 1.5 for viewing distance: 3 px on
+     * a 1080p frame, as the prototype draws it, which is 1.5 dp (S18-01; it was
+     * 3 dp, a 6 px outline).
      */
-    val BorderWidth = 3.dp
+    val BorderWidth = 1.5.dp
 
-    /** `elevation.focus.outlineOffset` — the gap between the element and its outline. */
-    val BorderOffset = 3.dp
+    /** The gap between the element and its outline: the prototype's 5 px, halved. */
+    val BorderOffset = 2.5.dp
 
     /** `motion.duration-fast` — attached to the D-pad press, still readable. */
     const val AnimationMillis = 120

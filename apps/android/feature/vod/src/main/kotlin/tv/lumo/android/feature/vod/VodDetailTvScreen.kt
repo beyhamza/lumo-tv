@@ -38,7 +38,7 @@ import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvWatchlistButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
@@ -128,8 +128,8 @@ fun VodDetailTvScreen(
             .fillMaxSize()
             .background(LumoColors.Ink)
             .tvOverscanEdges(top = true, end = true, bottom = true)
-            .padding(LumoSpacing.xl),
-        horizontalArrangement = Arrangement.spacedBy(LumoSpacing.xl),
+            .padding(LumoTvSpacing.xl),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xl),
     ) {
         LumoPoster(
             posterUrl = film?.posterUrl,
@@ -139,7 +139,7 @@ fun VodDetailTvScreen(
 
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             Text(
                 text = film?.name.orEmpty(),
@@ -264,7 +264,7 @@ private fun TvActionButton(
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = LumoSpacing.xl, vertical = LumoSpacing.md),
+            .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md),
     ) {
         Text(
             text = label,
@@ -305,7 +305,7 @@ private fun VodItem.tvFacts(): List<String> = buildList {
 }
 
 /** Large enough to carry the picture on a panel seen from three metres. */
-private val POSTER_WIDTH = 280.dp
+private val POSTER_WIDTH = 140.dp
 
 /** See the class documentation: a cap, stated, rather than a second focus zone. */
 private const val SYNOPSIS_LINES = 10

@@ -50,6 +50,7 @@ import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 
 /**
@@ -275,8 +276,8 @@ internal fun ProgrammeSheetTv(
                 .onFocusChanged { focusInside = it.hasFocus }
                 .focusGroup()
                 .onPreviewKeyEvent { event -> sheetKey(event, watchAvailable(moment), watchRequester, closeRequester) }
-                .padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md),
+                .padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
             sheet.channelName?.takeIf { it.isNotBlank() }?.let { channel ->
                 TvText(
@@ -495,7 +496,7 @@ private fun TvSheetButton(
                 onFocused(it.isFocused)
             }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.sm),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.sm),
     ) {
         TvText(
             text = label,
@@ -514,7 +515,7 @@ private fun requesterFor(
 ): FocusRequester = if (target == ProgrammeSheetFocus.Watch) watch else close
 
 /** The panel's width on a television: a side sheet, not a full-width screen. */
-private val SHEET_PANEL_WIDTH = 360.dp
+private val SHEET_PANEL_WIDTH = 180.dp
 
 /** A short grace so "the end" is unambiguously past when the clock is re-read. */
 private const val SHEET_TICK_GRACE_MILLIS = 50L

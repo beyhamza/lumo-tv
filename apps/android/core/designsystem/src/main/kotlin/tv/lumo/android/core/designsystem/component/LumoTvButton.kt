@@ -16,8 +16,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 
@@ -73,6 +73,6 @@ fun LumoTvButton(
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = LumoSpacing.lg, vertical = LumoSpacing.sm + LumoSpacing.xs),
+            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.sm + LumoTvSpacing.xs),
     )
 }

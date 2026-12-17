@@ -23,6 +23,7 @@ import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 import androidx.tv.material3.Text as TvText
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 
 /**
  * A catalogue screen with no catalogue on it, saying why and offering one way on.
@@ -134,8 +135,8 @@ fun LumoTvStateMessage(
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(LumoSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoSpacing.md, Alignment.CenterVertically),
+                .padding(LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md, Alignment.CenterVertically),
         ) {
             TvText(
                 text = title,
@@ -155,7 +156,7 @@ fun LumoTvStateMessage(
                 color = LumoColors.OnDarkMuted,
             )
             if (actionLabel != null || secondaryActionLabel != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(LumoSpacing.md)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
                     if (actionLabel != null) {
                         LumoTvButton(
                             text = actionLabel,
