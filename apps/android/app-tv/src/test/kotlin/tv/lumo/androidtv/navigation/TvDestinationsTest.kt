@@ -40,18 +40,20 @@ import tv.lumo.android.feature.watchlist.WatchlistDestination
  * <h2>And because every entry is a stop, the rail does not grow for free</h2>
  *
  * US-017 added Home and My library, S10-02 added Search. Each arrival was argued
- * for; US-022 added My list, the eighth, and this file is what notices a ninth.
+ * for; US-022 added My list, the eighth, and this file is what notices a ninth. S18-03
+ * reordered the rail to the prototype's; My list leaves it with S18-05.
  */
 class TvDestinationsTest {
 
     @Test
-    fun `the rail offers Home, the three catalogues, Search, My library, My list and Settings, in that order`() {
+    fun `the rail offers Search, Home, the three catalogues, My library, My list and Settings, in that order`() {
+        // The prototype's order (S18-03, decided in S18-00).
         assertThat(TvDestinations.map { it.route }).containsExactly(
+            SearchDestination.route,
             HomeDestination.route,
             LiveDestination.route,
             VodDestination.route,
             SeriesDestination.route,
-            SearchDestination.route,
             FavoritesDestination.route,
             WatchlistDestination.route,
             SettingsDestination.route,
@@ -67,17 +69,29 @@ class TvDestinationsTest {
     }
 
     @Test
-    fun `the catalogues sit together, straight under Home`() {
+    fun `Live is one press below Home, and the catalogues sit together under it`() {
         val routes = TvDestinations.map { it.route }
+        val home = routes.indexOf(HomeDestination.route)
 
-        // Live is one press from the head of the rail, whatever else is in it.
-        // The catalogues stay together, in the order they shipped; everything
-        // below them is somewhere one goes occasionally. A rail that reorders
-        // itself between two releases moves a target from under somebody who has
-        // learnt where it was.
-        assertThat(routes[1]).isEqualTo(LiveDestination.route)
-        assertThat(routes[2]).isEqualTo(VodDestination.route)
-        assertThat(routes[3]).isEqualTo(SeriesDestination.route)
+        // `LEFT` from the content lands on the open entry, Home in the common
+        // case, so Search above it costs nothing: Live is still one `DOWN` away.
+        // A rail that reorders itself between two releases moves a target from
+        // under somebody who has learnt where it was; this one moved once, to the
+        // prototype's order.
+        assertThat(routes[home + 1]).isEqualTo(LiveDestination.route)
+        assertThat(routes[home + 2]).isEqualTo(VodDestination.route)
+        assertThat(routes[home + 3]).isEqualTo(SeriesDestination.route)
+    }
+
+    @Test
+    fun `Settings is pinned to the foot of the rail, and is the only entry there`() {
+        assertThat(TvRailFoot.map { it.route }).containsExactly(SettingsDestination.route)
+        assertThat(TvDestinations.last().route).isEqualTo(SettingsDestination.route)
+    }
+
+    @Test
+    fun `every entry of the rail has an icon`() {
+        TvDestinations.forEach { destination -> tvRailIcon(destination) }
     }
 
     @Test
@@ -98,17 +112,11 @@ class TvDestinationsTest {
     }
 
     @Test
-    fun `Search joined the rail the day its screen landed`() {
-        // The rule the right way round: a rail entry is a promise, and Search kept
-        // it in S10-02 by gaining `SearchTvScreen`. It sits *after* the three
-        // catalogues so that Live stays one press from Home — the web lists Search
-        // second, but a rail entry is a mandatory DOWN and the catalogues are
-        // where a viewer lives.
-        val routes = TvDestinations.map { it.route }
-
-        assertThat(routes).contains(SearchDestination.route)
-        assertThat(routes.indexOf(SearchDestination.route))
-            .isGreaterThan(routes.indexOf(SeriesDestination.route))
+    fun `Search heads the rail`() {
+        // A rail entry is a promise, and Search kept it in S10-02 by gaining
+        // `SearchTvScreen`. It moved to the head with S18-03, where the
+        // prototype and the web both put it.
+        assertThat(TvDestinations.first().route).isEqualTo(SearchDestination.route)
     }
 
     // ---- where the television opens ------------------------------------------
@@ -119,11 +127,12 @@ class TvDestinationsTest {
     }
 
     @Test
-    fun `Home is the head of the rail, so BACK from any other entry returns to it`() {
-        // The rail pops to the graph's start destination. The two being the same
-        // screen is what makes "BACK goes Home, BACK on Home leaves" true — and
-        // BACK is a key people press repeatedly to get out (US-10).
-        assertThat(TvDestinations.first().route).isEqualTo(tvStartRoute(AppStart.Ready))
+    fun `the screen a session opens on is a rail entry, so BACK from any other entry returns to it`() {
+        // The rail pops to the graph's start destination, Home. It being a rail
+        // entry is what makes "BACK goes Home, BACK on Home leaves" true — and
+        // BACK is a key people press repeatedly to get out (US-10). It no longer
+        // heads the rail: Search does, since S18-03.
+        assertThat(TvDestinations.map { it.route }).contains(tvStartRoute(AppStart.Ready))
     }
 
     @Test

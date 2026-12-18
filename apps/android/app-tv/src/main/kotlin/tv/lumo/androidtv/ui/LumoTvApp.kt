@@ -1,28 +1,38 @@
 package tv.lumo.androidtv.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import tv.lumo.android.core.designsystem.component.LumoWordmark
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import tv.lumo.android.core.data.AppStart
 import tv.lumo.android.core.designsystem.component.LumoTvNavRail
+import tv.lumo.android.core.designsystem.component.LumoTvRailCollapsedWidth
+import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
+import tv.lumo.android.core.designsystem.theme.LumoMotion
+import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.source.SourceDestination
@@ -30,18 +40,21 @@ import tv.lumo.android.feature.source.switcher.SourceSwitcherTv
 import tv.lumo.android.feature.vod.VodPlayerDestination
 import tv.lumo.androidtv.navigation.LumoTvNavHost
 import tv.lumo.androidtv.navigation.TvDestinations
+import tv.lumo.androidtv.navigation.TvRailFoot
 import tv.lumo.androidtv.navigation.leaveDetailOfPreviousSource
 import tv.lumo.androidtv.navigation.switchTopLevelTo
+import tv.lumo.androidtv.navigation.tvRailIcon
 import tv.lumo.androidtv.navigation.tvStartRoute
 
 /**
  * The television shell: a rail on the left, content to its right.
  *
- * The layout is a `Row` and not a `Scaffold` with a bottom bar, and that is the
- * point — Compose's focus search follows the visual arrangement, so a horizontal
- * layout is what makes `RIGHT` move from the rail into the content and `LEFT`
- * come back. A bottom bar on a television would be reachable only by walking
- * `DOWN` past everything on the screen.
+ * The rail sits on the left and not in a bottom bar, and that is the point —
+ * Compose's focus search follows the visual arrangement, so a rail beside the
+ * content is what makes `RIGHT` move into the content and `LEFT` come back. A
+ * bottom bar on a television would be reachable only by walking `DOWN` past
+ * everything on the screen. Since S18-03 the rail is drawn over the content's
+ * left edge and opens over it while the remote is in it ([LumoTvNavRail]).
  *
  * The start destination and the graph key work exactly as on the phone, and for
  * the same reasons — see `LumoMobileApp`. The one that matters more here: after a
@@ -66,34 +79,67 @@ fun LumoTvApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    Row(
+    // No rail for a signed-out set, for the same reason as the phone's bar —
+    // and one more that is particular to a television: the rail is the first
+    // thing the D-pad lands on, so an activation screen behind a rail of
+    // destinations that all refuse is a screen whose one useful control is the
+    // hardest to reach (US-10).
+    //
+    // And none over a video. US-10 asks for full screen and for no overlay at
+    // rest, and a rail down the left is both — plus a focus target competing with
+    // the picture for a D-pad that should only be listening for OK and BACK.
+    val showRail = startState != AppStart.SignedOut && currentRoute !in PLAYER_ROUTES
+    var railOpen by remember { mutableStateOf(false) }
+    // The content dims while the rail is open, so the eye follows the focus
+    // (`.rail.is-open ~ .screen` in the prototype).
+    val contentAlpha by animateFloatAsState(
+        if (showRail && railOpen) DIMMED_CONTENT_ALPHA else 1f,
+        tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+        label = "contentAlpha",
+    )
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(LumoColors.Ink),
     ) {
-        // No rail for a signed-out set, for the same reason as the phone's bar —
-        // and one more that is particular to a television: the rail is the first
-        // thing the D-pad lands on, so an activation screen behind a rail of
-        // destinations that all refuse is a screen whose one useful control is
-        // the hardest to reach (US-10).
-        //
-        // And none over a video. US-10 asks for full screen and for no overlay at
-        // rest, and a rail down the left is both — plus a focus target competing
-        // with the picture for a D-pad that should only be listening for OK and
-        // BACK.
-        if (startState != AppStart.SignedOut && currentRoute !in PLAYER_ROUTES) {
+        // The content starts where the shut rail ends and never moves: the open
+        // rail is drawn over it. `focusRestorer` is the prototype's `RIGHT` from
+        // the rail: back on the card the remote left, not on whichever one is
+        // level with the rail entry.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = if (showRail) LumoTvRailCollapsedWidth else 0.dp)
+                .graphicsLayer { alpha = contentAlpha }
+                .focusRestorer(),
+        ) {
+            key(startRoute) {
+                LumoTvNavHost(
+                    navController = navController,
+                    startDestination = startRoute,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+
+        if (showRail) {
             LumoTvNavRail(
-                destinations = TvDestinations,
+                destinations = TvDestinations - TvRailFoot.toSet(),
+                footDestinations = TvRailFoot,
                 selectedRoute = currentRoute,
                 onSelect = { navController.switchTopLevelTo(it) },
+                icon = ::tvRailIcon,
+                onExpandedChange = { railOpen = it },
                 // The source being browsed, at the foot of the rail (US-018).
                 // Inside the rail rather than beside it, so it opens no focus
-                // zone of its own: `DOWN` past the last destination reaches it,
-                // `RIGHT` leaves for the content. Written in `feature:source`;
-                // the shell only places it and owns what a change of source does
-                // to the back stack.
-                footer = {
+                // zone of its own: `DOWN` past the last entry reaches it, `RIGHT`
+                // leaves for the content. Written in `feature:source`; the shell
+                // only places it and owns what a change of source does to the
+                // back stack.
+                footer = { expanded ->
                     SourceSwitcherTv(
+                        expanded = expanded,
                         onSwitched = { navController.leaveDetailOfPreviousSource() },
                         onLastSourceLost = { navController.switchTopLevelTo(SourceDestination) },
                         // "My sources" (US-024): choose and refresh, and where
@@ -102,14 +148,6 @@ fun LumoTvApp(
                         onOpenSources = { navController.switchTopLevelTo(SourceDestination) },
                     )
                 },
-            )
-        }
-
-        key(startRoute) {
-            LumoTvNavHost(
-                navController = navController,
-                startDestination = startRoute,
-                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -155,6 +193,9 @@ private fun Splash() {
  * the panel, and what it feeds is the decision of whether a rail of focus targets
  * sits down the left of somebody's film.
  */
+/** `.rail.is-open ~ .screen { opacity: .45 }` in the prototype. */
+private const val DIMMED_CONTENT_ALPHA = 0.45f
+
 private val PLAYER_ROUTES = setOf(
     PlayerDestination.route,
     VodPlayerDestination.route,

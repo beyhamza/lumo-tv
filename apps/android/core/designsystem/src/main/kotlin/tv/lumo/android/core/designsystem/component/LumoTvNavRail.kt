@@ -1,90 +1,158 @@
 package tv.lumo.android.core.designsystem.component
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import tv.lumo.android.core.common.navigation.LumoDestination
+import tv.lumo.android.core.designsystem.theme.LumoBrush
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoFocus
-import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
 import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
- * The television's side rail (docs/architecture.md §3).
+ * The television's side rail (docs/architecture.md §3), collapsible as the
+ * prototype draws it (S18-03, `docs/design/prototypes/tv/tv.css`, `.rail`).
  *
- * Two properties matter more than how it looks:
+ * **At rest** it is a strip of icons, [LumoTvRailCollapsedWidth] wide, over the
+ * left edge of the screen; the content starts after it and is never covered.
+ * **While the remote is in it** it opens over the content, the labels fade in,
+ * and [onExpandedChange] lets the shell dim what is underneath so the eye follows
+ * the focus. The rail is drawn *over* the content rather than beside it, so
+ * opening it moves nothing: a screen that reflowed each time the remote went left
+ * would lose the card somebody was coming back to.
  *
- * - **Every item is reachable with the D-pad.** They are laid out in a single
- *   column, so `UP`/`DOWN` walks them and `RIGHT` leaves for the content. There
- *   is no item that only a pointer can reach (US-10).
- * - **Focus and selection are drawn differently.** Focus is where the remote is
- *   right now; selection is which screen is open. Collapsing them into one
- *   colour makes the rail read as though it has moved when the user is only
- *   browsing it.
+ * Three properties matter more than how it looks:
  *
- * The rail carries overscan on its own outer edges — not on the one facing the
- * content, where the margin would be wasted width. Skipping it would put the
- * first and last rail items in the strip a television crops, which is the worst
- * possible place for an interactive element to be.
+ * - **Every entry is reachable with the D-pad.** One column: `UP`/`DOWN` walk it,
+ *   `RIGHT` leaves for the content. `UP`/`DOWN` never change the screen; `OK`
+ *   does. Nothing is reachable only by a pointer (US-10).
+ * - **Focus and selection are drawn differently.** Focus is the light fill and
+ *   dark ink of every TV control (S18-02); the open destination is cyan ink and
+ *   the brand bar on its left edge. A rail that drew both alike would look as if
+ *   it moved when the user is only browsing it.
+ * - **`LEFT` from the content comes back to the open entry**, not to whichever
+ *   one is level with the card the remote left (BUG-S11-06-07).
  *
- * @param footer what the shell pins to the foot of the rail, under the
- * destinations and inside the same overscan — the source switcher (US-018). A
- * slot rather than a parameter per thing, because what goes there is a feature's
- * and this module may not know features. It stays in the rail's single column on
- * purpose: `DOWN` from the last destination reaches it and `RIGHT` leaves for the
- * content, so it opens no focus zone of its own.
+ * The rail carries overscan on its outer edges, where a television crops.
+ *
+ * @param destinations the entries at the head of the rail, in order.
+ * @param icon the icon of a destination. A function rather than a field of
+ * [LumoDestination]: features describe a destination, the shell decides how it
+ * is drawn.
+ * @param footDestinations the entries pinned to its foot, above [footer]:
+ * Settings, in the prototype.
+ * @param footer what the shell pins to the very foot of the rail — the source
+ * switcher (US-018). It is told whether the rail is open, so it can show its
+ * text only then. It stays in the rail's single column: `DOWN` from the last
+ * entry reaches it, `RIGHT` leaves for the content.
  */
 @Composable
 fun LumoTvNavRail(
     destinations: List<LumoDestination>,
     selectedRoute: String?,
     onSelect: (LumoDestination) -> Unit,
+    icon: (LumoDestination) -> ImageVector,
     modifier: Modifier = Modifier,
-    footer: @Composable ColumnScope.() -> Unit = {},
+    footDestinations: List<LumoDestination> = emptyList(),
+    onExpandedChange: (Boolean) -> Unit = {},
+    footer: @Composable ColumnScope.(expanded: Boolean) -> Unit = {},
 ) {
-    val selectedIndex = destinations.indexOfFirst { it.route == selectedRoute }
-    val requesters = remember(destinations) { destinations.map { FocusRequester() } }
+    val all = destinations + footDestinations
+    val selectedIndex = all.indexOfFirst { it.route == selectedRoute }
+    val requesters = remember(all) { all.map { FocusRequester() } }
+    var expanded by remember { mutableStateOf(false) }
+
+    val width by animateDpAsState(
+        if (expanded) RAIL_EXPANDED_WIDTH else LumoTvRailCollapsedWidth,
+        tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+        label = "railWidth",
+    )
+    val entryWidth by animateDpAsState(
+        if (expanded) ENTRY_EXPANDED_WIDTH else ENTRY_HEIGHT,
+        tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+        label = "railEntryWidth",
+    )
+    val textAlpha by animateFloatAsState(
+        if (expanded) 1f else 0f,
+        tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+        label = "railTextAlpha",
+    )
 
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .width(RAIL_WIDTH)
-            .background(LumoColors.Surface)
+            .width(width)
+            // Ink behind the icons, fading out at the rail's edge: the content
+            // shows through the fade instead of stopping at a hard line.
+            .background(
+                Brush.horizontalGradient(
+                    0f to LumoColors.Ink.copy(alpha = 0.99f),
+                    0.76f to LumoColors.Ink.copy(alpha = 0.97f),
+                    1f to LumoColors.Ink.copy(alpha = 0f),
+                ),
+            )
             .tvOverscanEdges(start = true, top = true, bottom = true)
-            .padding(end = LumoTvSpacing.sm)
+            .onFocusChanged {
+                if (it.hasFocus != expanded) {
+                    expanded = it.hasFocus
+                    onExpandedChange(it.hasFocus)
+                }
+            }
             // `LEFT` from the content comes back to the entry that is open, not
-            // to whichever entry happens to be level with the card the remote
-            // left (BUG-S11-06-07): the rail is one zone, and re-entering a zone
-            // lands on its current entry (docs/design/tv-focus-map.md). With no
-            // entry open — a detail screen — the geometric search applies.
+            // to whichever one happens to be level with the card the remote left
+            // (BUG-S11-06-07): re-entering a zone lands on its current entry
+            // (docs/design/tv-focus-map.md). With no entry open — a detail
+            // screen — the geometric search applies.
             .focusProperties {
                 onEnter = {
                     val target = requesters.getOrNull(selectedIndex)
@@ -94,87 +162,169 @@ fun LumoTvNavRail(
                 }
             }
             .focusGroup(),
-        // `xs` between entries, not `sm`: eight destinations at `sm` filled a
-        // 1080p panel and pushed the footer — the active source's name — off
-        // the bottom, clipped to "Banc Xtr…" or to an empty outline
-        // (BUG-S11-06-10). See [RAIL_ITEM_VERTICAL_PADDING] for the budget.
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(RAIL_GAP),
     ) {
-        destinations.forEachIndexed { index, destination ->
+        RailLogo(textAlpha = textAlpha)
+
+        all.forEachIndexed { index, destination ->
+            if (index == destinations.size) Spacer(modifier = Modifier.weight(1f))
             LumoTvNavRailItem(
                 destination = destination,
+                icon = icon(destination),
                 selected = index == selectedIndex,
                 focusRequester = requesters[index],
+                width = entryWidth,
+                textAlpha = textAlpha,
                 onSelect = { onSelect(destination) },
             )
         }
+        if (footDestinations.isEmpty()) Spacer(modifier = Modifier.weight(1f))
 
-        Spacer(modifier = Modifier.weight(1f))
-        footer()
+        Column(modifier = Modifier.width(entryWidth)) {
+            footer(expanded)
+        }
     }
+}
+
+/**
+ * The mark at the head of the rail, and the name beside it while the rail is
+ * open. Not a target: the remote has nothing to do there.
+ */
+@Composable
+private fun RailLogo(textAlpha: Float) {
+    Row(
+        modifier = Modifier
+            .height(ENTRY_HEIGHT)
+            .clearAndSetSemantics { },
+        horizontalArrangement = Arrangement.spacedBy(LOGO_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(ENTRY_HEIGHT)
+                .clip(ENTRY_SHAPE)
+                .background(LumoBrush.Brand),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "L",
+                style = LumoTypeScale.tv.title.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                color = LumoColors.OnAccent,
+            )
+        }
+        Text(
+            text = "Lumo",
+            style = LumoTypeScale.tv.title.copy(fontWeight = FontWeight.SemiBold),
+            color = LumoColors.OnDark,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.alpha(textAlpha),
+        )
+    }
+    Spacer(modifier = Modifier.height(LOGO_BOTTOM_GAP))
 }
 
 @Composable
 private fun LumoTvNavRailItem(
     destination: LumoDestination,
+    icon: ImageVector,
     selected: Boolean,
     focusRequester: FocusRequester,
+    width: Dp,
+    textAlpha: Float,
     onSelect: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    // Focus is the light fill and dark ink; selection is cyan ink. Never a cyan
-    // fill: the charter keeps the accent out of backgrounds, and a rail whose
-    // focused item is a cyan block gives the same look to "the remote is here"
-    // and to "this is open".
-    Text(
-        text = stringResource(destination.titleRes),
-        style = LumoTypeScale.tv.label.copy(letterSpacing = RAIL_LETTER_SPACING),
-        color = when {
-            focused -> LumoTvFocusColors.Content
-            selected -> LumoColors.Accent
-            else -> LumoColors.OnDarkMuted
-        },
+    // Focus is the light fill and dark ink; selection is cyan ink and the brand
+    // bar. Never a cyan fill: the charter keeps the accent out of backgrounds.
+    val ink = when {
+        focused -> LumoTvFocusColors.Content
+        selected -> LumoColors.Accent
+        else -> LumoColors.OnDarkMuted
+    }
+    val bar: Brush? = when {
+        !selected -> null
+        focused -> SolidColor(LumoTvFocusColors.Content)
+        else -> LumoBrush.BrandVertical
+    }
+
+    Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .width(width)
+            .height(ENTRY_HEIGHT)
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
             .lumoTvControlFocus(
                 focused,
-                shape = LumoTvShapes.small,
-                rest = LumoColors.Surface,
-                scale = LumoFocus.RowScale,
+                shape = ENTRY_SHAPE,
+                rest = Color.Transparent,
+                scale = RAIL_FOCUS_SCALE,
             )
+            .drawBehind {
+                if (bar != null) {
+                    val inset = size.height * BAR_INSET_FRACTION
+                    drawRoundRect(
+                        brush = bar,
+                        topLeft = Offset(0f, inset),
+                        size = Size(BAR_WIDTH.toPx(), size.height - 2 * inset),
+                        cornerRadius = CornerRadius(BAR_WIDTH.toPx()),
+                    )
+                }
+            }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onSelect,
             )
-            .padding(horizontal = LumoTvSpacing.sm, vertical = RAIL_ITEM_VERTICAL_PADDING),
-    )
+            .padding(horizontal = ENTRY_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(ICON_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(ICON_SIZE),
+        )
+        // The label stays in the tree while the rail is shut — only its alpha
+        // changes — so a screen reader names every entry, open or not.
+        Text(
+            text = stringResource(destination.titleRes),
+            style = LumoTypeScale.tv.body.copy(fontWeight = FontWeight.Medium),
+            color = ink,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.alpha(textAlpha),
+        )
+    }
 }
 
 /**
- * The vertical padding of a destination, and the reason it is not `sm`.
- *
- * A 1080p panel is 540 dp tall, 486 dp inside the 5 % overscan. Before S18-01
- * halved the TV scale, eight entries of a 29 sp line with `sm` above and below,
- * `sm` apart, took 416 dp and left the footer 54 dp: not enough for the "Source"
- * heading and the source's name, which were clipped (BUG-S11-06-10). Tighter
- * padding fixed it then; at half the scale the rail now uses about half the
- * height. The rail itself is redrawn in S18-03.
+ * The rail's width at rest, and so where the content starts (`LumoTvApp`). The
+ * open rail is drawn over the content and moves nothing.
  */
-private val RAIL_ITEM_VERTICAL_PADDING = 3.dp
+val LumoTvRailCollapsedWidth = 100.dp
 
-// Wide enough that the start overscan margin does not eat the label, and no
-// wider: the canvas has no rail at all, so every dp given to this column is a
-// dp taken from screens drawn for the full panel. 244 dp kept the longest label,
-// « Ma bibliothèque », on one line (S15-05); S18-01 halved the TV type scale
-// and this width with it. It still leaves room for a sub-menu and its panel
-// side by side. The collapsible rail of the prototype comes with S18-03.
-private val RAIL_WIDTH = 122.dp
+// The prototype's rail in pixels of a 1080p frame, halved (S18-01): 200 px shut,
+// 520 px open; an entry is 64 px tall and 340 px wide open, 20 px round, 17 px of
+// padding, its icon 30 px and 22 px from the label; 8 px between entries and
+// 36 px under the logo; the active bar is 4 px wide and stops 18 px short of each
+// end of its entry.
+private val RAIL_EXPANDED_WIDTH = 260.dp
+private val ENTRY_HEIGHT = 32.dp
+private val ENTRY_EXPANDED_WIDTH = 170.dp
+private val ENTRY_SHAPE = RoundedCornerShape(10.dp)
+private val ENTRY_PADDING = 8.5.dp
+private val ICON_SIZE = 15.dp
+private val ICON_GAP = 11.dp
+private val LOGO_GAP = 7.dp
+private val RAIL_GAP = 4.dp
+private val LOGO_BOTTOM_GAP = 10.dp
+private val BAR_WIDTH = 2.dp
+private const val BAR_INSET_FRACTION = 18f / 64f
 
-// The label style's 0.1 em tracking is drawn for short labels; in a column this
-// narrow it is what pushed French names onto a second line (S15-05).
-private val RAIL_LETTER_SPACING = 0.04.em
+/** `.rail-item.is-focus` in the prototype: a little less than a button's. */
+private const val RAIL_FOCUS_SCALE = 1.04f

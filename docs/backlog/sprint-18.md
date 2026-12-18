@@ -9,27 +9,35 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 ## Avancement
 
 - [x] S18-00 — décisions de cadrage prises (17/12/2026)
-- [ ] S18-01 — échelle et typographie TV — 90 % : densité vérifiée (émulateur 1080p à 320 dpi = 960 × 540 dp) ;
+- [ ] S18-01 — échelle et typographie TV — 95 %, **en recette** (livré sur `dev` le 17/12/2026, PR #97) : densité vérifiée (émulateur 1080p à 320 dpi = 960 × 540 dp) ;
   typographie TV divisée par deux et tous ses rôles définis (`LumoTvTypography`), pas d'espacement TV
   (`LumoTvSpacing`, téléphone × 0,75), rayons et contour de focus divisés par deux, dimensions en dur des
   écrans TV divisées par deux, colonne des catégories du Direct à la largeur du prototype, dégradé de marque
   (`LumoBrush.Brand`) ; mobile inchangé ; tests, lint et build verts. Vu sur émulateur hors ligne : accueil,
-  Direct, Réglages, panneau d'erreur du lecteur. Reste : fusion de la PR ; grilles, fiches et guide non vus
-  (API locale éteinte) ; non vérifié sur appareil.
-- [ ] S18-02 — un seul style de focus — 85 % : deux formes partagées, celles du prototype — contrôle (fond clair,
+  Direct, Réglages, panneau d'erreur du lecteur. Reste (recette groupée 0.5.0) : grilles, fiches et guide non
+  vus (API locale éteinte) ; non vérifié sur appareil.
+- [ ] S18-02 — un seul style de focus — 90 %, **en recette** (livré sur `dev` le 17/12/2026, PR #98) : deux formes partagées, celles du prototype — contrôle (fond clair,
   encre sombre, agrandissement 1,06 / 1,03 / 1,015, `lumoTvControlFocus`) et carte (1,08 et contour cyan,
   `lumoTvFocus`) ; 25 contrôles convertis (menu, puces Films et Séries, onglets et catégories du Direct, filtres de
   Ma liste, boutons de fiche et de lecteur, lignes de réglages, de sources, de pistes et de groupes) ; plus aucun
   fond cyan au focus hors bouton principal ; sélection en encre cyan ou fond surélevé ; jetons `LumoMotion`
   (120 / 260 ms, courbe du prototype). Vu sur émulateur hors ligne : menu, boutons, catégories du Direct, réglages.
-  Reste : fusion de la PR ; grilles Films et Séries, fiches et guide non vus (API locale éteinte) ; non vérifié
-  sur appareil
-- [ ] S18-03 — menu latéral repliable à icônes — 0 %
+  Reste (recette groupée 0.5.0) : grilles Films et Séries, fiches et guide non vus (API locale éteinte) ; non
+  vérifié sur appareil
+- [ ] S18-03 — menu latéral repliable à icônes — 75 % : rail posé sur le bord gauche du contenu, 100 dp au repos
+  (logo et icônes au trait `LumoTvIcons`), ouvert à 260 dp au focus par-dessus le contenu (libellés, contenu
+  assombri à 45 %, durée `base`) ; destination active en encre cyan avec la barre dégradée ; ordre Rechercher,
+  Accueil, Direct, Films, Séries, Ma bibliothèque, Ma liste, puis Réglages au pied et la source (anneau au repos,
+  nom et « Changer de source » une fois ouvert) ; ▲ ▼ ne changent pas l'écran, OK ouvre, ▶ revient sur le dernier
+  élément quitté (`focusRestorer`). Tests, lint et build verts. Vu sur émulateur hors ligne : rail fermé et ouvert,
+  ▲ ▼ sans changement d'écran, ▶ de retour sur la carte quittée, OK sur Direct. Reste : « Ma liste » quitte le rail
+  avec S18-05 ; Films et Séries masqués sans VOD, contraire à la règle US-13 en vigueur (à trancher) ; pied du rail
+  (source) non vu, l'API locale est éteinte ; non vérifié sur appareil
 - [ ] S18-04 — aide des touches et horloge — 0 %
 - [ ] S18-05 — accueil avec zone d'aperçu — 0 %
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 30 %** : cadrage fait, échelle TV (S18-01) et focus (S18-02) livrés en PR.
+**Avancement global ≈ 45 %** : cadrage fait, échelle TV (S18-01) et focus (S18-02) livrés sur `dev`, en recette ; menu repliable (S18-03) en PR.
 
 ## Objectif
 

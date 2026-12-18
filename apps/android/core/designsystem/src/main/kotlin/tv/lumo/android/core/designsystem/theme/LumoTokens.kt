@@ -160,6 +160,9 @@ object LumoColors {
  */
 object LumoBrush {
     val Brand: Brush = Brush.horizontalGradient(listOf(LumoColors.Accent, LumoColors.AccentViolet))
+
+    /** The same gradient, top to bottom: for a bar taller than it is wide, the rail's active mark. */
+    val BrandVertical: Brush = Brush.verticalGradient(listOf(LumoColors.Accent, LumoColors.AccentViolet))
 }
 
 /** A 4 dp rhythm. Every margin in the product is a multiple of it. */

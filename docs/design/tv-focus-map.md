@@ -32,8 +32,9 @@ sont rappelées ici parce que c'est le document qu'on lit en concevant un écran
    est ce qui est ouvert. Les confondre donne l'impression que l'application a
    navigué alors qu'on ne fait que parcourir.
 4. **Le focus suit la disposition visuelle.** Compose cherche le focus dans la
-   direction de la touche : c'est pour ça que la coquille TV est un `Row` (rail à
-   gauche, contenu à droite) et non un `Scaffold` avec une barre en bas.
+   direction de la touche : c'est pour ça que la coquille TV met le rail à gauche du
+   contenu, et non une barre en bas. Depuis S18-03 le rail est dessiné par-dessus le
+   bord gauche du contenu et s'ouvre par-dessus lui, sans le déplacer.
 5. **Overscan 5 % sur les bords externes.** Un élément focalisable dans la bande
    rognée est un élément que certains utilisateurs ne verront jamais, même en
    l'atteignant.
@@ -50,21 +51,30 @@ et sur une TV il est le premier endroit où la D-pad atterrit.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|---|
-| Un élément du rail | élément précédent | élément suivant | — (bord) | entre dans le contenu | ouvre la destination | **Accueil** ; depuis Accueil, quitte l'application |
+| Un élément du rail | élément précédent (l'écran ne change pas) | élément suivant (l'écran ne change pas) | — (bord) | revient dans le contenu, **sur le dernier élément quitté** | ouvre la destination | **Accueil** ; depuis Accueil, quitte l'application |
+| Le contenu, élément le plus à gauche | — | — | **ouvre le rail sur la destination active** | — | — | — |
 
-Depuis S8-04, six éléments : **Accueil · Direct · Films · Séries · Ma bibliothèque ·
-Réglages** (décisions produit 0.2.0), et l'application s'ouvre sur Accueil. `BACK`
+**Menu repliable (S18-03).** Au repos, le rail n'est qu'une colonne d'icônes et le
+logo. Dès que la télécommande y entre, il s'ouvre par-dessus le contenu : libellés,
+nom de la source, et le contenu s'assombrit. La destination active est en encre cyan
+avec une barre dégradée à gauche ; l'élément focalisé a le fond clair des contrôles.
+`RIGHT` revient sur l'élément du contenu qu'on a quitté (`focusRestorer` de la
+coquille), quelle que soit l'entrée du rail d'où l'on part.
+
+Ordre depuis S18-03 : **Rechercher · Accueil · Direct · Films · Séries · Ma
+bibliothèque · Ma liste**, puis **Réglages** et la source au pied. « Ma liste »
+quitte le rail avec S18-05. Depuis S8-04 l'application s'ouvre sur Accueil. `BACK`
 depuis toute autre destination de premier niveau ramène à Accueil ; là où les
 sections ci-dessous disent encore « quitte l'application » ou « revient aux
 chaînes » pour `BACK` au niveau d'une grille, lire « revient à l'accueil ».
 
 **Source a quitté le rail.** Elle s'ouvre depuis *Mes sources* du sélecteur au pied
 du rail, et depuis Réglages, panneau Sources, ligne *Mes sources* — là c'est un
-empilement : `BACK` revient aux Réglages. La recherche reste hors du rail (S10) :
-sur une TV chaque entrée de plus est un `DOWN` de plus entre le spectateur et ce
-qu'il vient chercher.
+empilement : `BACK` revient aux Réglages. La recherche est entrée dans le rail en
+S10-02 et en tient la tête depuis S18-03 : `LEFT` arrive sur la destination active,
+Accueil le plus souvent, et Direct reste à un `DOWN`.
 
-**Films n'apparaît que si la source en a** (US-13, `S5-09`). L'argument du téléphone
+*Historique, plus vrai aujourd'hui : Films et Séries sont toujours dans le rail (`TvDestinations`), parce que les masquer a fait conclure à un utilisateur que la fonction n'existait pas. Le prototype les masque sans VOD ; S18-03 ne l'a pas repris, la décision reste à prendre.* **Films n'apparaissait que si la source en avait** (US-13, `S5-09`). L'argument du téléphone
 pèse davantage ici : une entrée de rail est un arrêt obligatoire en descendant, donc
 une porte sur une pièce vide coûte un appui à chaque spectateur, à chaque trajet.
 La réponse vient de `CatalogueSections`, qui la tient d'une seule requête, et elle
