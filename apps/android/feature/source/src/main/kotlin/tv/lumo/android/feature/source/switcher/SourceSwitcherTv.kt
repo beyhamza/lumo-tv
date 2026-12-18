@@ -1,6 +1,9 @@
 package tv.lumo.android.feature.source.switcher
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +12,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,10 +31,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,6 +53,7 @@ import androidx.tv.material3.Text
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoFocus
+import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
@@ -80,6 +90,7 @@ import tv.lumo.android.feature.source.R
  * where the remote is and which source is active are two different facts, and
  * the second one is nobody's to decide but the viewer's.
  *
+ * @param expanded whether the rail is open: the source's name shows only then.
  * @param onSwitched the device now browses another source. Navigation is the
  * application's business: a feature does not know what is on the back stack.
  * @param onLastSourceLost the account's last source is gone: the way forward is
@@ -88,6 +99,7 @@ import tv.lumo.android.feature.source.R
  */
 @Composable
 fun SourceSwitcherTv(
+    expanded: Boolean,
     onSwitched: () -> Unit,
     onLastSourceLost: () -> Unit,
     onOpenSources: () -> Unit,
@@ -130,6 +142,7 @@ fun SourceSwitcherTv(
         ActiveSource(
             label = label,
             canSwitch = state.canSwitch,
+            expanded = expanded,
             trigger = trigger,
             onOpen = {
                 viewModel.onListOpened()
@@ -156,60 +169,41 @@ fun SourceSwitcherTv(
     }
 }
 
+/**
+ * The source at the foot of the rail, as the prototype draws it (`.rail-source`):
+ * a ring with a cyan dot, then the source's name and, under it, what `OK` does —
+ * the text only while the rail is open. Shut, the rail is a strip of icons and
+ * the ring is the source's icon.
+ *
+ * With one source there is nothing to change: the same row, not a target.
+ */
 @Composable
 private fun ActiveSource(
     label: String,
     canSwitch: Boolean,
+    expanded: Boolean,
     trigger: FocusRequester,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
-    ) {
-        Text(
-            text = stringResource(R.string.feature_source_switcher_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDarkMuted,
-            modifier = Modifier.padding(horizontal = LumoTvSpacing.md),
-        )
-
-        if (canSwitch) {
-            ActiveSourceTrigger(label = label, trigger = trigger, onOpen = onOpen)
-        } else {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDark,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = LumoTvSpacing.md),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ActiveSourceTrigger(
-    label: String,
-    trigger: FocusRequester,
-    onOpen: () -> Unit,
-) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val change = stringResource(R.string.feature_source_switcher_change)
+    val textAlpha by animateFloatAsState(
+        if (expanded) 1f else 0f,
+        tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+        label = "sourceTextAlpha",
+    )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
+    val target = if (canSwitch) {
+        Modifier
             .focusRequester(trigger)
             .onFocusChanged { focused = it.isFocused }
             .lumoTvControlFocus(
                 focused,
-                shape = LumoTvShapes.small,
-                rest = LumoColors.Surface,
-                scale = LumoFocus.RowScale,
+                shape = ROW_SHAPE,
+                rest = Color.Transparent,
+                scale = LumoFocus.ControlScale,
             )
             // `clickable` alone: it makes the row focusable and binds the centre
             // key. A `focusable()` on top would be a second target on one control
@@ -221,28 +215,49 @@ private fun ActiveSourceTrigger(
                 role = Role.Button,
                 onClick = onOpen,
             )
-            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
+    } else {
+        Modifier
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(ROW_HEIGHT)
+            .then(target)
+            .padding(horizontal = ROW_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Two lines, as the plain label: a rail is 122 dp wide and a source name
-        // is the user's own, "Banc Xtr…" named nothing (BUG-S11-06-10).
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = lumoTvOnControl(focused, LumoColors.OnDark),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        // Decoration: the row already announces itself as a button that changes
-        // the source, so the glyph stays out of the accessibility tree.
-        Text(
-            text = "▾",
-            style = MaterialTheme.typography.labelLarge,
-            color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
-            modifier = Modifier.clearAndSetSemantics { },
-        )
+        val ink = lumoTvOnControl(focused, LumoColors.OnDarkMuted)
+        Box(
+            modifier = Modifier
+                .size(RING_SIZE)
+                .border(1.dp, ink, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(DOT_SIZE)
+                    .background(LumoColors.Accent, CircleShape),
+            )
+        }
+        Column(modifier = Modifier.alpha(textAlpha)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = lumoTvOnControl(focused, LumoColors.OnDark),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (canSwitch) change else stringResource(R.string.feature_source_switcher_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -428,3 +443,12 @@ private fun SourceChoiceRow(
  * is what says this is a layer and not a new screen.
  */
 private val SHEET_WIDTH = 280.dp
+
+// The rail's entry, halved from the prototype (`.rail-source`): 64 px tall, 17 px
+// of padding, a 30 px ring with a 10 px dot, 22 px to the text.
+private val ROW_HEIGHT = 32.dp
+private val ROW_SHAPE = RoundedCornerShape(10.dp)
+private val ROW_PADDING = 8.5.dp
+private val ROW_GAP = 11.dp
+private val RING_SIZE = 15.dp
+private val DOT_SIZE = 5.dp

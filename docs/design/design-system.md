@@ -91,6 +91,14 @@ ligne, 1,015 pour une ligne pleine largeur (`lumoTvControlFocus`). Le cyan reste
 principal d'un écran se remplit de cyan au focus. Durées et courbe :
 `fast` 120 ms, `base` 260 ms, `cubic-bezier(.3, .7, 0, 1)` (`LumoMotion`).
 
+**Le menu latéral de la TV se replie (S18-03).** Au repos : le logo et une colonne
+d'icônes au trait (`LumoTvIcons`, dessinées pour Lumo, trait 1,8 sur une grille de
+24), 100 dp de large, posée sur le bord gauche du contenu. Au focus, il s'ouvre à
+260 dp par-dessus le contenu, les libellés apparaissent et le contenu passe à 45 %
+d'opacité (`base`). La destination active est en encre cyan avec une barre de 2 dp
+au dégradé de marque (`LumoBrush.BrandVertical`) ; c'est l'un des trois usages que
+la charte autorise au dégradé.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

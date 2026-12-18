@@ -2,6 +2,7 @@ package tv.lumo.androidtv.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -9,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import tv.lumo.android.core.common.navigation.LumoDestination
 import tv.lumo.android.core.data.AppStart
 import tv.lumo.android.core.data.DirectView
+import tv.lumo.android.core.designsystem.tv.LumoTvIcons
 import tv.lumo.android.feature.auth.AuthDestination
 import tv.lumo.android.feature.auth.navigation.authTvScreen
 import tv.lumo.android.feature.favorites.FavoritesTvDestination
@@ -293,24 +295,24 @@ fun tvStartRoute(start: AppStart): String? = when (start) {
 }
 
 /**
- * The rail's contents, in D-pad order: **Home, Live, Films, Series, Search, My
- * library, Settings** (US-017 and US-021, decisions table — the side menu the web
- * shares).
+ * The rail's contents, in D-pad order: **Search, Home, Live, Films, Series, My
+ * library, My list**, then **Settings** at the foot ([TvRailFoot]) — the
+ * prototype's order (S18-03, decided in S18-00).
  *
- * <h2>Home first, and Live is still one press from it</h2>
+ * <h2>Search at the head, and Live is still one press from Home</h2>
  *
- * The rail used to open on Live, on the argument that it is what a television is
- * for and should be the shortest journey. Home takes the head of the rail because
- * it is now where a session starts — and it *is* the shorter journey: the channels
- * somebody actually watches are on it, one `RIGHT` away, without a grid to cross.
+ * Search used to sit after the catalogues, on the argument that every entry above
+ * Live costs a `DOWN` on every journey. With the collapsible rail that cost is
+ * gone: `LEFT` from the content lands on the open entry (BUG-S11-06-07), Home in
+ * the common case, and Live is the next one down as before. Search is one `UP`
+ * from Home, where the prototype and the web both put it.
  *
- * <h2>Six entries, and what paid for the sixth</h2>
+ * <h2>Every entry is a stop, so the rail does not grow for free</h2>
  *
- * Every rail entry is a mandatory stop on the way down, so the rail does not grow
- * for free. **Source left it**: it is reached from the switcher at the foot of the
- * rail ("My sources") and from Settings, which is where somebody looks for it —
- * and it was the entry visited least, on a surface that cannot edit a source
- * anyway. "My library" took its place, with a screen built for it.
+ * **Source left it**: it is reached from the switcher at the foot of the rail
+ * ("My sources") and from Settings. **My list** leaves it with S18-05, when the
+ * home screen gains its row and My library its tab (S21-02); until then it keeps
+ * its entry, so that nothing becomes unreachable in between.
  *
  * <h2>What did not change is the rule about catalogues</h2>
  *
@@ -319,35 +321,37 @@ fun tvStartRoute(start: AppStart): String? = when (start) {
  * thousand films conclude the feature did not exist: **an absence is
  * indistinguishable from a bug**, and on a television there is nowhere else to go
  * and look. An *empty* catalogue is a reply, an *unbuilt* screen is a promise, and
- * only the first belongs in a rail (`adr/0010`). Search crossed that line in
- * S10-02, when it gained a real screen: US-021 asks for it in the main navigation
- * on the television, and this rail is that navigation.
- *
- * <h2>Where Search sits, and why it is not second like the web's</h2>
- *
- * The web's side menu lists Search straight after Home. Here it goes *after* the
- * three catalogues, before My library: a rail entry is a mandatory `DOWN`, and
- * putting Search between Home and Live would make the most-watched screen cost
- * one more press on every journey. Search is somewhere one goes occasionally; the
- * catalogues are where one lives. The price is paid at the bottom of the rail,
- * not at the top.
+ * only the first belongs in a rail (`adr/0010`).
  *
  * The rail's own rule is unchanged: `RIGHT` enters the content, `LEFT` comes back,
  * and nothing here is reachable only by travelling through everything else (US-10).
  */
 val TvDestinations: List<LumoDestination> = listOf(
+    SearchDestination,
     HomeDestination,
     LiveDestination,
     VodDestination,
     SeriesDestination,
-    SearchDestination,
     FavoritesTvDestination,
-    // US-022: the second half of the library, beside the first. A rail entry
-    // rather than a tab inside "My library": the favourites screen is untouched,
-    // and a tab strip above a grid would be one more focus zone to cross.
     WatchlistDestination,
     SettingsDestination,
 )
+
+/** The entries the rail pins to its foot, under a gap, above the source. */
+val TvRailFoot: List<LumoDestination> = listOf(SettingsDestination)
+
+/** The rail's icon for a destination (`LumoTvIcons`). */
+fun tvRailIcon(destination: LumoDestination): ImageVector = when (destination.route) {
+    SearchDestination.route -> LumoTvIcons.Search
+    HomeDestination.route -> LumoTvIcons.Home
+    LiveDestination.route -> LumoTvIcons.Live
+    VodDestination.route -> LumoTvIcons.Films
+    SeriesDestination.route -> LumoTvIcons.Series
+    FavoritesTvDestination.route -> LumoTvIcons.Library
+    WatchlistDestination.route -> LumoTvIcons.MyList
+    SettingsDestination.route -> LumoTvIcons.Settings
+    else -> error("No rail icon for ${destination.route}")
+}
 
 /**
  * Moves between the entries of the rail without stacking them.
