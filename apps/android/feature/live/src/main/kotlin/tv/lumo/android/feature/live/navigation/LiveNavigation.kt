@@ -7,6 +7,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import tv.lumo.android.core.data.DirectView
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.live.LiveDestination
 import tv.lumo.android.feature.live.LiveMobileScreen
 import tv.lumo.android.feature.live.LiveTvScreen
@@ -86,6 +87,8 @@ fun NavGraphBuilder.liveTvScreen(
     onOpenSources: () -> Unit,
 ) {
     composable(route = LiveDestination.route) { entry ->
+        // First, so the screen's own BACK (its programme sheet) ranks above it (S18-06).
+        TvTopLevelBackHandler()
         // Written by the player on its way out, read here on the way back in.
         // The saved state handle rather than a shared view model: the two screens
         // are different back stack entries, and this is the channel that

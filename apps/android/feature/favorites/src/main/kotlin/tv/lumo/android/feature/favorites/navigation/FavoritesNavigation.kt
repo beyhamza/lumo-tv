@@ -2,6 +2,7 @@ package tv.lumo.android.feature.favorites.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.favorites.FavoritesDestination
 import tv.lumo.android.feature.favorites.FavoritesMobileScreen
 import tv.lumo.android.feature.favorites.FavoritesTvScreen
@@ -38,6 +39,7 @@ fun NavGraphBuilder.favoritesTvScreen(
     onOpenLive: () -> Unit,
 ) {
     composable(route = FavoritesDestination.route) {
+        TvTopLevelBackHandler()
         FavoritesTvScreen(onPlay = onPlay, onOpenLive = onOpenLive)
     }
 }

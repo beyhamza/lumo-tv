@@ -1,5 +1,6 @@
 package tv.lumo.androidtv.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -13,42 +14,53 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import tv.lumo.android.core.data.AppStart
+import tv.lumo.android.core.designsystem.R as DesignR
+import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.component.LumoTvNavRail
 import tv.lumo.android.core.designsystem.component.LumoTvRailCollapsedWidth
+import tv.lumo.android.core.designsystem.component.LumoTvRailFocus
 import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.LocalTvKeyHints
+import tv.lumo.android.core.designsystem.tv.LocalTvTopLevelBack
 import tv.lumo.android.core.designsystem.tv.LumoTvClock
 import tv.lumo.android.core.designsystem.tv.LumoTvKeyHints
 import tv.lumo.android.core.designsystem.tv.TvKeyHintsState
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
+import tv.lumo.android.feature.home.HomeDestination
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.source.SourceDestination
 import tv.lumo.android.feature.source.switcher.SourceSwitcherTv
 import tv.lumo.android.feature.vod.VodPlayerDestination
 import tv.lumo.androidtv.navigation.LumoTvNavHost
+import tv.lumo.androidtv.navigation.TvBack
 import tv.lumo.androidtv.navigation.TvDestinations
 import tv.lumo.androidtv.navigation.TvRailFoot
 import tv.lumo.androidtv.navigation.leaveDetailOfPreviousSource
 import tv.lumo.androidtv.navigation.switchTopLevelTo
+import tv.lumo.androidtv.navigation.tvBack
 import tv.lumo.androidtv.navigation.tvRailIcon
 import tv.lumo.androidtv.navigation.tvStartRoute
 
@@ -108,7 +120,48 @@ fun LumoTvApp(
     // (S18-04), and the strip falls back to "OK Open · Back Go back".
     val keyHints = remember { TvKeyHintsState() }
 
-    CompositionLocalProvider(LocalTvKeyHints provides keyHints) {
+    // `BACK` at the root of a rail destination (S18-06): the rail, then Home, then
+    // "Quit Lumo?". Provided to the destinations, which claim it first so that
+    // their own steps back still come before it (`TvTopLevelBackHandler`).
+    val railFocus = remember { LumoTvRailFocus() }
+    var askingToQuit by remember { mutableStateOf(false) }
+    // Set by "BACK from the rail, outside Home": the Home entry takes the focus
+    // once Home is on screen. Asked at once, the request is lost while the rail
+    // and the destinations change under it.
+    var focusHomeEntry by remember { mutableStateOf(false) }
+    val activity = LocalActivity.current
+    // One lambda for the life of the shell, reading the state when called: a new
+    // one per recomposition would be a new value of a static local, and recompose
+    // every screen each time the rail opens.
+    val route by rememberUpdatedState(currentRoute)
+    val back = remember(navController, railFocus) {
+        {
+            when (tvBack(railFocused = railOpen, currentRoute = route)) {
+                TvBack.OpenRail -> railFocus.focusEntry(route)
+                TvBack.OpenHome -> {
+                    navController.switchTopLevelTo(HomeDestination)
+                    focusHomeEntry = true
+                }
+                TvBack.AskToQuit -> askingToQuit = true
+            }
+            Unit
+        }
+    }
+    val topLevelBack: (() -> Unit)? = if (showRail) back else null
+
+    LaunchedEffect(focusHomeEntry, currentRoute) {
+        if (!focusHomeEntry || currentRoute != HomeDestination.route) return@LaunchedEffect
+        // Two frames: one for Home to be composed, one for the rail to draw it open.
+        withFrameNanos { }
+        withFrameNanos { }
+        railFocus.focusEntry(HomeDestination.route)
+        focusHomeEntry = false
+    }
+
+    CompositionLocalProvider(
+        LocalTvKeyHints provides keyHints,
+        LocalTvTopLevelBack provides topLevelBack,
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -142,6 +195,7 @@ fun LumoTvApp(
                     onSelect = { navController.switchTopLevelTo(it) },
                     icon = ::tvRailIcon,
                     onExpandedChange = { railOpen = it },
+                    focus = railFocus,
                     // The source being browsed, at the foot of the rail (US-018).
                     // Inside the rail rather than beside it, so it opens no focus
                     // zone of its own: `DOWN` past the last entry reaches it, `RIGHT`
@@ -175,6 +229,25 @@ fun LumoTvApp(
                         .align(Alignment.BottomEnd)
                         .tvOverscanEdges(end = true)
                         .padding(bottom = HINTS_BOTTOM),
+                )
+            }
+
+            // The prototype's `quitDialog`. The focus opens on "Stay", the answer
+            // that costs nothing, and `BACK` stays; the rail keeps the focus it had.
+            if (askingToQuit) {
+                LumoTvConfirmDialog(
+                    title = stringResource(DesignR.string.lumo_tv_quit_title),
+                    message = stringResource(DesignR.string.lumo_tv_quit_message),
+                    confirmLabel = stringResource(DesignR.string.lumo_tv_quit_leave),
+                    cancelLabel = stringResource(DesignR.string.lumo_tv_quit_stay),
+                    onConfirm = {
+                        askingToQuit = false
+                        activity?.finish()
+                    },
+                    onCancel = {
+                        askingToQuit = false
+                        railFocus.focusEntry(HomeDestination.route)
+                    },
                 )
             }
         }

@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.vod.VodDestination
 import tv.lumo.android.feature.vod.VodDetailDestination
 import tv.lumo.android.feature.vod.VodDetailMobileScreen
@@ -114,6 +115,7 @@ fun NavGraphBuilder.vodTvScreen(
     onOpenSources: () -> Unit,
 ) {
     composable(route = VodDestination.route) { entry ->
+        TvTopLevelBackHandler()
         // Written by the detail screen on its way out, read here on the way back
         // in. The saved state handle rather than a shared view model: the two
         // screens are different back stack entries, and this is the channel

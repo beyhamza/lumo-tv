@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerMobileScreen
 import tv.lumo.android.feature.series.EpisodePlayerTvScreen
@@ -119,6 +120,7 @@ fun NavGraphBuilder.seriesTvScreen(
     onOpenSources: () -> Unit,
 ) {
     composable(route = SeriesDestination.route) { entry ->
+        TvTopLevelBackHandler()
         // Written by the detail screen on its way out, read here on the way back
         // in. The saved state handle rather than a shared view model: the two
         // screens are different back stack entries, and this is the channel

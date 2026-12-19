@@ -2,6 +2,7 @@ package tv.lumo.android.feature.home.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.home.HomeDestination
 import tv.lumo.android.feature.home.HomeMobileScreen
 import tv.lumo.android.feature.home.HomeTvScreen
@@ -77,5 +78,8 @@ fun NavGraphBuilder.homeMobileScreen(actions: HomeActions) {
  * it — see `HomeTvScreen`.
  */
 fun NavGraphBuilder.homeTvScreen(actions: HomeActions) {
-    composable(route = HomeDestination.route) { HomeTvScreen(actions = actions) }
+    composable(route = HomeDestination.route) {
+        TvTopLevelBackHandler()
+        HomeTvScreen(actions = actions)
+    }
 }
