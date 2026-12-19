@@ -244,6 +244,12 @@ et une ligne indexée par chaîne est la même d'une catégorie à l'autre (vu s
 l'aperçu la suit. **Hors ligne** (« Lumo n'a pas pu être joint »), les chaînes sont
 grisées et `OK` ouvre une explication au lieu de lancer un lecteur qui échouerait.
 
+**L'aperçu vidéo (S19-02) suit le focus, il ne le prend jamais.** Il démarre quand
+le focus reste 0,9 s sur une chaîne de la liste, son coupé, et s'arrête dès que le
+focus quitte la chaîne — pour une autre chaîne, pour les catégories ou le champ de
+recherche. Rien à focaliser dans la colonne de droite : `RIGHT` depuis une chaîne
+reste un bord.
+
 `BACK` suit la règle commune (S18-06) : rail sur Direct, puis Accueil.
 
 **Une ligne de remplacement n'est pas focalisable.** Paging dessine des fenêtres non

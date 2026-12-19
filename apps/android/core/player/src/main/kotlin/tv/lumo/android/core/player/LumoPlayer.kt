@@ -141,6 +141,16 @@ interface LumoPlayer {
     /** Stops and clears the current stream, keeping the player alive. */
     fun stop()
 
+    /**
+     * Stops the current stream **only if it was started as a preview**
+     * ([PlaybackRequest.preview], S19-02).
+     *
+     * What the Direct calls when its preview goes away. The screen leaves after
+     * the player it opened has already started its own stream, and a plain
+     * [stop] at that moment would cut the channel the viewer just chose.
+     */
+    fun stopPreview() = Unit
+
     /** Frees the codec and the socket. After this the instance is unusable. */
     fun release()
 
@@ -182,8 +192,16 @@ data class PlaybackRequest(
     val needsUserAgent: Boolean = false,
     /** The poster or the channel logo the user's own source advertises, for the Cast receiver. */
     val artworkUrl: String? = null,
+    /**
+     * The muted picture of the Direct's preview column (S19-02): no sound, no
+     * audio focus (a preview must not pause somebody's music), the picture capped
+     * at 480p (it is drawn a quarter of the screen wide, and a cheap box decodes
+     * that without dropping the list's frames), never sent to a Chromecast. The
+     * next request that is not a preview puts all of it back.
+     */
+    val preview: Boolean = false,
 ) {
-    override fun toString(): String = "PlaybackRequest(title=$title, isLive=$isLive)"
+    override fun toString(): String = "PlaybackRequest(title=$title, isLive=$isLive, preview=$preview)"
 }
 
 /**

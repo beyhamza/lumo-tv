@@ -2,6 +2,9 @@ package tv.lumo.android.feature.live
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
@@ -60,6 +63,7 @@ import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.tv.TvKeyHint
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
@@ -202,6 +206,40 @@ private fun LiveCategory.label(): String = when (this) {
     is LiveCategory.Recent -> stringResource(R.string.feature_live_recent)
     is LiveCategory.All -> stringResource(R.string.feature_live_all_channels_category)
     is LiveCategory.Source -> category.name
+}
+
+/**
+ * The preview's picture (S19-02), handed in by the screen so that this file
+ * knows nothing of the player: [surface] draws the video, [showing] says a first
+ * frame is there and the logo can go.
+ */
+internal class LivePreviewVideo(
+    val showing: Boolean,
+    val surface: @Composable (Modifier) -> Unit,
+)
+
+/** `.pv-msg` of the prototype: offline, or a preview that could not start. */
+@Composable
+private fun PreviewMessage(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
+        color = LumoColors.OnDarkMuted,
+    )
+}
+
+/** `.pv-tag` of the prototype: « Aperçu », over the picture, so a muted image is not taken for a frozen one. */
+@Composable
+private fun PreviewTag(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.feature_live_preview_tag),
+        style = MaterialTheme.typography.labelLarge.copy(fontSize = 8.sp),
+        color = LumoColors.OnDark,
+        modifier = modifier
+            .padding(start = 8.dp, top = 7.dp)
+            .background(LumoColors.Ink.copy(alpha = 0.7f), RoundedCornerShape(3.dp))
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+    )
 }
 
 /** `.cat` of the prototype: the open one cyan with the brand bar, the focused one the light fill. */
@@ -385,8 +423,8 @@ internal fun ChannelRow(
 /**
  * The right column (`.ch-preview`): the picture's place, then the channel's
  * number, category and quality, what is on with its slot and what is left, its
- * summary, and the two programmes after it. The picture is the channel's logo
- * until the video preview of S19-02.
+ * summary, and the two programmes after it. The picture is the channel's logo,
+ * then its muted video once the focus has rested on it (S19-02).
  */
 @Composable
 internal fun ChannelPreview(
@@ -397,6 +435,8 @@ internal fun ChannelPreview(
     now: Instant,
     offline: Boolean,
     modifier: Modifier = Modifier,
+    previewUnavailable: Boolean = false,
+    video: LivePreviewVideo? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs)) {
         Box(
@@ -407,14 +447,33 @@ internal fun ChannelPreview(
                 .background(LumoColors.Surface),
             contentAlignment = Alignment.Center,
         ) {
-            if (offline) {
-                Text(
-                    text = stringResource(R.string.feature_live_preview_offline),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-                    color = LumoColors.OnDarkMuted,
-                )
-            } else {
-                channel?.let { ChannelLogo(it, size = PREVIEW_LOGO) }
+            when {
+                offline -> PreviewMessage(stringResource(R.string.feature_live_preview_offline))
+                previewUnavailable -> PreviewMessage(stringResource(R.string.feature_live_preview_unavailable))
+                else -> {
+                    // The surface first, under the logo, and kept: it is ready by
+                    // the time the first frame arrives, and the logo goes then,
+                    // faded as the prototype's `fade` (S19-02).
+                    video?.let { it.surface(Modifier.fillMaxSize()) }
+                    val showing = video?.showing == true
+                    val logoAlpha by animateFloatAsState(
+                        targetValue = if (showing) 0f else 1f,
+                        animationSpec = tween(LumoMotion.BaseMillis, easing = LumoMotion.Ease),
+                        label = "previewLogo",
+                    )
+                    if (logoAlpha > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .alpha(logoAlpha)
+                                .background(LumoColors.Surface),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            channel?.let { ChannelLogo(it, size = PREVIEW_LOGO) }
+                        }
+                    }
+                    if (showing) PreviewTag(Modifier.align(Alignment.TopStart))
+                }
             }
         }
         if (channel == null) return@Column
@@ -451,17 +510,29 @@ internal fun ChannelPreview(
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // One line whatever the clock format: a 12-hour slot is twice as
+            // long as a 24-hour one, and the bar is what gives way, not the text.
             Text(
                 text = "${clockOf(onAir.startsAt)} – ${clockOf(onAir.endsAt)}",
                 style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp),
                 color = LumoColors.OnDarkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
-            ProgrammeBar(fraction = fractionOf(onAir, now), modifier = Modifier.width(80.dp))
+            ProgrammeBar(
+                fraction = fractionOf(onAir, now),
+                // The prototype's 80 dp, shortened only when the line is full.
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .width(80.dp),
+            )
             val left = Duration.between(now, onAir.endsAt).toMinutes().coerceAtLeast(0)
             Text(
                 text = stringResource(R.string.feature_live_preview_left, left.toInt()),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.sp),
                 color = LumoColors.OnDarkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         onAir.description?.takeIf { it.isNotBlank() }?.let { description ->

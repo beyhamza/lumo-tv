@@ -8,7 +8,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S19-01 — Direct en trois colonnes — 80 % : vue Chaînes en catégories (groupes de favoris, Récentes, Toutes
+- [ ] S19-01 — Direct en trois colonnes — 80 %, livré sur `dev` (#104), en recette : vue Chaînes en catégories (groupes de favoris, Récentes, Toutes
   les chaînes, catégories de la source, avec leur nombre), liste et aperçu (`LiveChannelsTv.kt`). Une catégorie
   filtre après 220 ms de focus ; `RIGHT` entre dans la liste sur sa 1re chaîne (pas dans le champ de recherche),
   `LEFT` revient sur la catégorie ouverte ; la chaîne sous le focus reste en 4e position ; pastille d'initiales sans
@@ -19,12 +19,33 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   pastilles et 4e position avec beaucoup de chaînes non vus (API locale éteinte) ; retour du lecteur après un
   zapping à revoir avec S19-04 ; grand titre « Direct » gardé alors que le prototype n'en a pas ; non vérifié sur
   appareil
-- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 0 %
+- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 80 % : l'aperçu démarre quand le focus reste 0,9 s sur
+  une chaîne de la liste et s'arrête dès qu'il la quitte, quand l'écran passe en arrière-plan, hors ligne, dans le
+  Guide ou sous la feuille des groupes (`LivePreview.kt`). Il passe par **le lecteur unique de l'application** :
+  pas de second décodeur ni de seconde connexion au fournisseur. En mode aperçu (`PlaybackRequest.preview`), le son
+  est coupé, le focus audio n'est pas pris, l'image est plafonnée à 480p et rien n'est envoyé à un Chromecast ;
+  `stopPreview` n'arrête qu'un aperçu, jamais la chaîne qu'on vient d'ouvrir. Étiquette « Aperçu » sur l'image,
+  « Aperçu indisponible » si le flux ne démarre pas. Tests (attente, arrêt, échec, jamais envoyé au Chromecast),
+  lint et build verts.
+  **Essai de performance sur émulateur (19/12/2026)**, build debug, banc `playlist-100.m3u` (API relancée avec
+  `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`, accord de Hamza), dix chaînes parcourues :
+  - sans aperçu (une touche toutes les 0,4 s) : médiane 85-105 ms par image, 90e centile 150 ms ;
+  - avec aperçu à chaque chaîne (toutes les 1,4 s), **première version** : 90e centile **950 ms** — une surface
+    vidéo créée et détruite par chaîne, et Media3 tient le fil principal jusqu'à ce que le décodeur la rende ;
+  - **corrigé** en gardant une seule surface tout le temps du Direct, le logo la couvrant : 90e centile 150 ms,
+    99e 200 ms, comme sans aperçu. Une seule demande de flux par chaîne où le focus s'arrête, aucune en passant.
+  - OK pendant l'aperçu : le lecteur prend le relais, avec le son, sans coupure.
+  Le fond lent (≈ 90 ms par image avec ou sans aperçu) est celui de la liste en debug sur l'émulateur, pas de
+  l'aperçu. Corrigé au passage : la ligne de l'horaire passait sur trois lignes en format 12 h.
+  Reste : essai sur **une box d'entrée de gamme**, en build release (le fond lent y est à mesurer) ; l'aperçu met
+  1,5 à 2 s à apparaître sur l'émulateur ; le flux du banc dure 6 s puis le logo revient (un vrai direct ne
+  s'arrête pas) ; au retour du lecteur, l'aperçu décrit la tête de liste tant que le focus n'est pas revenu dans
+  la liste ; le réglage qui le coupe est en S21-03
 - [ ] S19-03 — guide des programmes restylé — 0 %
 - [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 0 %
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 16 %** : Direct en trois colonnes (S19-01) à 80 %, en PR.
+**Avancement global ≈ 32 %** : Direct en trois colonnes (S19-01) à 80 %, livré sur `dev`, en recette ; aperçu vidéo (S19-02) à 80 %, essai fait sur émulateur, reste la box.
 
 ## Objectif
 
