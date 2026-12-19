@@ -107,6 +107,15 @@ Ouvrir · Retour Revenir ». L'horloge, en haut à droite, est en chasse fixe 13
 au format de l'appareil. Ni l'une ni l'autre ne prend le focus, et aucune ne
 s'affiche sur un lecteur.
 
+**Accueil avec zone d'aperçu (S18-05).** L'accueil TV s'ouvre sur une zone fixe
+de 200 dp (`HomePreviewZone`) qui décrit la carte sous le focus : surtitre (type et
+année, ou numéro de chaîne avec le badge « En direct »), titre en `displayMedium`,
+une ligne (épisode, créneau), barre de progression dégradée et temps restant,
+synopsis sur deux lignes quand la donnée l'a. L'affiche couvre les 70 % de droite,
+recouverte d'un dégradé d'encre depuis la gauche et vers le bas. Les cartes
+Continuer passent en paysage 16:9 (210 dp), l'affiche recadrée par `LumoPoster`
+(`ratio`). Rien n'est inventé : une donnée absente est une ligne de moins.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

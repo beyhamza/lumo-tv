@@ -15,12 +15,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.ActiveSourceState
 import tv.lumo.android.core.data.OnAirTracker
+import tv.lumo.android.core.data.map
 import tv.lumo.android.core.data.model.ContinueItem
+import tv.lumo.android.core.data.model.HOME_RAIL_SIZE
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
 import tv.lumo.android.core.data.repository.ContinueWatchingRepository
 import tv.lumo.android.core.data.repository.EpgRepository
 import tv.lumo.android.core.data.repository.FavoriteRepository
 import tv.lumo.android.core.data.repository.RecentChannelRepository
+import tv.lumo.android.core.data.repository.WatchlistRepository
 
 /**
  * The home screen of both applications (US-017, US-020).
@@ -61,6 +64,7 @@ class HomeViewModel @Inject constructor(
     private val continueWatching: ContinueWatchingRepository,
     private val favorites: FavoriteRepository,
     private val recentChannels: RecentChannelRepository,
+    private val watchlist: WatchlistRepository,
     epg: EpgRepository,
     clock: Clock,
 ) : ViewModel() {
@@ -203,6 +207,13 @@ class HomeViewModel @Inject constructor(
             // them, which is the behaviour offline is supposed to have.
             launch { favorites.refresh() }
             launch { recentChannels.refresh() }
+
+            // My list, for the television's rail (S18-05): one page, the rail's
+            // size. Its own coroutine, so a slow list never holds "Continue" back.
+            launch {
+                val saved = watchlist.page(sourceId, size = HOME_RAIL_SIZE).map { it.items }
+                _state.update { it.withWatchlist(sourceId, saved) }
+            }
 
             val cards = continueWatching.all(sourceId)
 

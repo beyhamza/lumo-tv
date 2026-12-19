@@ -1,6 +1,7 @@
 package tv.lumo.android.feature.home
 
 import com.google.common.truth.Truth.assertThat
+import java.time.Instant
 import java.util.UUID
 import org.junit.Test
 import tv.lumo.android.core.data.ActiveSourceState
@@ -16,6 +17,8 @@ import tv.lumo.android.core.data.model.ResumableFilm
 import tv.lumo.android.core.data.model.UnavailableKind
 import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.model.WatchProgress
+import tv.lumo.android.core.data.model.WatchlistEntry
+import tv.lumo.android.core.data.model.WatchlistType
 import tv.lumo.android.network.generated.model.IngestionErrorCode
 import tv.lumo.android.network.generated.model.Source
 import tv.lumo.android.network.generated.model.SourceKind
@@ -388,12 +391,72 @@ class HomeStateTest {
         assertThat(state.continueFailed).isTrue()
     }
 
+    // ---- My list (S18-05) ----------------------------------------------------
+
+    @Test
+    fun `My list is the second rail, right after Continue`() {
+        val state = browsing(
+            continueWatching = listOf(film("film-a")),
+            recent = listOf(channel("c1")),
+            watchlist = listOf(saved("w1")),
+        )
+
+        assertThat(state.sections.map { it::class }).containsExactly(
+            HomeSection.Continue::class,
+            HomeSection.Watchlist::class,
+            HomeSection.Live::class,
+        ).inOrder()
+    }
+
+    @Test
+    fun `My list shows the active source's titles only, capped to a rail`() {
+        val mine = (1..HOME_RAIL_SIZE + 3).map { saved("w$it") }
+        val state = browsing(watchlist = mine + saved("other", source = OTHER))
+
+        val rail = state.sections.filterIsInstance<HomeSection.Watchlist>().single()
+        assertThat(rail.entries).hasSize(HOME_RAIL_SIZE)
+        assertThat(rail.entries.map { it.sourceId }.toSet()).containsExactly(SOURCE)
+    }
+
+    @Test
+    fun `an empty My list is no rail, and a failed read keeps the one on screen`() {
+        assertThat(browsing().sections.none { it is HomeSection.Watchlist }).isTrue()
+
+        val shown = browsing(watchlist = listOf(saved("w1")))
+        val after = shown.withWatchlist(SOURCE, LumoResult.Failure(LumoError.Offline(java.io.IOException("down"))))
+
+        assertThat(after.watchlist).isEqualTo(shown.watchlist)
+        assertThat(after.watchlistLoaded).isTrue()
+    }
+
+    @Test
+    fun `the blank invitation waits for My list to answer`() {
+        val waiting = browsing().copy(watchlistLoaded = false)
+        assertThat(waiting.blank).isFalse()
+
+        val answered = waiting.withWatchlist(SOURCE, LumoResult.Success(emptyList()))
+        assertThat(answered.blank).isTrue()
+    }
+
+    @Test
+    fun `another source drops My list and waits for its own`() {
+        val shown = browsing(watchlist = listOf(saved("w1")))
+
+        val switched = shown.showing(HomeSource(HomeStep.Browsing, sourceId = OTHER))
+        val late = switched.withWatchlist(SOURCE, LumoResult.Success(listOf(saved("w2"))))
+
+        assertThat(switched.watchlist).isEmpty()
+        assertThat(switched.watchlistLoaded).isFalse()
+        assertThat(late).isEqualTo(switched)
+    }
+
     // ---- fixtures ------------------------------------------------------------
 
     private fun browsing(
         continueWatching: List<ContinueItem> = emptyList(),
         favorites: List<FavoriteChannel> = emptyList(),
         recent: List<Channel> = emptyList(),
+        watchlist: List<WatchlistEntry> = emptyList(),
     ) = HomeState(
         step = HomeStep.Browsing,
         sourceId = SOURCE,
@@ -401,9 +464,22 @@ class HomeStateTest {
         groups = listOf(group("group-1", 0), group("group-2", 1)),
         favorites = favorites,
         recent = recent,
+        watchlist = watchlist,
         continueLoaded = true,
         favoritesLoaded = true,
         recentLoaded = true,
+        watchlistLoaded = true,
+    )
+
+    private fun saved(id: String, source: String = SOURCE) = WatchlistEntry(
+        id = id,
+        sourceId = source,
+        type = WatchlistType.Film,
+        contentId = "film-$id",
+        available = true,
+        title = "Saved $id",
+        posterUrl = null,
+        addedAt = Instant.EPOCH,
     )
 
     private fun group(id: String, position: Int) =

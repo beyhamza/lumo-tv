@@ -52,6 +52,7 @@ class HomeGuideTest {
         continueLoaded = true,
         favoritesLoaded = true,
         recentLoaded = true,
+        watchlistLoaded = true,
     )
 
     private fun channel(id: String, source: String = "source-a") = Channel(

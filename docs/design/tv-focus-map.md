@@ -67,8 +67,9 @@ l'écran ne dessine pas (« Maintenir OK ») le publie avec `Modifier.tvKeyHints
 sur la cible elle-même. Les lignes d'aide en texte des écrans ont disparu.
 
 Ordre depuis S18-03 : **Rechercher · Accueil · Direct · Films · Séries · Ma
-bibliothèque · Ma liste**, puis **Réglages** et la source au pied. « Ma liste »
-quitte le rail avec S18-05. Depuis S8-04 l'application s'ouvre sur Accueil. `BACK`
+bibliothèque**, puis **Réglages** et la source au pied. « Ma liste » a quitté le
+rail avec S18-05 : on la rejoint par la rangée Ma liste de l'accueil et sa tuile
+*Voir tout* (onglet de Ma bibliothèque en S21-02). Depuis S8-04 l'application s'ouvre sur Accueil. `BACK`
 depuis toute autre destination de premier niveau ramène à Accueil ; là où les
 sections ci-dessous disent encore « quitte l'application » ou « revient aux
 chaînes » pour `BACK` au niveau d'une grille, lire « revient à l'accueil ».
@@ -117,10 +118,15 @@ du focus au déclencheur après `BACK`.
 
 ---
 
-## Accueil (`HomeTvScreen`) — S8-04
+## Accueil (`HomeTvScreen`) — S8-04, refait en S18-05
 
-Trois rangées pour la source active, dans cet ordre : **Continuer, Favoris,
-Direct**. Une rangée sans contenu n'existe pas — ni titre, ni arrêt. C'est le seul
+**Zone d'aperçu (S18-05).** En haut, fixe pendant que les rangées défilent dessous,
+elle décrit la dernière carte focalisée. Elle n'est jamais une cible et ne change
+rien aux déplacements ; quand le focus passe sur une tuile, un bouton ou le rail,
+elle garde la dernière carte.
+
+Quatre rangées pour la source active, dans cet ordre : **Continuer, Ma liste,
+Favoris, Direct** (Ma liste depuis S18-05). Une rangée sans contenu n'existe pas — ni titre, ni arrêt. C'est le seul
 écran TV à rangées : la règle de `S2-13`/`S4-08` qui les écarte des grilles reste
 entière pour Direct, Films et Séries (arbitrage du 19 septembre 2026).
 
@@ -132,18 +138,19 @@ bougé.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | OK long | BACK |
 |---|---|---|---|---|---|---|---|
-| Carte Continuer, 1re | bouton du bandeau d'erreur, sinon bord | carte la plus proche de la rangée suivante | **rail** | carte suivante | reprend la lecture à la position enregistrée | ouvre la fiche | quitte l'application |
-| Carte Continuer, autre | idem | idem | carte précédente | carte suivante, ou bord | reprend | fiche | quitte |
+| Carte Continuer, 1re | bouton du bandeau d'erreur, sinon bord | carte la plus proche de la rangée suivante | **rail** | carte suivante | **ouvre la fiche**, dont le bouton principal reprend (OK OK reprend) ; contenu retiré : l'explication | options (Fiche, Retirer, Annuler), comme **Menu** | quitte l'application |
+| Carte Continuer, autre | idem | idem | carte précédente | carte suivante, ou bord | fiche | options | quitte |
+| Carte Ma liste | rangée du dessus | rangée du dessous | carte précédente, ou **rail** | carte suivante, puis *Voir tout* | ouvre la fiche du film ou de la série ; titre retiré du catalogue : Ma liste | — | quitte |
 | Carte Favoris ou Direct, 1re | rangée du dessus, ou bandeau | rangée du dessous, ou bord | **rail** | carte suivante | lance le direct | — | quitte |
 | Carte Favoris ou Direct, autre | idem | idem | carte précédente | carte suivante, puis tuile de fin | lance le direct | — | quitte |
-| Tuile de fin (*Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma bibliothèque / Direct, comme depuis le rail | — | quitte |
+| Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma liste / Ma bibliothèque / Direct | — | quitte |
 | Bouton *Mes sources* du bandeau d'erreur | bord | première rangée, ou boutons de l'état vierge | **rail** | bord | ouvre la destination Source | — | quitte |
 | État vierge : *Direct*, *Films*, *Séries* | bandeau, ou bord | bord | bouton précédent, ou rail | bouton suivant | ouvre l'entrée | — | quitte |
 | *Vérifier à nouveau* / *Réessayer* | bord | bord | **rail** | bord | relit la liste des sources | — | quitte |
 
-- La fiche s'ouvre par un **appui long sur OK**, le geste que la grille des chaînes
-  utilise déjà, avec un rappel à côté du titre de la rangée : une seconde action
-  visible aurait ajouté un arrêt sous chaque carte.
+- **OK = fiche, Menu = options** sur Continuer depuis S18-05 (décision S18-00) ;
+  l'appui long ouvre aussi les options, pour une télécommande sans touche Menu.
+  Avant S18-05, OK reprenait et l'appui long ouvrait la fiche (historique).
 - *Voir tous* et *Toutes les chaînes* sont des **tuiles en fin de rangée**, pas des
   boutons d'en-tête, qui auraient inséré une ligne de focus entre deux rangées.
 - Le bandeau de synchronisation est un texte, pas un arrêt. Quand il faut choisir

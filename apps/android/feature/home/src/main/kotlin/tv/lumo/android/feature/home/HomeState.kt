@@ -11,6 +11,7 @@ import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.FavoriteChannel
 import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.data.model.HOME_RAIL_SIZE
+import tv.lumo.android.core.data.model.WatchlistEntry
 import tv.lumo.android.core.data.notice
 
 /**
@@ -121,6 +122,14 @@ sealed interface HomeSection {
             get() = channels.filterNot { it.resolved }.mapTo(HashSet()) { it.channel.id }
     }
 
+    /**
+     * The films and series saved to My list (US-022), for the source on screen:
+     * the television's way to the list since it left the rail (S18-05). Comes with
+     * "See all", the list's own screen. The phone keeps My list in its library and
+     * draws no such rail.
+     */
+    data class Watchlist(val entries: List<WatchlistEntry>) : HomeSection
+
     /** Recently watched channels. Comes with "All channels", the way into the catalogue. */
     data class Live(val channels: List<Channel>) : HomeSection
 
@@ -151,6 +160,8 @@ data class HomeState(
     val groups: List<FavoriteGroup> = emptyList(),
     val favorites: List<FavoriteChannel> = emptyList(),
     val recent: List<Channel> = emptyList(),
+    /** The first page of My list for [sourceId] (S18-05). Kept on a failed read. */
+    val watchlist: List<WatchlistEntry> = emptyList(),
     /**
      * Whether each of the three reads has answered at least once for [sourceId].
      *
@@ -175,6 +186,8 @@ data class HomeState(
     val removeFailed: Boolean = false,
     val favoritesLoaded: Boolean = false,
     val recentLoaded: Boolean = false,
+    /** My list has answered for [sourceId], or failed to: either way, it has had its say. */
+    val watchlistLoaded: Boolean = false,
     /**
      * The programme on air per channel id of the Live rail (US-16, S9-03), from
      * one request for the rail. Absent for a channel with nothing on, and the
@@ -184,8 +197,9 @@ data class HomeState(
 ) {
 
     /**
-     * The rails, in the validated order — **Continue, Favourites, Live** (layout
-     * validated on 19 September 2026) — and only those with something in them.
+     * The rails, in the order of the TV prototype — **Continue, My list,
+     * Favourites, Live** (S18-05; the first layout, validated on 19 September
+     * 2026, had no My list) — and only those with something in them.
      *
      * No title over an empty row and no reserved space: a heading over nothing on
      * a first visit is a promise about a feature nobody has used yet.
@@ -195,6 +209,9 @@ data class HomeState(
             if (step != HomeStep.Browsing) return@buildList
 
             if (continueWatching.isNotEmpty()) add(HomeSection.Continue(continueWatching))
+
+            val saved = watchlist.filter { it.sourceId == sourceId }.take(HOME_RAIL_SIZE)
+            if (saved.isNotEmpty()) add(HomeSection.Watchlist(saved))
 
             val starred = aggregatedFavorites(groups, favorites, sourceId).take(HOME_RAIL_SIZE)
             if (starred.isNotEmpty()) add(HomeSection.Favorites(starred))
@@ -219,7 +236,7 @@ data class HomeState(
 
     /** Every read has answered for the source on screen. */
     val settled: Boolean
-        get() = continueLoaded && favoritesLoaded && recentLoaded
+        get() = continueLoaded && favoritesLoaded && recentLoaded && watchlistLoaded
 
     /**
      * A source, and nothing in any of the three sections.
@@ -254,6 +271,22 @@ data class HomeState(
         }
 
     /**
+     * My list's answer for [asked] (S18-05). A success replaces the rail; a
+     * failure keeps what was there — an outage is not an empty list — and counts
+     * as an answer, so that the screen can still conclude. An answer for a source
+     * no longer on screen changes nothing.
+     */
+    fun withWatchlist(asked: String, result: LumoResult<List<WatchlistEntry>>): HomeState =
+        if (asked != sourceId) {
+            this
+        } else {
+            when (result) {
+                is LumoResult.Success -> copy(watchlist = result.value, watchlistLoaded = true)
+                is LumoResult.Failure -> copy(watchlistLoaded = true)
+            }
+        }
+
+    /**
      * The server's answer to removing the card [key] for [asked] (S12-04).
      *
      * Confirmed: the card goes now, before the re-read that follows confirms it —
@@ -280,8 +313,8 @@ data class HomeState(
      *
      * The same source keeps its rails: a status moving from importing to ready
      * must not blank the screen while the reload it triggers is in flight. Another
-     * source drops the one rail that was scoped to the old one — the progress
-     * cards — and waits for the new one's; the account's lists stay, because they
+     * source drops the two rails that were scoped to the old one — the progress
+     * cards and My list — and waits for the new one's; the account's lists stay, because they
      * are filtered on the way out and were never the old source's alone.
      */
     fun showing(source: HomeSource): HomeState =
@@ -296,6 +329,8 @@ data class HomeState(
                 continueLoaded = false,
                 continueFailed = false,
                 removeFailed = false,
+                watchlist = emptyList(),
+                watchlistLoaded = false,
                 // The old source's guide under the new source's cards would be
                 // the GD-03 failure; the tracker answers again for the new one.
                 onAir = emptyMap(),

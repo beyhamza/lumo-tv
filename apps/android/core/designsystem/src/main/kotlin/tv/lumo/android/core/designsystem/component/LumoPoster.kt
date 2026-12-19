@@ -54,6 +54,8 @@ import tv.lumo.android.core.designsystem.theme.LumoSpacing
  *   it is the only thing identifying the card in that case.
  * @param overlay drawn on top of the poster — a resume bar, a badge. Empty by
  *   default, because most cards have nothing to say beyond the picture.
+ * @param ratio width over height. 2:3 by default; the TV home's landscape
+ *   "Continue" card asks for 16:9 and gets the same poster, cropped (S18-05).
  */
 @Composable
 fun LumoPoster(
@@ -61,11 +63,12 @@ fun LumoPoster(
     title: String,
     modifier: Modifier = Modifier,
     shape: Shape = LumoShapes.medium,
+    ratio: Float = POSTER_RATIO,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(
         modifier = modifier
-            .aspectRatio(POSTER_RATIO)
+            .aspectRatio(ratio)
             .clip(shape),
     ) {
         if (posterUrl == null) {

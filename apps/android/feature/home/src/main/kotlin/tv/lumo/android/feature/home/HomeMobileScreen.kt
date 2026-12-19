@@ -178,7 +178,8 @@ private fun Browsing(
     onRetryContinue: () -> Unit,
     onRemove: (ContinueItem) -> Unit,
 ) {
-    val sections = remember(state) { state.sections }
+    // My list is the television's rail (S18-05); the phone keeps it in its library.
+    val sections = remember(state) { state.sections.filterNot { it is HomeSection.Watchlist } }
     val listState = rememberLazyListState()
 
     // A notice inserted above the first visible rail would be scrolled out of
@@ -236,6 +237,9 @@ private fun Browsing(
                 when (section) {
                     is HomeSection.Continue -> ContinueRail(section, actions, onRemove)
 
+                    // Filtered out above: the phone has My list in its library.
+                    is HomeSection.Watchlist -> Unit
+
                     is HomeSection.Favorites -> ChannelRail(
                         title = stringResource(R.string.feature_home_favorites),
                         action = stringResource(R.string.feature_home_see_all_favorites),
@@ -280,6 +284,7 @@ private fun Browsing(
 private val HomeSection.railKey: String
     get() = when (this) {
         is HomeSection.Continue -> "continue"
+        is HomeSection.Watchlist -> "watchlist"
         is HomeSection.Favorites -> "favorites"
         is HomeSection.Live -> "live"
         HomeSection.LiveEntries -> "live-entries"

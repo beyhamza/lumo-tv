@@ -30,22 +30,35 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Accueil, Direct, Films, Séries, Ma bibliothèque, Ma liste, puis Réglages au pied et la source (anneau au repos,
   nom et « Changer de source » une fois ouvert) ; ▲ ▼ ne changent pas l'écran, OK ouvre, ▶ revient sur le dernier
   élément quitté (`focusRestorer`). Tests, lint et build verts. Vu sur émulateur hors ligne : rail fermé et ouvert,
-  ▲ ▼ sans changement d'écran, ▶ de retour sur la carte quittée, OK sur Direct. Reste : « Ma liste » quitte le rail
-  avec S18-05, **reporté nommément** dans S18-05 (les deux se livrent ensemble) ; Films et Séries masqués sans VOD,
+  ▲ ▼ sans changement d'écran, ▶ de retour sur la carte quittée, OK sur Direct. « Ma liste » a quitté le rail avec
+  S18-05 (fait, voir S18-05). Reste : Films et Séries masqués sans VOD,
   contraire à la règle US-13 en vigueur (**décision de Hamza à prendre**) ; pied du rail (source) non vu, l'API
   locale est éteinte ; non vérifié sur appareil
-- [ ] S18-04 — aide des touches et horloge — 80 % : bande d'aide en bas à droite (`LumoTvKeyHints`) qui suit
+- [ ] S18-04 — aide des touches et horloge — 85 %, en recette (livré sur `dev`, #101) : bande d'aide en bas à droite (`LumoTvKeyHints`) qui suit
   l'élément sous le focus (`Modifier.tvKeyHints`), défaut « OK Ouvrir · Retour Revenir » ; horloge en haut à droite
   au format de l'appareil, redessinée à la minute (`LumoTvClock`) ; toutes deux sur les écrans de navigation, aucune
   sur les lecteurs. Aides posées sur le rail, la source, les cartes Continuer et chaînes de l'accueil, les cartes du
   Direct, les groupes et chaînes de Ma bibliothèque ; les trois lignes d'aide en texte (Accueil, Direct, Ma
-  bibliothèque) supprimées. Les aides décrivent les touches d'aujourd'hui (« Maintenir OK »), pas la touche Menu que
-  S18-05 apporte. Tests, lint et build verts. Vu sur émulateur hors ligne : accueil, rail, Direct, lecteur sans aide
+  bibliothèque) supprimées. Les aides décrivent les touches d'aujourd'hui (« Maintenir OK »), la touche Menu arrive avec
+  S18-05 sur les cartes Continuer (« Menu Options »). Tests, lint et build verts. Vu sur émulateur hors ligne : accueil, rail, Direct, lecteur sans aide
   ni horloge. Reste : Films, Séries, fiches et Réglages non vus (API locale éteinte) ; non vérifié sur appareil
-- [ ] S18-05 — accueil avec zone d'aperçu — 0 % (reprend « Ma liste » hors du rail, de S18-03)
+- [ ] S18-05 — accueil avec zone d'aperçu — 60 % : zone d'aperçu fixe en haut (`HomePreviewZone`) qui décrit
+  la dernière carte focalisée — type et année, titre, épisode ou créneau, barre de progression et minutes restantes
+  quand la durée est connue, synopsis quand la donnée l'a, badge « En direct » et programme en cours pour une
+  chaîne — en fondu `base`, fond tiré de l'affiche à droite (70 %) avec dégradé ; cartes Continuer en paysage
+  (210 × 118 dp, titre, épisode et progression au pied) ; **OK = fiche** sur Continuer (OK OK reprend), **Menu =
+  options** (appui long conservé), aide « OK Fiche · Menu Options » ; rangée **Ma liste** en deuxième position
+  (12 titres de la source, « Voir tout » vers l'écran Ma liste ; un titre retiré du catalogue ouvre Ma liste) ;
+  « Ma liste » retirée du rail (reprise de S18-03). Le téléphone garde Ma liste dans sa bibliothèque et ne dessine
+  pas la rangée. Tests (ordre des rangées, filtre par source, échec conservé, attente avant l'invitation, changement
+  de source), lint et build verts. Vu sur émulateur hors ligne : zone d'aperçu sur les chaînes, qui suit le focus et
+  tient sur les boutons ; rail sans Ma liste. Reste : rangées « En direct maintenant » et catalogue (données à
+  ajouter) ; synopsis absent des listes (`plot` nul tant que la fiche n'est pas ouverte) ; genre non fourni par les
+  listes ; fond depuis une image paysage (seule l'affiche existe) ; Continuer, Ma liste et la touche Menu non vus
+  (API locale éteinte) ; non vérifié sur appareil
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 55 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02) et menu repliable (S18-03) livrés sur `dev`, en recette ; aide des touches et horloge (S18-04) en PR.
+**Avancement global ≈ 65 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02), menu repliable (S18-03) et aide des touches et horloge (S18-04) livrés sur `dev`, en recette ; accueil avec zone d'aperçu (S18-05) en cours.
 
 ## Objectif
 

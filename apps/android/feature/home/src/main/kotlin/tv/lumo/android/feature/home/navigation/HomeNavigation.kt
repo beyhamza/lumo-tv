@@ -45,6 +45,11 @@ data class HomeActions(
     val onOpenSeries: (seriesId: String) -> Unit,
     val onPlayChannel: (channelId: String, name: String?) -> Unit,
     val onOpenLibrary: () -> Unit,
+    /**
+     * My list's own screen: the "See all" closing the television's My list rail
+     * (S18-05), since the list left the rail. The phone reaches it from its library.
+     */
+    val onOpenWatchlist: () -> Unit,
     val onOpenLive: () -> Unit,
     /** The Live rail's *Toutes les chaînes*, opening Chaînes (S9-04-04). */
     val onOpenLiveChannels: () -> Unit,

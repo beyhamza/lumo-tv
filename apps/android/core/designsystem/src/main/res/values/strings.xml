@@ -32,4 +32,6 @@
     <string name="lumo_tv_hint_favourite_groups">Favourite groups</string>
     <string name="lumo_tv_hint_categories">Categories</string>
     <string name="lumo_tv_hint_search_views">Search and views</string>
+    <string name="lumo_tv_key_menu">Menu</string>
+    <string name="lumo_tv_hint_details">Details</string>
 </resources>

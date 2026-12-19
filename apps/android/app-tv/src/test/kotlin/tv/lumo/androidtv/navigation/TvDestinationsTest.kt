@@ -41,12 +41,12 @@ import tv.lumo.android.feature.watchlist.WatchlistDestination
  *
  * US-017 added Home and My library, S10-02 added Search. Each arrival was argued
  * for; US-022 added My list, the eighth, and this file is what notices a ninth. S18-03
- * reordered the rail to the prototype's; My list leaves it with S18-05.
+ * reordered the rail to the prototype's, and My list left it with S18-05.
  */
 class TvDestinationsTest {
 
     @Test
-    fun `the rail offers Search, Home, the three catalogues, My library, My list and Settings, in that order`() {
+    fun `the rail offers Search, Home, the three catalogues, My library and Settings, in that order`() {
         // The prototype's order (S18-03, decided in S18-00).
         assertThat(TvDestinations.map { it.route }).containsExactly(
             SearchDestination.route,
@@ -55,17 +55,15 @@ class TvDestinationsTest {
             VodDestination.route,
             SeriesDestination.route,
             FavoritesDestination.route,
-            WatchlistDestination.route,
             SettingsDestination.route,
         ).inOrder()
     }
 
     @Test
-    fun `My list sits right after My library, the two halves of the library together`() {
-        val routes = TvDestinations.map { it.route }
-
-        assertThat(routes.indexOf(WatchlistDestination.route))
-            .isEqualTo(routes.indexOf(FavoritesDestination.route) + 1)
+    fun `My list left the rail with S18-05`() {
+        // Its way in is the home screen's My list rail and its "See all"; it
+        // becomes a tab of My library in S21-02. Still a route of the graph.
+        assertThat(TvDestinations.map { it.route }).doesNotContain(WatchlistDestination.route)
     }
 
     @Test
