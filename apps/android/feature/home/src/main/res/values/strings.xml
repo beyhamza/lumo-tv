@@ -85,4 +85,15 @@
     <string name="feature_home_continue_gone_series">Back to Series</string>
     <string name="feature_home_close">Close</string>
     <string name="feature_home_card_options">Options for %1$s</string>
+
+    <!-- TV home, preview zone and My list rail (S18-05). -->
+    <string name="feature_home_preview_film">Film</string>
+    <string name="feature_home_preview_series">Series</string>
+    <string name="feature_home_preview_live">LIVE</string>
+    <string name="feature_home_preview_in_list">In my list</string>
+    <string name="feature_home_preview_until">until %1$s</string>
+    <string name="feature_home_preview_remaining">%1$d min left</string>
+    <string name="feature_home_watchlist">My list</string>
+    <string name="feature_home_see_all_watchlist">See all</string>
+    <string name="feature_home_preview_unavailable">No longer available on this source</string>
 </resources>

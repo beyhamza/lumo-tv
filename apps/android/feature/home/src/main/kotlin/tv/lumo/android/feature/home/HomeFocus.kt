@@ -75,6 +75,7 @@ internal fun neighbourAfterRemoval(rail: List<String>, keys: List<String>, remov
 internal fun focusKeysOf(sections: List<HomeSection>): List<String> = sections.flatMap { section ->
     when (section) {
         is HomeSection.Continue -> section.items.map { it.key }
+        is HomeSection.Watchlist -> section.entries.map { watchlistKey(it.id) }
         is HomeSection.Favorites -> section.channels.map { favoriteKey(it.channel.id) }
         is HomeSection.Live -> section.channels.map { recentKey(it.id) }
         // No card of its own: the two header actions are not part of the card
@@ -91,3 +92,6 @@ internal fun focusKeysOf(sections: List<HomeSection>): List<String> = sections.f
 internal fun favoriteKey(channelId: String): String = "favorite:$channelId"
 
 internal fun recentKey(channelId: String): String = "recent:$channelId"
+
+/** A saved film or series, by its My list item id (S18-05). */
+internal fun watchlistKey(itemId: String): String = "watchlist:$itemId"

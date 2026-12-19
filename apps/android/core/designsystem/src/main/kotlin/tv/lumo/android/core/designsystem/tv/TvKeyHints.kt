@@ -110,6 +110,10 @@ fun tvDefaultKeyHints(): List<TvKeyHint> = listOf(
 /** `OK` and a label: the most common hint. */
 fun tvOkHint(label: String): TvKeyHint = TvKeyHint("OK", label)
 
+/** The remote's Menu key and a label: a card's options (S18-05, decided in S18-00). */
+@Composable
+fun tvMenuHint(label: String): TvKeyHint = TvKeyHint(stringResource(R.string.lumo_tv_key_menu), label)
+
 /** A long press on `OK` and a label: the one gesture the screens do not draw. */
 @Composable
 fun tvHoldOkHint(label: String): TvKeyHint = TvKeyHint(stringResource(R.string.lumo_tv_key_hold_ok), label)

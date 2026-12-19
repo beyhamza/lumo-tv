@@ -48,4 +48,15 @@
     <string name="feature_home_continue_gone_series">Retour aux séries</string>
     <string name="feature_home_close">Fermer</string>
     <string name="feature_home_card_options">Options de %1$s</string>
+
+    <!-- Accueil TV, zone d'aperçu et rangée Ma liste (S18-05). -->
+    <string name="feature_home_preview_film">Film</string>
+    <string name="feature_home_preview_series">Série</string>
+    <string name="feature_home_preview_live">EN DIRECT</string>
+    <string name="feature_home_preview_in_list">Dans ma liste</string>
+    <string name="feature_home_preview_until">jusqu\'à %1$s</string>
+    <string name="feature_home_preview_remaining">%1$d min restantes</string>
+    <string name="feature_home_watchlist">Ma liste</string>
+    <string name="feature_home_see_all_watchlist">Voir tout</string>
+    <string name="feature_home_preview_unavailable">Plus disponible sur cette source</string>
 </resources>

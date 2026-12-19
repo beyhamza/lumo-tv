@@ -7,11 +7,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,8 +35,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +55,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import java.time.Instant
 import kotlinx.coroutines.delay
 import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.data.SourceNotice
@@ -57,6 +63,8 @@ import tv.lumo.android.core.data.model.Channel
 import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.UnavailableKind
+import tv.lumo.android.core.data.model.WatchlistEntry
+import tv.lumo.android.core.data.model.WatchlistType
 import tv.lumo.android.core.data.wording
 import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoPoster
@@ -69,8 +77,8 @@ import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
-import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
 import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvMenuHint
 import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.home.navigation.HomeActions
@@ -210,6 +218,12 @@ private fun Browsing(
 
     val target = homeFocusTarget(keys, returnKey, placedKey, focusedKey)
 
+    // What the zone at the head of the screen describes: the last card the remote
+    // was on (S18-05). Kept when the focus goes to a button or the rail, so the
+    // zone does not blink out on the way.
+    var preview by remember { mutableStateOf<HomePreview?>(null) }
+    LaunchedEffect(keys) { if (preview?.key !in keys) preview = null }
+
     val cards = HomeCardFocus(
         target = target,
         requester = focus,
@@ -228,6 +242,7 @@ private fun Browsing(
             }
         },
         onLaunch = { key -> returnKey = key },
+        onPreview = { preview = it },
     )
 
     // Hold OK on a "Continue" card: its options (S12-04), the favourites' pattern.
@@ -287,106 +302,112 @@ private fun Browsing(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            // A column that scrolls rather than a lazy one: three rails at most,
-            // and every one of them composed means `UP` and `DOWN` always find a
-            // card to land on — a rail that is not composed is not in the focus
-            // search. Focusing a card scrolls it into view by itself.
-            .verticalScroll(rememberScrollState())
-            .padding(LumoTvSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
-    ) {
-        Text(
-            text = stringResource(R.string.feature_home_title),
-            style = MaterialTheme.typography.displayMedium,
-            color = LumoColors.OnDark,
-        )
+    Column(modifier = Modifier.fillMaxSize()) {
+        // The preview zone stays put while the rails scroll under it: it describes
+        // the card the remote is on, wherever that card is (S18-05).
+        HomePreviewZone(preview = preview)
 
-        state.notice?.let { notice ->
-            Notice(notice = notice, onOpenSources = actions.onOpenSources, onRetry = onRetry)
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                // A column that scrolls rather than a lazy one: four rails at most,
+                // and every one of them composed means `UP` and `DOWN` always find a
+                // card to land on — a rail that is not composed is not in the focus
+                // search. Focusing a card scrolls it into view by itself.
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = LumoTvSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+        ) {
+            state.notice?.let { notice ->
+                Notice(notice = notice, onOpenSources = actions.onOpenSources, onRetry = onRetry)
+            }
 
-        // A removal the server did not confirm (CW-26): the card is still there.
-        if (state.removeFailed) {
-            Text(
-                text = stringResource(R.string.feature_home_remove_continue_failed),
-                style = MaterialTheme.typography.bodyLarge,
-                color = LumoColors.OnDarkMuted,
-            )
-        }
+            // A removal the server did not confirm (CW-26): the card is still there.
+            if (state.removeFailed) {
+                Text(
+                    text = stringResource(R.string.feature_home_remove_continue_failed),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = LumoColors.OnDarkMuted,
+                )
+            }
 
-        // Text and not a focus stop, like an import in progress: the next return
-        // to this screen asks again by itself (S11-05).
-        if (state.continueFailed) {
-            Text(
-                text = stringResource(R.string.feature_home_continue_partial),
-                style = MaterialTheme.typography.bodyLarge,
-                color = LumoColors.OnDarkMuted,
-            )
-        }
+            // Text and not a focus stop, like an import in progress: the next return
+            // to this screen asks again by itself (S11-05).
+            if (state.continueFailed) {
+                Text(
+                    text = stringResource(R.string.feature_home_continue_partial),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = LumoColors.OnDarkMuted,
+                )
+            }
 
-        when {
-            state.waiting -> Text(
-                text = stringResource(R.string.feature_home_loading),
-                style = MaterialTheme.typography.titleLarge,
-                color = LumoColors.OnDarkMuted,
-            )
+            when {
+                state.waiting -> Text(
+                    text = stringResource(R.string.feature_home_loading),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = LumoColors.OnDarkMuted,
+                )
 
-            state.blank -> Blank(actions)
+                state.blank -> Blank(actions)
 
-            else -> sections.forEach { section ->
-                when (section) {
-                    is HomeSection.Continue -> ContinueRail(
-                        section = section,
-                        actions = actions,
-                        cards = cards,
-                        onOptions = { options = it },
-                        onGone = { gone = it },
-                    )
+                else -> sections.forEach { section ->
+                    when (section) {
+                        is HomeSection.Continue -> ContinueRail(
+                            section = section,
+                            actions = actions,
+                            cards = cards,
+                            onOptions = { options = it },
+                            onGone = { gone = it },
+                        )
 
-                    is HomeSection.Favorites -> ChannelRail(
-                        title = stringResource(R.string.feature_home_favorites),
-                        action = stringResource(R.string.feature_home_see_all_favorites),
-                        onAction = actions.onOpenLibrary,
-                        channels = section.railChannels(stringResource(R.string.feature_home_details_unavailable)),
-                        keyOf = ::favoriteKey,
-                        // Not resolved: nothing to play here; the library is where
-                        // it can be removed (S11-05).
-                        onPlay = { id, name ->
-                            if (id in section.unresolvedIds) actions.onOpenLibrary() else actions.onPlayChannel(id, name)
-                        },
-                        cards = cards,
-                    )
+                        is HomeSection.Favorites -> ChannelRail(
+                            title = stringResource(R.string.feature_home_favorites),
+                            action = stringResource(R.string.feature_home_see_all_favorites),
+                            onAction = actions.onOpenLibrary,
+                            channels = section.railChannels(stringResource(R.string.feature_home_details_unavailable)),
+                            keyOf = ::favoriteKey,
+                            // Not resolved: nothing to play here; the library is where
+                            // it can be removed (S11-05).
+                            onPlay = { id, name ->
+                                if (id in section.unresolvedIds) actions.onOpenLibrary() else actions.onPlayChannel(id, name)
+                            },
+                            cards = cards,
+                        )
 
-                    is HomeSection.Live -> ChannelRail(
-                        title = stringResource(R.string.feature_home_live),
-                        action = stringResource(R.string.feature_home_all_channels),
-                        onAction = actions.onOpenLiveChannels,
-                        secondaryAction = stringResource(R.string.feature_home_tv_guide),
-                        onSecondaryAction = actions.onOpenLiveGuide,
-                        channels = section.channels,
-                        keyOf = ::recentKey,
-                        onPlay = actions.onPlayChannel,
-                        cards = cards,
-                        onAir = state.onAir,
-                    )
+                        is HomeSection.Live -> ChannelRail(
+                            title = stringResource(R.string.feature_home_live),
+                            action = stringResource(R.string.feature_home_all_channels),
+                            onAction = actions.onOpenLiveChannels,
+                            secondaryAction = stringResource(R.string.feature_home_tv_guide),
+                            onSecondaryAction = actions.onOpenLiveGuide,
+                            channels = section.channels,
+                            keyOf = ::recentKey,
+                            onPlay = actions.onPlayChannel,
+                            cards = cards,
+                            onAir = state.onAir,
+                        )
 
-                    // No card to carry them, but the two ways into Direct are
-                    // still there (S9-04-04): the rail head with its two action
-                    // tiles and nothing before them.
-                    is HomeSection.LiveEntries -> ChannelRail(
-                        title = stringResource(R.string.feature_home_live),
-                        action = stringResource(R.string.feature_home_all_channels),
-                        onAction = actions.onOpenLiveChannels,
-                        secondaryAction = stringResource(R.string.feature_home_tv_guide),
-                        onSecondaryAction = actions.onOpenLiveGuide,
-                        channels = emptyList(),
-                        keyOf = ::recentKey,
-                        onPlay = actions.onPlayChannel,
-                        cards = cards,
-                    )
+                        is HomeSection.Watchlist -> WatchlistRail(
+                            section = section,
+                            actions = actions,
+                            cards = cards,
+                        )
+
+                        // No card to carry them, but the two ways into Direct are
+                        // still there (S9-04-04): the rail head with its two action
+                        // tiles and nothing before them.
+                        is HomeSection.LiveEntries -> ChannelRail(
+                            title = stringResource(R.string.feature_home_live),
+                            action = stringResource(R.string.feature_home_all_channels),
+                            onAction = actions.onOpenLiveChannels,
+                            secondaryAction = stringResource(R.string.feature_home_tv_guide),
+                            onSecondaryAction = actions.onOpenLiveGuide,
+                            channels = emptyList(),
+                            keyOf = ::recentKey,
+                            onPlay = actions.onPlayChannel,
+                            cards = cards,
+                        )
+                    }
                 }
             }
         }
@@ -531,6 +552,7 @@ private fun ContinueGone(
  * change that follows can be told apart from one the viewer made.
  * @param onLaunch called when a card opens a player or a detail screen, so that
  * `BACK` from there returns to it.
+ * @param onPreview called by a card when it takes the focus, with what it is.
  */
 private class HomeCardFocus(
     val target: String?,
@@ -538,7 +560,21 @@ private class HomeCardFocus(
     val onPlacing: (String) -> Unit,
     val onFocusChanged: (key: String, focused: Boolean) -> Unit,
     val onLaunch: (String) -> Unit,
+    /** A card took the focus: what the preview zone now says (S18-05). */
+    val onPreview: (HomePreview) -> Unit,
 )
+
+/**
+ * The remote's Menu key on a card: its options (S18-05, decided in S18-00).
+ *
+ * Acted on when the key is released, and both edges consumed, so that the
+ * platform does not read the same press as its own.
+ */
+private fun Modifier.onMenuKey(onMenu: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+    if (event.key != Key.Menu) return@onPreviewKeyEvent false
+    if (event.type == KeyEventType.KeyUp) onMenu()
+    true
+}
 
 /** One requester, carried by whichever card is the target and by no other. */
 private fun Modifier.focusTargetOf(cards: HomeCardFocus, key: String): Modifier =
@@ -648,28 +684,28 @@ private fun ContinueCard(
     onGone: () -> Unit,
 ) {
     val view = continueCardOf(item)
+    val preview = continuePreviewOf(item)
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    Column(
+    Box(
         modifier = Modifier
             .focusTargetOf(cards, view.key)
-            .width(POSTER_WIDTH)
+            .width(CONTINUE_CARD_WIDTH)
             .onFocusChanged {
                 focused = it.isFocused
                 cards.onFocusChanged(view.key, it.isFocused)
+                if (it.isFocused) cards.onPreview(preview)
             }
-            // The long press is the only gesture on this screen nothing draws, so
-            // the strip names it while a Continue card has the focus (S18-04).
             .tvKeyHints(
                 listOf(
-                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_resume)),
-                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_details_remove)),
+                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_details)),
+                    tvMenuHint(stringResource(DesignR.string.lumo_tv_hint_options)),
                 ),
             )
+            .onMenuKey(onOptions)
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
             // `combinedClickable` alone: it makes the card focusable and binds the
             // centre key, short and long. A `focusable()` beside it would put two
             // targets on one card (AGENTS.md §6).
@@ -677,63 +713,134 @@ private fun ContinueCard(
                 interactionSource = interactionSource,
                 indication = null,
                 onLongClickLabel = stringResource(R.string.feature_home_card_options, view.title),
+                // Still there for a remote with no Menu key: the same options.
                 onLongClick = onOptions,
                 onClick = {
-                    if (view.unavailable != null) {
-                        onGone()
-                    } else {
-                        cards.onLaunch(view.key)
-                        view.resume(actions)
+                    // OK opens the sheet (S18-00): its first button resumes at the
+                    // stored position, so OK OK still resumes. A card whose content
+                    // is gone explains instead (CW-28).
+                    val open = view.open
+                    when {
+                        view.unavailable != null -> onGone()
+                        open != null -> {
+                            cards.onLaunch(view.key)
+                            open(actions)
+                        }
+                        else -> {
+                            cards.onLaunch(view.key)
+                            view.resume(actions)
+                        }
                     }
                 },
-            )
-            .padding(LumoTvSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
+            ),
     ) {
+        // Landscape, the prototype's `.card.cw`: the poster cropped to 16:9 under a
+        // dark foot that carries the title, the episode and how far in.
         LumoPoster(
             posterUrl = view.posterUrl,
             title = view.title,
+            ratio = LANDSCAPE_RATIO,
             modifier = Modifier.fillMaxWidth(),
-            overlay = { PositionBar(view.fraction) },
         )
-        Text(
-            text = view.title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        // Always a second line, empty for a film: a rail mixing films and series
-        // would otherwise have cards of two heights, and `DOWN` from the short
-        // ones would travel further than from the tall ones.
-        Text(
-            text = view.subtitle.orEmpty(),
-            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-            color = LumoColors.OnDarkMuted,
-            maxLines = 1,
-        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(LumoColors.Ink.copy(alpha = 0f), LumoColors.Ink)))
+                .padding(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = view.title,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = LumoColors.OnDark,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            view.subtitle?.let { subtitle ->
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                    color = LumoColors.OnDarkMuted,
+                    maxLines = 1,
+                )
+            }
+            view.fraction?.let { ProgressBar(it, width = CONTINUE_CARD_WIDTH) }
+        }
     }
 }
 
-/** How far in, across the foot of the poster. Nothing when the length is unknown. */
-@Composable
-private fun BoxScope.PositionBar(fraction: Float?) {
-    if (fraction == null) return
+// ---- My list ----------------------------------------------------------------
 
-    Box(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .fillMaxWidth()
-            .height(POSITION_BAR_HEIGHT)
-            .background(LumoColors.SurfaceRaised),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(fraction)
-                .fillMaxHeight()
-                .background(LumoColors.Accent),
-        )
+/**
+ * My list on the television (S18-05): its saved films and series as posters,
+ * closed by "See all", the list's own screen — the way there since the list
+ * left the rail.
+ */
+@Composable
+private fun WatchlistRail(
+    section: HomeSection.Watchlist,
+    actions: HomeActions,
+    cards: HomeCardFocus,
+) {
+    val listState = rememberLazyListState()
+    PlaceFocus(keys = section.entries.map { watchlistKey(it.id) }, cards = cards, scrollTo = listState::scrollToItem)
+
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
+        RailTitle(stringResource(R.string.feature_home_watchlist))
+
+        LazyRow(
+            state = listState,
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+            contentPadding = RAIL_PADDING,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(section.entries, key = { watchlistKey(it.id) }) { entry ->
+                WatchlistCard(entry = entry, actions = actions, cards = cards)
+            }
+            item(key = "action") {
+                ActionTile(label = stringResource(R.string.feature_home_see_all_watchlist), onClick = actions.onOpenWatchlist)
+            }
+        }
     }
+}
+
+/**
+ * One saved title. `OK` opens its sheet; one no longer in the catalogue opens My
+ * list instead, where it can be removed — the favourites' rule for an unresolved
+ * channel (S11-05).
+ */
+@Composable
+private fun WatchlistCard(entry: WatchlistEntry, actions: HomeActions, cards: HomeCardFocus) {
+    val key = watchlistKey(entry.id)
+    val preview = watchlistPreviewOf(entry)
+    var focused by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+
+    LumoPoster(
+        posterUrl = entry.posterUrl,
+        title = entry.title,
+        shape = LumoTvShapes.medium,
+        modifier = Modifier
+            .focusTargetOf(cards, key)
+            .width(POSTER_WIDTH)
+            .onFocusChanged {
+                focused = it.isFocused
+                cards.onFocusChanged(key, it.isFocused)
+                if (it.isFocused) cards.onPreview(preview)
+            }
+            .tvKeyHints(listOf(tvOkHint(stringResource(DesignR.string.lumo_tv_hint_details))))
+            .lumoTvFocus(focused)
+            .clickable(interactionSource = interactionSource, indication = null) {
+                cards.onLaunch(key)
+                val id = entry.contentId
+                when {
+                    !entry.available || id == null -> actions.onOpenWatchlist()
+                    entry.type == WatchlistType.Film -> actions.onOpenFilm(id)
+                    else -> actions.onOpenSeries(id)
+                }
+            },
+    )
 }
 
 // ---- Favourites and Live ----------------------------------------------------
@@ -815,6 +922,7 @@ private fun ChannelCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
+    val preview = channelPreviewOf(key, channel, onAir, Instant.now())
 
     Column(
         modifier = Modifier
@@ -824,6 +932,7 @@ private fun ChannelCard(
             .onFocusChanged {
                 focused = it.isFocused
                 cards.onFocusChanged(key, it.isFocused)
+                if (it.isFocused) cards.onPreview(preview)
             }
             .tvKeyHints(listOf(tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch))))
             .lumoTvFocus(focused)
@@ -1047,6 +1156,10 @@ private fun Centered(content: @Composable () -> Unit) {
  */
 private val POSTER_WIDTH = 80.dp
 
+/** `.card.cw` of the prototype, 420 × 236 px, halved: a landscape "Continue" card. */
+private val CONTINUE_CARD_WIDTH = 210.dp
+private const val LANDSCAPE_RATIO = 16f / 9f
+
 /** The favourites' options dialog width, so the two read as one pattern. */
 private val OPTIONS_WIDTH = 320.dp
 
@@ -1055,7 +1168,6 @@ private val CHANNEL_CARD_WIDTH = 116.dp
 
 /** Two lines of name, the number, and room for the programme on air (S9-03). */
 private val CHANNEL_CARD_HEIGHT = 66.dp
-private val POSITION_BAR_HEIGHT = 3.dp
 private val MESSAGE_WIDTH = 450.dp
 
 private val RAIL_PADDING = PaddingValues(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.md)

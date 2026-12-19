@@ -148,6 +148,9 @@ fun LumoMobileNavHost(
                 // tab. Landing there with a second Library entry stacked over Home
                 // would make the bar and the back stack disagree about where one is.
                 onOpenLibrary = { navController.switchTopLevelTo(FavoritesDestination) },
+                // The phone's home draws no My list rail (S18-05): its list is in
+                // the library, one tap from the bar. Never called here.
+                onOpenWatchlist = { navController.switchTopLevelTo(FavoritesDestination) },
                 onOpenLive = { navController.switchTopLevelTo(LiveDestination) },
                 onOpenLiveChannels = { openLiveExplicit(DirectView.Channels) },
                 onOpenLiveGuide = { openLiveExplicit(DirectView.Guide) },

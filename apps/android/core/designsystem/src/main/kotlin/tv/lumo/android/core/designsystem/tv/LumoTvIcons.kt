@@ -54,17 +54,6 @@ object LumoTvIcons {
         "M6 3h12v18l-6 -4 -6 4z",
     )
 
-    /**
-     * "My list": three lines and a plus. Not in the prototype, where the list is a
-     * tab of My library; it keeps a rail entry until the home screen's row of it
-     * lands (S18-05).
-     */
-    val MyList: ImageVector = lineIcon(
-        "MyList",
-        "M4 6h16M4 12h10M4 18h7",
-        "M18 15v6M15 18h6",
-    )
-
     val Settings: ImageVector = lineIcon(
         "Settings",
         "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",

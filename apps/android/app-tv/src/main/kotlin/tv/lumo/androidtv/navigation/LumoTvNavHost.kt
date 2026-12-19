@@ -136,6 +136,9 @@ fun LumoTvNavHost(
                 // "My library". A second library stacked over Home would make BACK
                 // walk through a screen the rail says one never left.
                 onOpenLibrary = { navController.switchTopLevelTo(FavoritesTvDestination) },
+                // Out of the rail since S18-05, still a screen of its own: BACK
+                // from it returns Home, as from any top-level screen.
+                onOpenWatchlist = { navController.switchTopLevelTo(WatchlistDestination) },
                 onOpenLive = { navController.switchTopLevelTo(LiveDestination) },
                 onOpenLiveChannels = { openLiveExplicit(DirectView.Channels) },
                 onOpenLiveGuide = { openLiveExplicit(DirectView.Guide) },
@@ -296,8 +299,8 @@ fun tvStartRoute(start: AppStart): String? = when (start) {
 
 /**
  * The rail's contents, in D-pad order: **Search, Home, Live, Films, Series, My
- * library, My list**, then **Settings** at the foot ([TvRailFoot]) — the
- * prototype's order (S18-03, decided in S18-00).
+ * library**, then **Settings** at the foot ([TvRailFoot]) — the prototype's order
+ * (S18-03, decided in S18-00).
  *
  * <h2>Search at the head, and Live is still one press from Home</h2>
  *
@@ -310,9 +313,9 @@ fun tvStartRoute(start: AppStart): String? = when (start) {
  * <h2>Every entry is a stop, so the rail does not grow for free</h2>
  *
  * **Source left it**: it is reached from the switcher at the foot of the rail
- * ("My sources") and from Settings. **My list** leaves it with S18-05, when the
- * home screen gains its row and My library its tab (S21-02); until then it keeps
- * its entry, so that nothing becomes unreachable in between.
+ * ("My sources") and from Settings. **My list left it with S18-05**: it is the
+ * home screen's second row, closed by "See all" on its own screen, and it becomes
+ * a tab of My library in S21-02.
  *
  * <h2>What did not change is the rule about catalogues</h2>
  *
@@ -333,7 +336,6 @@ val TvDestinations: List<LumoDestination> = listOf(
     VodDestination,
     SeriesDestination,
     FavoritesTvDestination,
-    WatchlistDestination,
     SettingsDestination,
 )
 
@@ -348,7 +350,6 @@ fun tvRailIcon(destination: LumoDestination): ImageVector = when (destination.ro
     VodDestination.route -> LumoTvIcons.Films
     SeriesDestination.route -> LumoTvIcons.Series
     FavoritesTvDestination.route -> LumoTvIcons.Library
-    WatchlistDestination.route -> LumoTvIcons.MyList
     SettingsDestination.route -> LumoTvIcons.Settings
     else -> error("No rail icon for ${destination.route}")
 }
