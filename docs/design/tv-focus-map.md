@@ -207,58 +207,48 @@ reste ce qu'il est toujours sur une TV — la sortie de l'application.
 
 ---
 
-## Chaînes (`LiveTvScreen`) — l'écran principal
+## Chaînes (`LiveTvScreen`) — l'écran principal, en trois colonnes depuis S19-01
 
-**Focus à l'arrivée : la première carte de la grille — sauf au retour du lecteur,
+**Focus à l'arrivée : la première chaîne de la liste — sauf au retour du lecteur,
 où c'est la chaîne qu'on regardait (US-10, voir *Lecteur de chaîne* plus bas).**
 
-Pas la bande de catégories : quelqu'un qui allume sa télévision veut une chaîne, et
-l'étagère où il se trouve déjà est la bonne. Atteindre les catégories coûte un
-`UP` ; atteindre une chaîne depuis les catégories aurait coûté un `DOWN` **plus une
-décision que personne n'a demandée**.
+Depuis S19-01 la vue Chaînes suit le prototype (`tv/live.js`) : **catégories** à
+gauche, **liste des chaînes** au milieu, **aperçu** de la chaîne sous le focus à
+droite. La grille de cartes et la bande de puces ont disparu.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK |
 |---|---|---|---|---|---|
-| Carte de chaîne, 1re colonne | bande (si 1re ligne) / carte au-dessus | carte en dessous | **rail** | carte suivante | lance la chaîne |
-| Carte de chaîne, ailleurs | carte au-dessus / bande | carte en dessous | carte précédente | carte suivante | lance la chaîne |
-| Puce de la bande | — (bord haut) | grille | puce précédente | puce suivante | filtre la grille |
+| Catégorie | catégorie au-dessus, ou bandeau et onglets | catégorie en dessous | **rail** | **la chaîne retenue de la liste** (la 1re après un changement de catégorie) | — (le focus a déjà filtré) |
+| Chaîne | chaîne au-dessus, ou champ de recherche | chaîne en dessous | **la catégorie ouverte** | bord | lance la chaîne ; hors ligne, explique |
+| Champ de recherche | bandeau et onglets | 1re chaîne | catégorie | bord | ouvre le clavier |
 
-**La bande porte les groupes de favoris depuis `S4-06`, et ce tableau n'a pas
-bougé.** C'est le résultat qu'on espérait et il a été vérifié ligne à ligne, pas
-supposé : un groupe filtre la grille exactement comme une catégorie, donc sa puce
-se comporte comme une puce. Ordre de la bande : **Toutes · Repris · [groupes] ·
-[catégories de la source]**, les deux derniers blocs séparés par un intervalle et
-non par un libellé de section — la bande n'a pas la hauteur d'une ligne de titres.
+**Une catégorie filtre dès qu'elle tient le focus**, après un court repos (220 ms)
+pour que parcourir six catégories ne demande pas six listes. C'est l'exception du
+prototype à « le focus n'est pas une sélection », pour un filtre qui ne coûte rien.
+Ordre : **[groupes de favoris] · Récentes · Toutes les chaînes · [catégories de la
+source]**, chacune avec son nombre ; « Récentes » n'existe pas tant que rien n'a été
+regardé, un groupe vide n'existe pas.
 
-**« Repris » est la puce des chaînes vues récemment** (`S4-08`), en deuxième
-position parce que c'est ce vers quoi quelqu'un qui allume sa télévision tend le
-plus souvent — et la seule étagère qu'il n'a pas eu à construire. Elle n'apparaît
-pas tant que rien n'a été regardé. C'est aussi la forme retenue contre le *rail*
-que décrivait [`api-gaps.md`](./api-gaps.md) M5 : le rail se défendait sur le fond,
-mais il aurait ouvert un second mécanisme sur un écran qui en a déjà un.
+**`RIGHT` depuis une catégorie va dans la liste, pas dans le champ de recherche**,
+qui est au même niveau que les premières catégories et ouvrirait le clavier. Une
+autre catégorie, c'est une autre liste : elle s'ouvre sur sa première chaîne (le
+`FOCUS.forget` du prototype). La liste est recréée à chaque changement de
+catégorie ou de recherche — sinon la liste rend le focus à la ligne qu'elle avait,
+et une ligne indexée par chaîne est la même d'une catégorie à l'autre (vu sur
+émulateur).
 
-**Un groupe vide n'a pas de puce.** Filtrer sur rien produit une grille blanche au
-bout d'un `OK`, ce qui à trois mètres ressemble à une panne et pas à une étagère
-vide. Le téléphone peut se permettre d'écrire « ce groupe est vide » ; la bande
-n'a la place de rien écrire.
+**`LEFT` depuis une chaîne revient sur la catégorie ouverte**, pas sur celle qui est
+à la même hauteur.
 
-`BACK` depuis n'importe où sur cet écran quitte l'application : c'est la
-destination de départ quand une session existe et qu'une source est prête.
+**La chaîne sous le focus reste en 4e position** dans la liste quand on descend ;
+l'aperçu la suit. **Hors ligne** (« Lumo n'a pas pu être joint »), les chaînes sont
+grisées et `OK` ouvre une explication au lieu de lancer un lecteur qui échouerait.
 
-**Deux points qui se vérifient à la télécommande et nulle part ailleurs :**
+`BACK` suit la règle commune (S18-06) : rail sur Direct, puis Accueil.
 
-- **La grille a deux lignes, pas trois.** Avec des cartes assez grandes pour être
-  lues à trois mètres, une troisième ligne tombe sous la marge d'overscan sur une
-  dalle 1080p — et une ligne que personne ne voit est une ligne que personne ne
-  focalise.
-- **Une carte de remplacement n'est pas focalisable.** Paging dessine des fenêtres
-  non chargées à la bonne taille pour que la grille garde sa forme ; si elles
-  prenaient le focus, la D-pad s'arrêterait sur des culs-de-sac qui apparaissent et
-  disparaissent au défilement.
-
-**« Toutes » est la première puce** et l'état d'ouverture : un catalogue qui
-démarre à l'intérieur de la première catégorie de quelqu'un est un catalogue qui
-cache le reste.
+**Une ligne de remplacement n'est pas focalisable.** Paging dessine des fenêtres non
+chargées à la bonne taille ; si elles prenaient le focus, la D-pad s'arrêterait sur
+des culs-de-sac qui apparaissent et disparaissent au défilement.
 
 ---
 

@@ -1,6 +1,6 @@
 # Sprint 19 — TV : Direct et lecteur direct
 
-Statut : **prévu**, version **0.5.0**. Taille relative : L. Dépend de [S18](sprint-18.md) (échelle,
+Statut : **ouvert le 19/12/2026**, version **0.5.0**, en mode rapide. Taille relative : L. Dépend de [S18](sprint-18.md) (échelle,
 focus, menu, aide des touches).
 Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 [US-028](stories/US-028-tv-prototype-rendering.md), prototype
@@ -8,13 +8,23 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S19-01 — Direct en trois colonnes — 0 %
+- [ ] S19-01 — Direct en trois colonnes — 80 % : vue Chaînes en catégories (groupes de favoris, Récentes, Toutes
+  les chaînes, catégories de la source, avec leur nombre), liste et aperçu (`LiveChannelsTv.kt`). Une catégorie
+  filtre après 220 ms de focus ; `RIGHT` entre dans la liste sur sa 1re chaîne (pas dans le champ de recherche),
+  `LEFT` revient sur la catégorie ouverte ; la chaîne sous le focus reste en 4e position ; pastille d'initiales sans
+  logo, « Pas de programme annoncé » sans guide ; hors ligne, lignes grisées et `OK` explique. Fonctions pures
+  testées (ordre et nombres des catégories, position, programmes suivants, initiales), `tv-focus-map.md` et
+  `design-system.md` à jour, lint et build verts. Vu sur émulateur hors ligne : trois colonnes, filtre au focus,
+  `RIGHT` / `LEFT` entre colonnes, explication hors ligne. Reste : catégories de la source, programmes en cours,
+  pastilles et 4e position avec beaucoup de chaînes non vus (API locale éteinte) ; retour du lecteur après un
+  zapping à revoir avec S19-04 ; grand titre « Direct » gardé alors que le prototype n'en a pas ; non vérifié sur
+  appareil
 - [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 0 %
 - [ ] S19-03 — guide des programmes restylé — 0 %
 - [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 0 %
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 0 %**.
+**Avancement global ≈ 16 %** : Direct en trois colonnes (S19-01) à 80 %, en PR.
 
 ## Objectif
 

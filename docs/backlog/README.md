@@ -25,13 +25,13 @@ règles techniques.
 | [S16](sprint-16.md) | Chromecast | ≈ 85 % — code livré ; ne reste que l'essai sur un vrai Chromecast (→ S17-02) |
 | [S16-bis](sprint-16-bis.md) | Préparer le test Google Play | ≈ 73 % — restent surtout des décisions et actions de Hamza |
 | [S17](sprint-17.md) | Qualification 0.4.0 | Prévu, 0 % |
-| [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 75 % — cadrage fait ; S18-01 à S18-04 livrés, en recette ; accueil (S18-05) livré à 60 % ; Retour et « Quitter » (S18-06) en PR |
+| [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 75 % — cadrage fait ; S18-01 à S18-04 livrés, en recette ; accueil (S18-05) livré à 60 % ; Retour et « Quitter » (S18-06) livré, en recette |
+| [S19](sprint-19.md) | TV : Direct et lecteur direct (0.5.0) | Ouvert le 19/12/2026, ≈ 16 % — Direct en trois colonnes (S19-01) en PR |
 
 ### Sprints prévus
 
 | Sprint | Objet | Version |
 |---|---|---|
-| [S19](sprint-19.md) | TV : Direct et lecteur direct | 0.5.0 |
 | [S20](sprint-20.md) | TV : films, séries et lecteur film | 0.5.0 |
 | [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages, finitions | 0.5.0 |
 
@@ -74,7 +74,7 @@ Un identifiant ne se réutilise jamais, même pour un ticket annulé.
 
 **Pas de nouveaux sprints « -bis ».** Un sprint inséré prend le numéro suivant libre ;
 l'ordre de passage est donné par la roadmap, pas par le numéro. Le prochain sprint
-ouvert est **S18** (17/12/2026) ; S19 → S21 sont déjà écrits, le prochain numéro libre est **S22**.
+ouvert est **S19** (19/12/2026) ; S20 et S21 sont déjà écrits, le prochain numéro libre est **S22**.
 
 ---
 

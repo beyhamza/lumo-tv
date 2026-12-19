@@ -33,4 +33,6 @@
     <string name="lumo_tv_quit_message">Vos positions sont enregistrées.</string>
     <string name="lumo_tv_quit_stay">Rester</string>
     <string name="lumo_tv_quit_leave">Quitter</string>
+    <string name="lumo_tv_hint_category">Catégorie</string>
+    <string name="lumo_tv_hint_channels">Chaînes</string>
 </resources>

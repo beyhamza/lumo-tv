@@ -19,21 +19,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -59,6 +62,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.DirectView
 import tv.lumo.android.core.data.EmptyGrid
 import tv.lumo.android.core.data.EpgDay
@@ -77,6 +81,7 @@ import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.data.wording
 import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoFavoriteGroupChoice
+import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
 import tv.lumo.android.core.designsystem.component.LumoTvFavoriteGroupSheet
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
@@ -311,9 +316,27 @@ private fun Browsing(
     onReturnHandled: () -> Unit,
 ) {
     val focusTarget = remember { FocusRequester() }
-    val gridState = rememberLazyGridState()
+    val gridState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // The channel the preview describes: the last row the remote was on (S19-01).
+    var previewChannel by remember { mutableStateOf<Channel?>(null) }
+    // Lumo cannot be reached: rows greyed, OK explains (S19-01).
+    val offline = state.notice == SourceNotice.Unreached
+    var explainOffline by remember { mutableStateOf(false) }
+    // The open category, where `LEFT` from a row goes (S19-01).
+    val selectedCategory = remember { FocusRequester() }
+    // Another category is another list: the preview starts again on its head.
+    LaunchedEffect(state.filter, state.search) { previewChannel = null }
     var focusIndex by remember { mutableIntStateOf(0) }
+    // The row that carries the requester, by channel and read as state: a lazy
+    // row keeps its composition when the list reorders, and a requester placed
+    // by index stayed on the row that held it before (seen on the emulator).
+    val focusKey by remember { derivedStateOf { channels.itemSnapshotList.getOrNull(focusIndex)?.id } }
     var focusSettled by remember { mutableStateOf(false) }
+    // A focus request owed to the list: on arrival and on the way back from the
+    // player, never because the list changed under a category the remote is
+    // browsing (S19-01: categories filter as soon as they hold the focus).
+    var focusOwed by remember { mutableStateOf(true) }
     var now by remember { mutableStateOf(Instant.now()) }
     // The day tab the Guide is on. Null means "today", which Maintenant resets
     // to; the five days themselves are derived from the clock below.
@@ -334,7 +357,8 @@ private fun Browsing(
 
         focusIndex = index
         focusSettled = true
-        gridState.scrollToItem(index)
+        focusOwed = true
+        gridState.scrollToItem(listTopFor(index))
         onReturnHandled()
     }
 
@@ -354,12 +378,25 @@ private fun Browsing(
             .collect { index -> if (!focusSettled) focusIndex = index }
     }
 
-    LaunchedEffect(focusIndex, channels.itemCount, state.view) {
+    LaunchedEffect(focusIndex, channels.itemCount, state.view, focusOwed) {
+        if (!focusOwed) return@LaunchedEffect
         if (channels.itemCount == 0) return@LaunchedEffect
         if (channels.itemSnapshotList.getOrNull(focusIndex) == null) return@LaunchedEffect
         if (runCatching { focusTarget.requestFocus() }.getOrDefault(false)) {
             focusSettled = true
+            focusOwed = false
         }
+    }
+
+    // Another category or another search is another list: `RIGHT` enters it on
+    // its head, as the prototype's `FOCUS.forget(box)`, and nothing is focused
+    // for the viewer until they go there.
+    var listShown by remember { mutableStateOf(state.filter to state.search) }
+    LaunchedEffect(state.filter, state.search) {
+        if (listShown == (state.filter to state.search)) return@LaunchedEffect
+        listShown = state.filter to state.search
+        focusIndex = 0
+        gridState.scrollToItem(0)
     }
 
     // The page on display, for the guide. Read from the grid's layout and from
@@ -464,22 +501,29 @@ private fun Browsing(
             // clipped to "Jour…" (BUG-S9-05-03-01); the filter itself stays in
             // state, so leaving the Guide and coming back changes nothing.
             if (guideFiltersColumnVisible(state.view)) {
-                FiltersColumn(
-                    groups = state.groupsWithChannels,
-                    categories = state.categories,
-                    filter = state.filter,
-                    hasRecent = state.recent.isNotEmpty(),
-                    onSelectCategory = onSelectCategory,
-                    onSelectGroup = onSelectGroup,
-                    onSelectRecent = onSelectRecent,
+                LiveCategoryColumn(
+                    entries = liveCategoriesOf(state),
+                    selected = state.filter,
+                    toList = focusTarget.takeIf { state.view != DirectView.Guide && focusKey != null },
+                    selectedRequester = selectedCategory,
+                    onSelect = { filter ->
+                        when (filter) {
+                            CatalogueFilter.All -> onSelectCategory(null)
+                            is CatalogueFilter.Category -> onSelectCategory(filter.id)
+                            is CatalogueFilter.Group -> onSelectGroup(filter.id)
+                            CatalogueFilter.Recent -> onSelectRecent()
+                        }
+                    },
                     modifier = Modifier
-                        .width(FILTER_COLUMN_WIDTH)
+                        .width(LIVE_CATEGORY_WIDTH)
                         .fillMaxHeight(),
                 )
             }
 
             Column(
-                modifier = Modifier.weight(1f),
+                // The Guide takes the width; the channel list is the prototype's
+                // middle column, the preview on its right (S19-01).
+                modifier = if (state.view == DirectView.Guide) Modifier.weight(1f) else Modifier.width(LIVE_LIST_WIDTH),
                 verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
             ) {
                 // The Guide's initial error is a full screen of its own (GD-10):
@@ -542,12 +586,17 @@ private fun Browsing(
                         )
                     }
 
-                    else -> LazyVerticalGrid(
-                        columns = GridCells.Fixed(GRID_COLUMNS),
-                        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-                        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+                    // The channel list (S19-01): one row per channel, the
+                    // focused one kept fourth, the preview beside it. One list
+                    // per category and search: a lazy list gives the focus back
+                    // to the row it last held, and a row keyed by channel is
+                    // the same row in the next category — `RIGHT` then landed
+                    // on the channel left behind, not on the head of the new
+                    // list (seen on the emulator). The prototype forgets it.
+                    else -> key(state.filter, state.search) { LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(LIVE_ROW_GAP),
                         state = gridState,
-                        contentPadding = PaddingValues(LumoTvSpacing.sm),
+                        contentPadding = PaddingValues(vertical = LumoTvSpacing.xs, horizontal = LumoTvSpacing.sm),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(
@@ -555,27 +604,56 @@ private fun Browsing(
                             key = channels.itemKey { it.id },
                         ) { index ->
                             val channel = channels[index]
-                            ChannelCard(
+                            ChannelRow(
                                 channel = channel,
                                 onAir = channel?.let { state.onAir[it.id] },
+                                now = now,
                                 favorited = channel != null && state.isFavorited(channel.id),
-                                onPlay = onPlay,
+                                dimmed = offline,
+                                onFocused = { focusedChannel ->
+                                    previewChannel = focusedChannel
+                                    val at = channels.itemSnapshotList.items.indexOfFirst { it.id == focusedChannel.id }
+                                    if (at >= 0) scope.launch { gridState.animateScrollToItem(listTopFor(at)) }
+                                },
+                                onPlay = { played ->
+                                    if (offline) explainOffline = true else onPlay(played.id, played.name)
+                                },
                                 onFavorite = onFavorite,
-                                // One requester, moved to whichever card is the
+                                toCategories = selectedCategory.takeIf { liveCategoriesOf(state).any { it.filter == state.filter } },
+                                // One requester, moved to whichever row is the
                                 // target: the first on arrival, the one just watched
                                 // on the way back.
-                                modifier = if (index == focusIndex) {
-                                    Modifier.focusRequester(focusTarget)
-                                } else {
-                                    Modifier
-                                },
+                                requester = focusTarget.takeIf { channel != null && channel.id == focusKey },
                             )
                         }
-                    }
+                    } }
                 }
+            }
+
+            if (state.view != DirectView.Guide) {
+                val shown = previewChannel ?: channels.itemSnapshotList.items.firstOrNull()
+                ChannelPreview(
+                    channel = shown,
+                    categoryName = shown?.categoryId?.let { id -> state.categories.firstOrNull { it.id == id }?.name },
+                    onAir = shown?.let { state.onAir[it.id] },
+                    upcoming = shown?.let { upcomingProgrammes(state.guideProgrammes[it.id].orEmpty(), now) }.orEmpty(),
+                    now = now,
+                    offline = offline,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
             }
         }
 
+    }
+
+    if (explainOffline) {
+        LumoTvAcknowledgeDialog(
+            message = stringResource(R.string.feature_live_offline_play),
+            actionLabel = stringResource(R.string.feature_live_offline_play_ok),
+            onAcknowledge = { explainOffline = false },
+        )
     }
 
     // The programme sheet (S9-06-01) rides over the guide as a side panel, so
@@ -610,17 +688,48 @@ private fun Browsing(
 @Composable
 private fun ViewToggle(view: DirectView, onSelectView: (DirectView) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
-        CategoryChip(
+        ViewTab(
             label = stringResource(R.string.feature_live_view_channels),
             selected = view == DirectView.Channels,
             onClick = { onSelectView(DirectView.Channels) },
         )
-        CategoryChip(
+        ViewTab(
             label = stringResource(R.string.feature_live_view_guide),
             selected = view == DirectView.Guide,
             onClick = { onSelectView(DirectView.Guide) },
         )
     }
+}
+
+/**
+ * `.tab` of the prototype: the open view on a raised surface, the focused one the
+ * light fill (S19-01).
+ */
+@Composable
+private fun ViewTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
+        color = when {
+            focused -> LumoTvFocusColors.Content
+            selected -> LumoColors.OnDark
+            else -> LumoColors.OnDarkMuted
+        },
+        maxLines = 1,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .lumoTvControlFocus(
+                focused,
+                shape = LumoTvShapes.pill,
+                rest = if (selected) LumoColors.SurfaceRaised else Color.Transparent,
+                scale = LumoFocus.ControlScale,
+            )
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
 }
 
 /**
@@ -714,211 +823,6 @@ private fun TvEmptySearch(query: String, onClear: () -> Unit, onAll: () -> Unit)
     )
 }
 
-/**
- * The scrolling category column (S9-04-03).
- *
- * `Toutes` first and the state the screen opens on, then `Repris` in second
- * position — only when something was watched, and never a chip that filters
- * onto nothing — then the account's groups that hold something, then the
- * source's categories. It is the phone's strip laid vertically; a column rather
- * than a strip because a television has the height for one and the width for
- * four readable cards, and the two do not fit side by side any other way.
- */
-@Composable
-private fun FiltersColumn(
-    groups: List<FavoriteGroup>,
-    categories: List<Category>,
-    filter: CatalogueFilter,
-    hasRecent: Boolean,
-    onSelectCategory: (String?) -> Unit,
-    onSelectGroup: (String) -> Unit,
-    onSelectRecent: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyColumn(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
-        contentPadding = PaddingValues(LumoTvSpacing.xs),
-    ) {
-        item(key = "all") {
-            CategoryChip(
-                label = stringResource(R.string.feature_live_all_categories),
-                selected = filter is CatalogueFilter.All,
-                onClick = { onSelectCategory(null) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (hasRecent) {
-            item(key = "recent") {
-                CategoryChip(
-                    label = stringResource(R.string.feature_live_recent),
-                    selected = filter is CatalogueFilter.Recent,
-                    onClick = onSelectRecent,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        items(groups, key = { "group-" + it.id }) { group ->
-            CategoryChip(
-                label = group.displayName(),
-                selected = (filter as? CatalogueFilter.Group)?.id == group.id,
-                onClick = { onSelectGroup(group.id) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        // The two blocks were separated by an interval and not a label on the
-        // strip; a column keeps the same, with a gap in place of a heading line.
-        if (groups.isNotEmpty() && categories.isNotEmpty()) {
-            item(key = "gap") { Spacer(modifier = Modifier.height(LumoTvSpacing.md)) }
-        }
-        items(categories, key = { "category-" + it.id }) { category ->
-            CategoryChip(
-                label = category.channelCount
-                    ?.let { stringResource(R.string.feature_live_category_count, category.name, it) }
-                    ?: category.name,
-                selected = (filter as? CatalogueFilter.Category)?.id == category.id,
-                onClick = { onSelectCategory(category.id) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-/**
- * A chip is selected or focused, and the two are drawn apart: selection is the
- * light pill of the canvas (`Toutes`), focus is the shared outline. Neither is
- * a cyan fill.
- */
-@Composable
-private fun CategoryChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        // The prototype's `.cat`: the open category is cyan ink on a raised
-        // surface, the focused one the light fill with dark ink (S18-02).
-        color = when {
-            focused -> LumoTvFocusColors.Content
-            selected -> LumoColors.Accent
-            else -> LumoColors.OnDarkMuted
-        },
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-            .onFocusChanged { focused = it.isFocused }
-            .lumoTvControlFocus(
-                focused,
-                shape = LumoTvShapes.pill,
-                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
-                scale = LumoFocus.ControlScale,
-            )
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
-    )
-}
-
-/**
- * One cell of the grid, as the canvas draws it: the name, the number under it
- * in a monospaced face, and the programme on air under that when the guide has
- * one (S7-04). The logo lives in the panel — at four columns a card is read by
- * its name, and a logo that small is a smudge.
- *
- * A null card is a window Paging has not loaded yet: drawn at full size so the
- * grid keeps its shape, and **not focusable** — `combinedClickable` is disabled
- * on it, so the D-pad never stops on a card with no channel behind it (S9-04-03).
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun ChannelCard(
-    channel: Channel?,
-    onAir: EpgProgramme?,
-    favorited: Boolean,
-    onPlay: (channelId: String, name: String?) -> Unit,
-    onFavorite: (Channel) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(CARD_HEIGHT)
-            .onFocusChanged { focused = it.isFocused }
-            // What the grid's line of text used to say, now in the strip (S18-04).
-            .tvKeyHints(
-                listOf(
-                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch)),
-                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_favourite_groups)),
-                    TvKeyHint("◀", stringResource(DesignR.string.lumo_tv_hint_categories)),
-                    TvKeyHint("▲", stringResource(DesignR.string.lumo_tv_hint_search_views)),
-                ),
-            )
-            .lumoTvFocus(focused)
-            .clip(LumoTvShapes.medium)
-            .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
-            .combinedClickable(
-                enabled = channel != null,
-                interactionSource = interactionSource,
-                indication = null,
-                onLongClick = { channel?.let(onFavorite) },
-                onLongClickLabel = stringResource(R.string.feature_live_tv_favorite_hint),
-            ) { channel?.let { onPlay(it.id, it.name) } }
-            .padding(LumoTvSpacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs, Alignment.CenterVertically),
-    ) {
-        // Smaller than body, and two lines: the canvas names its channels in
-        // nine characters, real playlists in twenty-five.
-        Text(
-            text = channel?.name.orEmpty(),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp, lineHeight = 14.sp),
-            color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            channel?.number?.let { number ->
-                Text(
-                    text = "%03d".format(number),
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                    color = if (focused) LumoColors.Accent else LumoColors.OnDarkMuted,
-                )
-            }
-            if (favorited) {
-                Text(
-                    text = "♥",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = LumoColors.Accent,
-                )
-            }
-        }
-        // Nothing under a card without a guide (S7-03): the line is absent,
-        // not blank, and the card is a little shorter on the inside.
-        onAir?.let { programme ->
-            Text(
-                text = programme.title,
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 @Composable
 private fun Message(title: String, body: String) {
     Column(
@@ -942,23 +846,6 @@ private fun Message(title: String, body: String) {
 private fun Centered(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
-
-// Four columns, as the canvas: three metres away a name is still readable at
-// this width on a 1080p panel, and a fifth column would not be.
-private const val GRID_COLUMNS = 4
-
-/** Two lines of name, the number, and one line of programme (S7-04). Two rows still fit a 1080p panel. */
-private val CARD_HEIGHT = 70.dp
-
-/**
- * The category column's width.
- *
- * Wide enough for a category name and its count at three metres, narrow enough
- * to leave the grid its four readable columns beside the rail — the arithmetic
- * the screen's documentation lays out. It is a fixed width and not a share:
- * a category name does not grow with the panel.
- */
-private val FILTER_COLUMN_WIDTH = FILTER_COLUMN_WIDTH_DP.dp
 
 /** The source notice of the Direct, wherever [LiveTvScreen] places it. */
 @Composable

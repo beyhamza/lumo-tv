@@ -122,6 +122,17 @@ suit le prototype : contenu → rail sur la destination active → Accueil → d
 l'appelle en tête (`TvTopLevelBackHandler`), pour que ses propres retours passent
 avant ; la règle elle-même est une fonction pure de la coquille (`tvBack`).
 
+**Direct en trois colonnes (S19-01).** Catégories (150 dp), liste (320 dp), aperçu
+(le reste), en `LiveChannelsTv.kt`. Une catégorie (`.cat`, 31 dp) : ouverte en
+cyan avec la barre de marque, nombre en mono. Une chaîne (`.ch`, 48 dp) : numéro en
+mono, logo 30 dp — ou une pastille générée (initiales, teinte tirée du nom) quand
+`logo_url` manque ou ne charge pas —, nom, ★ violet pour un favori, programme en
+cours et sa barre, sinon « Pas de programme annoncé ». L'aperçu : cadre 16:9 (logo,
+ou « Hors ligne : pas d'aperçu »), numéro · nom · catégorie · qualité, titre en
+cours, créneau, barre et minutes restantes, résumé sur trois lignes, deux
+programmes suivants. Hors ligne, les lignes passent à 45 % d'opacité. Les onglets
+Chaînes / Guide / Depuis l'appareil prennent la pastille `.tab` du prototype.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |
