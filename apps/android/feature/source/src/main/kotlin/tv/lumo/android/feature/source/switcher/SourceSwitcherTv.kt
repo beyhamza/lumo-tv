@@ -58,6 +58,8 @@ import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.feature.source.R
 
 /**
@@ -199,6 +201,7 @@ private fun ActiveSource(
         Modifier
             .focusRequester(trigger)
             .onFocusChanged { focused = it.isFocused }
+            .tvKeyHints(listOf(tvOkHint(change)))
             .lumoTvControlFocus(
                 focused,
                 shape = ROW_SHAPE,

@@ -58,6 +58,7 @@ import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.UnavailableKind
 import tv.lumo.android.core.data.wording
+import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
@@ -68,6 +69,9 @@ import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
+import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.home.navigation.HomeActions
 
@@ -612,13 +616,6 @@ private fun ContinueRail(
             verticalAlignment = Alignment.Bottom,
         ) {
             RailTitle(stringResource(R.string.feature_home_continue))
-            // The long press is the only gesture on this screen nothing draws, so
-            // it is written down where it applies.
-            Text(
-                text = stringResource(R.string.feature_home_tv_details_hint),
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
-            )
         }
 
         LazyRow(
@@ -662,6 +659,14 @@ private fun ContinueCard(
                 focused = it.isFocused
                 cards.onFocusChanged(view.key, it.isFocused)
             }
+            // The long press is the only gesture on this screen nothing draws, so
+            // the strip names it while a Continue card has the focus (S18-04).
+            .tvKeyHints(
+                listOf(
+                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_resume)),
+                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_details_remove)),
+                ),
+            )
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Ink)
@@ -820,6 +825,7 @@ private fun ChannelCard(
                 focused = it.isFocused
                 cards.onFocusChanged(key, it.isFocused)
             }
+            .tvKeyHints(listOf(tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch))))
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)

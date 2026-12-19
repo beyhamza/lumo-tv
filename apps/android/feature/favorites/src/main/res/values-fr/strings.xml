@@ -89,7 +89,6 @@
     <string name="feature_favorites_offline">Vous êtes hors ligne. Vos favoris restent consultables, mais ne peuvent pas être modifiés avant le retour de la connexion.</string>
     <string name="feature_favorites_write_failed">Cette modification n\'a pas pu être enregistrée. La liste montre vos favoris tels qu\'ils sont.</string>
     <string name="feature_favorites_dismiss">OK</string>
-    <string name="feature_favorites_tv_hint">Maintenez OK sur une chaîne ou un groupe pour plus d\'options.</string>
 
     <!-- S11-05 : les favoris dont la chaîne n'a pas pu être résolue restent listés. -->
     <string name="feature_favorites_details_unavailable">Détails indisponibles</string>

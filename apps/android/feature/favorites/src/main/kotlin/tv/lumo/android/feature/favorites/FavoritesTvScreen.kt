@@ -68,6 +68,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tv.lumo.android.core.data.model.Channel
 import tv.lumo.android.core.data.model.FavoriteChannel
 import tv.lumo.android.core.data.model.FavoriteGroup
+import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.theme.LumoColors
@@ -76,6 +77,9 @@ import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -268,11 +272,6 @@ internal fun FavoritesTvContent(
                         Text(
                             text = state.selectedGroup?.displayName() ?: stringResource(R.string.feature_favorites_all),
                             style = MaterialTheme.typography.titleLarge,
-                            color = LumoColors.OnDarkMuted,
-                        )
-                        Text(
-                            text = stringResource(R.string.feature_favorites_tv_hint),
-                            style = MaterialTheme.typography.bodyMedium,
                             color = LumoColors.OnDarkMuted,
                         )
                         if (favorites.isEmpty()) {
@@ -612,6 +611,12 @@ private fun GroupItem(
                 if (blockDown) down = FocusRequester.Cancel
             }
             .onFocusChanged { focused = it.isFocused }
+            .tvKeyHints(
+                listOfNotNull(
+                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_open)),
+                    onLongClick?.let { tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_options)) },
+                ),
+            )
             .lumoTvControlFocus(
                 focused,
                 shape = LumoTvShapes.small,
@@ -708,6 +713,12 @@ private fun ChannelCard(
                 leftTarget?.let { left = it() }
             }
             .onFocusChanged { focused = it.isFocused }
+            .tvKeyHints(
+                listOf(
+                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch)),
+                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_options)),
+                ),
+            )
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)

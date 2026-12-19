@@ -61,6 +61,11 @@ avec une barre dégradée à gauche ; l'élément focalisé a le fond clair des 
 `RIGHT` revient sur l'élément du contenu qu'on a quitté (`focusRestorer` de la
 coquille), quelle que soit l'entrée du rail d'où l'on part.
 
+**Aide des touches (S18-04).** La bande en bas à droite dit ce que font les touches
+sur l'élément focalisé ; elle n'est jamais une cible. Un élément qui a un geste que
+l'écran ne dessine pas (« Maintenir OK ») le publie avec `Modifier.tvKeyHints`, posé
+sur la cible elle-même. Les lignes d'aide en texte des écrans ont disparu.
+
 Ordre depuis S18-03 : **Rechercher · Accueil · Direct · Films · Séries · Ma
 bibliothèque · Ma liste**, puis **Réglages** et la source au pied. « Ma liste »
 quitte le rail avec S18-05. Depuis S8-04 l'application s'ouvre sur Accueil. `BACK`

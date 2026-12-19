@@ -99,6 +99,14 @@ d'opacité (`base`). La destination active est en encre cyan avec une barre de 2
 au dégradé de marque (`LumoBrush.BrandVertical`) ; c'est l'un des trois usages que
 la charte autorise au dégradé.
 
+**Aide des touches et horloge (S18-04).** En bas à droite de chaque écran de
+navigation, une pastille sombre (encre à 88 %) liste les touches utiles et ce
+qu'elles font : la touche sur une pastille cerclée, son effet en texte secondaire.
+Elle suit l'élément sous le focus (`Modifier.tvKeyHints`) et retombe sur « OK
+Ouvrir · Retour Revenir ». L'horloge, en haut à droite, est en chasse fixe 13 sp,
+au format de l'appareil. Ni l'une ni l'autre ne prend le focus, et aucune ne
+s'affiche sur un lecteur.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

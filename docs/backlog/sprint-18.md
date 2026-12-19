@@ -24,20 +24,28 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   (120 / 260 ms, courbe du prototype). Vu sur émulateur hors ligne : menu, boutons, catégories du Direct, réglages.
   Reste (recette groupée 0.5.0) : grilles Films et Séries, fiches et guide non vus (API locale éteinte) ; non
   vérifié sur appareil
-- [ ] S18-03 — menu latéral repliable à icônes — 75 % : rail posé sur le bord gauche du contenu, 100 dp au repos
+- [ ] S18-03 — menu latéral repliable à icônes — 85 %, **en recette** (livré sur `dev` le 18/12/2026, PR #100) : rail posé sur le bord gauche du contenu, 100 dp au repos
   (logo et icônes au trait `LumoTvIcons`), ouvert à 260 dp au focus par-dessus le contenu (libellés, contenu
   assombri à 45 %, durée `base`) ; destination active en encre cyan avec la barre dégradée ; ordre Rechercher,
   Accueil, Direct, Films, Séries, Ma bibliothèque, Ma liste, puis Réglages au pied et la source (anneau au repos,
   nom et « Changer de source » une fois ouvert) ; ▲ ▼ ne changent pas l'écran, OK ouvre, ▶ revient sur le dernier
   élément quitté (`focusRestorer`). Tests, lint et build verts. Vu sur émulateur hors ligne : rail fermé et ouvert,
   ▲ ▼ sans changement d'écran, ▶ de retour sur la carte quittée, OK sur Direct. Reste : « Ma liste » quitte le rail
-  avec S18-05 ; Films et Séries masqués sans VOD, contraire à la règle US-13 en vigueur (à trancher) ; pied du rail
-  (source) non vu, l'API locale est éteinte ; non vérifié sur appareil
-- [ ] S18-04 — aide des touches et horloge — 0 %
-- [ ] S18-05 — accueil avec zone d'aperçu — 0 %
+  avec S18-05, **reporté nommément** dans S18-05 (les deux se livrent ensemble) ; Films et Séries masqués sans VOD,
+  contraire à la règle US-13 en vigueur (**décision de Hamza à prendre**) ; pied du rail (source) non vu, l'API
+  locale est éteinte ; non vérifié sur appareil
+- [ ] S18-04 — aide des touches et horloge — 80 % : bande d'aide en bas à droite (`LumoTvKeyHints`) qui suit
+  l'élément sous le focus (`Modifier.tvKeyHints`), défaut « OK Ouvrir · Retour Revenir » ; horloge en haut à droite
+  au format de l'appareil, redessinée à la minute (`LumoTvClock`) ; toutes deux sur les écrans de navigation, aucune
+  sur les lecteurs. Aides posées sur le rail, la source, les cartes Continuer et chaînes de l'accueil, les cartes du
+  Direct, les groupes et chaînes de Ma bibliothèque ; les trois lignes d'aide en texte (Accueil, Direct, Ma
+  bibliothèque) supprimées. Les aides décrivent les touches d'aujourd'hui (« Maintenir OK »), pas la touche Menu que
+  S18-05 apporte. Tests, lint et build verts. Vu sur émulateur hors ligne : accueil, rail, Direct, lecteur sans aide
+  ni horloge. Reste : Films, Séries, fiches et Réglages non vus (API locale éteinte) ; non vérifié sur appareil
+- [ ] S18-05 — accueil avec zone d'aperçu — 0 % (reprend « Ma liste » hors du rail, de S18-03)
 - [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
 
-**Avancement global ≈ 45 %** : cadrage fait, échelle TV (S18-01) et focus (S18-02) livrés sur `dev`, en recette ; menu repliable (S18-03) en PR.
+**Avancement global ≈ 55 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02) et menu repliable (S18-03) livrés sur `dev`, en recette ; aide des touches et horloge (S18-04) en PR.
 
 ## Objectif
 

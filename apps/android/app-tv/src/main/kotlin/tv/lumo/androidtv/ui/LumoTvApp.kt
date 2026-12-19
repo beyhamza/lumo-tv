@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,11 @@ import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
+import tv.lumo.android.core.designsystem.tv.LocalTvKeyHints
+import tv.lumo.android.core.designsystem.tv.LumoTvClock
+import tv.lumo.android.core.designsystem.tv.LumoTvKeyHints
+import tv.lumo.android.core.designsystem.tv.TvKeyHintsState
+import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.source.SourceDestination
@@ -98,57 +104,79 @@ fun LumoTvApp(
         label = "contentAlpha",
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(LumoColors.Ink),
-    ) {
-        // The content starts where the shut rail ends and never moves: the open
-        // rail is drawn over it. `focusRestorer` is the prototype's `RIGHT` from
-        // the rail: back on the card the remote left, not on whichever one is
-        // level with the rail entry.
+    // The key hints follow the focus: each focused element publishes its own
+    // (S18-04), and the strip falls back to "OK Open · Back Go back".
+    val keyHints = remember { TvKeyHintsState() }
+
+    CompositionLocalProvider(LocalTvKeyHints provides keyHints) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = if (showRail) LumoTvRailCollapsedWidth else 0.dp)
-                .graphicsLayer { alpha = contentAlpha }
-                .focusRestorer(),
+                .background(LumoColors.Ink),
         ) {
-            key(startRoute) {
-                LumoTvNavHost(
-                    navController = navController,
-                    startDestination = startRoute,
-                    modifier = Modifier.fillMaxSize(),
+            // The content starts where the shut rail ends and never moves: the open
+            // rail is drawn over it. `focusRestorer` is the prototype's `RIGHT` from
+            // the rail: back on the card the remote left, not on whichever one is
+            // level with the rail entry.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = if (showRail) LumoTvRailCollapsedWidth else 0.dp)
+                    .graphicsLayer { alpha = contentAlpha }
+                    .focusRestorer(),
+            ) {
+                key(startRoute) {
+                    LumoTvNavHost(
+                        navController = navController,
+                        startDestination = startRoute,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+
+            if (showRail) {
+                LumoTvNavRail(
+                    destinations = TvDestinations - TvRailFoot.toSet(),
+                    footDestinations = TvRailFoot,
+                    selectedRoute = currentRoute,
+                    onSelect = { navController.switchTopLevelTo(it) },
+                    icon = ::tvRailIcon,
+                    onExpandedChange = { railOpen = it },
+                    // The source being browsed, at the foot of the rail (US-018).
+                    // Inside the rail rather than beside it, so it opens no focus
+                    // zone of its own: `DOWN` past the last entry reaches it, `RIGHT`
+                    // leaves for the content. Written in `feature:source`; the shell
+                    // only places it and owns what a change of source does to the
+                    // back stack.
+                    footer = { expanded ->
+                        SourceSwitcherTv(
+                            expanded = expanded,
+                            onSwitched = { navController.leaveDetailOfPreviousSource() },
+                            onLastSourceLost = { navController.switchTopLevelTo(SourceDestination) },
+                            // "My sources" (US-024): choose and refresh, and where
+                            // the rest is done. It left the rail with US-017 and is
+                            // reached from here and from Settings.
+                            onOpenSources = { navController.switchTopLevelTo(SourceDestination) },
+                        )
+                    },
+                )
+
+                // The clock and the key hints of the prototype, on every navigation
+                // screen and on none of the players: the rail's rule, for the same
+                // reason (US-10). Neither takes the focus.
+                LumoTvClock(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .tvOverscanEdges(top = true, end = true),
+                )
+                LumoTvKeyHints(
+                    state = keyHints,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .tvOverscanEdges(end = true)
+                        .padding(bottom = HINTS_BOTTOM),
                 )
             }
-        }
-
-        if (showRail) {
-            LumoTvNavRail(
-                destinations = TvDestinations - TvRailFoot.toSet(),
-                footDestinations = TvRailFoot,
-                selectedRoute = currentRoute,
-                onSelect = { navController.switchTopLevelTo(it) },
-                icon = ::tvRailIcon,
-                onExpandedChange = { railOpen = it },
-                // The source being browsed, at the foot of the rail (US-018).
-                // Inside the rail rather than beside it, so it opens no focus
-                // zone of its own: `DOWN` past the last entry reaches it, `RIGHT`
-                // leaves for the content. Written in `feature:source`; the shell
-                // only places it and owns what a change of source does to the
-                // back stack.
-                footer = { expanded ->
-                    SourceSwitcherTv(
-                        expanded = expanded,
-                        onSwitched = { navController.leaveDetailOfPreviousSource() },
-                        onLastSourceLost = { navController.switchTopLevelTo(SourceDestination) },
-                        // "My sources" (US-024): choose and refresh, and where
-                        // the rest is done. It left the rail with US-017 and is
-                        // reached from here and from Settings.
-                        onOpenSources = { navController.switchTopLevelTo(SourceDestination) },
-                    )
-                },
-            )
         }
     }
 }
@@ -193,6 +221,9 @@ private fun Splash() {
  * the panel, and what it feeds is the decision of whether a rail of focus targets
  * sits down the left of somebody's film.
  */
+/** `.hints { bottom: 26px }` in the prototype, halved: inside the overscan, on purpose — it is a hint, not a target. */
+private val HINTS_BOTTOM = 13.dp
+
 /** `.rail.is-open ~ .screen { opacity: .45 }` in the prototype. */
 private const val DIMMED_CONTENT_ALPHA = 0.45f
 

@@ -18,4 +18,18 @@
     <string name="lumo_watchlist_rejected">Your list could not be changed.</string>
     <string name="lumo_watchlist_check_failed">Couldn\'t check your list.</string>
     <string name="lumo_watchlist_retry">Retry</string>
+    <!-- TV key hints, bottom right of every navigation screen (S18-04). Keys are printed on a chip. -->
+    <string name="lumo_tv_key_back">Back</string>
+    <string name="lumo_tv_key_hold_ok">Hold OK</string>
+    <string name="lumo_tv_hint_open">Open</string>
+    <string name="lumo_tv_hint_go_back">Go back</string>
+    <string name="lumo_tv_hint_choose">Choose</string>
+    <string name="lumo_tv_hint_to_content">Back to the content</string>
+    <string name="lumo_tv_hint_watch">Watch</string>
+    <string name="lumo_tv_hint_resume">Resume</string>
+    <string name="lumo_tv_hint_options">Options</string>
+    <string name="lumo_tv_hint_details_remove">Details or remove</string>
+    <string name="lumo_tv_hint_favourite_groups">Favourite groups</string>
+    <string name="lumo_tv_hint_categories">Categories</string>
+    <string name="lumo_tv_hint_search_views">Search and views</string>
 </resources>

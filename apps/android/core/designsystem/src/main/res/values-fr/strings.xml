@@ -12,4 +12,18 @@
     <string name="lumo_watchlist_rejected">Votre liste n\'a pas pu être modifiée.</string>
     <string name="lumo_watchlist_check_failed">Impossible de vérifier votre liste.</string>
     <string name="lumo_watchlist_retry">Réessayer</string>
+    <!-- Aide des touches TV, en bas à droite des écrans de navigation (S18-04). Les touches sont dessinées sur une pastille. -->
+    <string name="lumo_tv_key_back">Retour</string>
+    <string name="lumo_tv_key_hold_ok">Maintenir OK</string>
+    <string name="lumo_tv_hint_open">Ouvrir</string>
+    <string name="lumo_tv_hint_go_back">Revenir</string>
+    <string name="lumo_tv_hint_choose">Choisir</string>
+    <string name="lumo_tv_hint_to_content">Revenir au contenu</string>
+    <string name="lumo_tv_hint_watch">Regarder</string>
+    <string name="lumo_tv_hint_resume">Reprendre</string>
+    <string name="lumo_tv_hint_options">Options</string>
+    <string name="lumo_tv_hint_details_remove">Détails ou retirer</string>
+    <string name="lumo_tv_hint_favourite_groups">Groupes de favoris</string>
+    <string name="lumo_tv_hint_categories">Catégories</string>
+    <string name="lumo_tv_hint_search_views">Recherche et vues</string>
 </resources>
