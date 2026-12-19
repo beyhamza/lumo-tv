@@ -75,6 +75,7 @@ import tv.lumo.android.core.data.model.DataOrigin
 import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.data.wording
+import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoFavoriteGroupChoice
 import tv.lumo.android.core.designsystem.component.LumoTvFavoriteGroupSheet
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
@@ -86,8 +87,12 @@ import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.TvKeyHint
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
+import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -571,11 +576,6 @@ private fun Browsing(
             }
         }
 
-        Text(
-            text = stringResource(R.string.feature_live_tv_grid_hints),
-            style = MaterialTheme.typography.labelLarge,
-            color = LumoColors.OnDarkMuted,
-        )
     }
 
     // The programme sheet (S9-06-01) rides over the guide as a side panel, so
@@ -852,6 +852,15 @@ private fun ChannelCard(
             .fillMaxWidth()
             .height(CARD_HEIGHT)
             .onFocusChanged { focused = it.isFocused }
+            // What the grid's line of text used to say, now in the strip (S18-04).
+            .tvKeyHints(
+                listOf(
+                    tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch)),
+                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_favourite_groups)),
+                    TvKeyHint("◀", stringResource(DesignR.string.lumo_tv_hint_categories)),
+                    TvKeyHint("▲", stringResource(DesignR.string.lumo_tv_hint_search_views)),
+                ),
+            )
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)

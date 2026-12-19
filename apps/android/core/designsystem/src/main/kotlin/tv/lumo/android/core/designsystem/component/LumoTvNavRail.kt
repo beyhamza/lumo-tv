@@ -51,12 +51,16 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import tv.lumo.android.core.common.navigation.LumoDestination
+import tv.lumo.android.core.designsystem.R
 import tv.lumo.android.core.designsystem.theme.LumoBrush
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoMotion
 import tv.lumo.android.core.designsystem.theme.LumoTypeScale
 import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
+import tv.lumo.android.core.designsystem.tv.TvKeyHint
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
@@ -236,6 +240,11 @@ private fun LumoTvNavRailItem(
 ) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
+    val hints = listOf(
+        TvKeyHint("▲▼", stringResource(R.string.lumo_tv_hint_choose)),
+        tvOkHint(stringResource(R.string.lumo_tv_hint_open)),
+        TvKeyHint("▶", stringResource(R.string.lumo_tv_hint_to_content)),
+    )
 
     // Focus is the light fill and dark ink; selection is cyan ink and the brand
     // bar. Never a cyan fill: the charter keeps the accent out of backgrounds.
@@ -256,6 +265,7 @@ private fun LumoTvNavRailItem(
             .height(ENTRY_HEIGHT)
             .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
+            .tvKeyHints(hints)
             .lumoTvControlFocus(
                 focused,
                 shape = ENTRY_SHAPE,

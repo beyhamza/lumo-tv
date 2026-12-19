@@ -155,11 +155,8 @@ class GuideInitialErrorTvTest {
                     content()
                 }
             }
-
-            TvText(
-                text = context.getString(FeatureLiveR.string.feature_live_tv_grid_hints),
-                style = TvMaterialTheme.typography.labelLarge,
-            )
+            // No line of key hints under the grid any more: since S18-04 they are
+            // in the shell's strip, drawn over the content.
         }
     }
 
