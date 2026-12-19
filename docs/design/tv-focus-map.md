@@ -258,6 +258,43 @@ des culs-de-sac qui apparaissent et disparaissent au défilement.
 
 ---
 
+## Guide des programmes (`GuideGridTv`) — restylé en S19-03
+
+**Focus à l'arrivée : la case de la 1re chaîne à l'heure de référence** — maintenant
+pour aujourd'hui, **20 h** pour un autre jour (le prototype ouvre la soirée), le
+début du jour s'il finit avant. La grille s'ouvre sur la demi-heure qui précède,
+pour que la ligne cyan et la progression du programme en cours soient visibles.
+Au retour du lecteur ou de la fiche, la case qu'on avait (GD-09).
+
+De haut en bas : onglets **Chaînes / Guide des programmes**, puis une barre — jours
+(Hier, Aujourd'hui, Demain, les jours suivants, **Maintenant**) à gauche, pastille de
+catégorie à droite —, la zone d'information de la case sous le focus, la grille.
+
+| Depuis | UP | DOWN | LEFT | RIGHT | OK |
+|---|---|---|---|---|---|
+| Case de la grille | case au-dessus ; **depuis la 1re chaîne, le jour ouvert** | case en dessous | case précédente, ou fenêtre précédente | case suivante, ou fenêtre suivante | ouvre la fiche (S19-05 la restyle) ; chaîne sans guide : la lance |
+| Jour, Maintenant | onglets | **la case retenue** | pastille à gauche | pastille à droite | ouvre ce jour ; Maintenant : aujourd'hui, à l'heure actuelle |
+| Pastille de catégorie | onglets | la case retenue | dernier jour | bord | ouvre « Catégorie » |
+| Catégorie (couche modale) | entrée au-dessus | entrée en dessous | — | — | filtre et ferme ; `BACK` ferme sans rien changer |
+
+Les déplacements dans la grille sont ceux de `GuideFocus.kt` (0.2.0,
+`docs/design/0.2.0/guide-interactions.md`), inchangés.
+
+**Choisir un jour ou une catégorie laisse le focus sur la barre**, comme le
+prototype : on peut parcourir les jours avec ◀ ▶ et voir la grille changer. La case
+retenue n'est plus éclairée tant que le focus est sur la barre, pour qu'il n'y ait
+jamais deux contrôles allumés ; ▼ la retrouve.
+
+**Le filtre de catégorie est celui de la vue Chaînes** : en choisir un dans l'une le
+choisit dans l'autre. **Pas de champ de recherche dans le Guide** tant qu'aucune
+recherche n'est en cours ; une recherche commencée dans Chaînes reste affichée, et
+s'efface. « Voir les chaînes » a quitté la barre : l'onglet Chaînes fait la même chose.
+
+**Une chaîne sans guide a une seule case**, qui dit qu'elle n'annonce pas ses
+programmes ; `OK` la lance (hors ligne, explique).
+
+---
+
 ## Groupes de favoris (`LumoTvFavoriteGroupSheet`) — couche modale
 
 Livrée par `S4-07`. Ouverte par un **appui long sur `OK`** depuis une carte de la

@@ -201,7 +201,7 @@ internal fun LiveCategoryColumn(
 }
 
 @Composable
-private fun LiveCategory.label(): String = when (this) {
+internal fun LiveCategory.label(): String = when (this) {
     is LiveCategory.Favorites -> group.displayName()
     is LiveCategory.Recent -> stringResource(R.string.feature_live_recent)
     is LiveCategory.All -> stringResource(R.string.feature_live_all_channels_category)

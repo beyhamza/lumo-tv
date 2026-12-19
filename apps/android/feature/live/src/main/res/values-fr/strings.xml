@@ -84,4 +84,17 @@
     <string name="feature_live_preview_left">reste %1$d min</string>
     <string name="feature_live_offline_play">Lumo est injoignable : cette chaîne ne peut pas être lancée. Elle le sera de nouveau dès le retour de la connexion.</string>
     <string name="feature_live_offline_play_ok">OK</string>
+    <string name="feature_live_view_guide_tv">Guide des programmes</string>
+    <string name="feature_live_guide_yesterday">Hier</string>
+    <string name="feature_live_guide_tomorrow">Demain</string>
+    <string name="feature_live_guide_category_pill">%1$s ▾</string>
+    <string name="feature_live_guide_category_title">Catégorie</string>
+    <string name="feature_live_guide_on_now_left">En cours · reste %1$s</string>
+    <string name="feature_live_guide_starts_in">Dans %1$s</string>
+    <string name="feature_live_guide_aired">Déjà diffusé</string>
+    <string name="feature_live_guide_no_programme">Pas de programme annoncé</string>
+    <string name="feature_live_guide_no_guide_watch">Cette chaîne n\'annonce pas ses programmes. OK pour la regarder.</string>
+    <string name="feature_live_duration_minutes">%1$d min</string>
+    <string name="feature_live_duration_hours">%1$d h</string>
+    <string name="feature_live_duration_hours_minutes">%1$d h %2$02d</string>
 </resources>

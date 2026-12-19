@@ -2,6 +2,7 @@ package tv.lumo.android.feature.live
 
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import tv.lumo.android.core.data.DirectView
 import tv.lumo.android.core.data.EpgDay
 import tv.lumo.android.core.data.model.EpgProgramme
@@ -440,8 +441,70 @@ internal fun guideHourColumnsWidthDp(
     return (screenWidthDp - filters - nameColumnDp).coerceAtLeast(0)
 }
 
-/** The guide's channel-name column, `GRID_NAME_WIDTH` in GuideGridTv. */
-internal const val GRID_NAME_WIDTH_DP: Int = 100
+/**
+ * Where the guide's hours start, `GRID_NAME_WIDTH` in GuideGridTv: the channel
+ * tile (logo, number, name) and the gap after it — the prototype's 340 + 12 px,
+ * halved (S19-03). 100 dp before, a name alone.
+ */
+internal const val GRID_NAME_WIDTH_DP: Int = 176
+
+/** The gap between the channel tile and the first cell. */
+internal const val GRID_CHANNEL_GAP_DP: Int = 6
+
+/**
+ * The instant a day opens on (S19-03): [now] when it is in [day]; on another
+ * day, its evening — [GUIDE_OTHER_DAY_HOUR] o'clock in [zone], as the prototype
+ * opens tomorrow at 20:00 — or the day's start if that hour does not exist in it.
+ */
+internal fun guideEntryReference(day: EpgDay, now: Instant, zone: ZoneId): Instant {
+    if (now >= day.from && now < day.to) return now
+    val evening = day.date.atTime(GUIDE_OTHER_DAY_HOUR, 0).atZone(zone).toInstant()
+    return if (evening >= day.from && evening < day.to) evening else day.from
+}
+
+/**
+ * Where the window starts when the grid opens on [reference] (S19-03): the half
+ * hour before the one [reference] is in, counted from the day's start so that it
+ * falls on an hour label — the prototype's `floor30(now) - 30 min`. The cyan line
+ * then sits a quarter of the way in, with what just started to its left.
+ */
+internal fun guideOpeningStart(reference: Instant, day: EpgDay): Instant {
+    val step = Duration.ofMinutes(30).toMillis()
+    val into = Duration.between(day.from, reference).toMillis().coerceAtLeast(0)
+    val start = day.from.plusMillis((into / step - 1) * step)
+    return maxOf(start, day.from)
+}
+
+/** The hour another day than today opens at. */
+internal const val GUIDE_OTHER_DAY_HOUR: Int = 20
+
+/** Where a programme stands against the clock, as the guide says it (S19-03). */
+internal sealed interface ProgrammeTiming {
+    /** On now, with what is left, rounded to the minute. */
+    data class OnNow(val leftMinutes: Long) : ProgrammeTiming
+
+    /** To come, and in how long. */
+    data class Upcoming(val inMinutes: Long) : ProgrammeTiming
+
+    /** Over. */
+    data object Aired : ProgrammeTiming
+}
+
+/** [programme] against [now]: start inclusive, end exclusive, as everywhere else. */
+internal fun programmeTimingOf(programme: EpgProgramme, now: Instant): ProgrammeTiming = when {
+    now.isBefore(programme.startsAt) -> ProgrammeTiming.Upcoming(roundedMinutes(now, programme.startsAt))
+    now.isBefore(programme.endsAt) -> ProgrammeTiming.OnNow(roundedMinutes(now, programme.endsAt))
+    else -> ProgrammeTiming.Aired
+}
+
+/** Hours and the minutes left over, for `45 min`, `2 h`, `1 h 30`. */
+internal fun guideDurationParts(minutes: Long): Pair<Long, Long> {
+    val total = minutes.coerceAtLeast(0)
+    return total / 60 to total % 60
+}
+
+private fun roundedMinutes(from: Instant, to: Instant): Long =
+    (Duration.between(from, to).toMillis() + 30_000) / 60_000
 
 /**
  * The channel-list filter column, `FILTER_COLUMN_WIDTH` in LiveTvScreen: the

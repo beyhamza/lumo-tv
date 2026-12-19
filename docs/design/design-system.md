@@ -140,6 +140,19 @@ une surface par chaîne figeait la liste jusqu'à une seconde (essai du 19/12/20
 à gauche (8 sp, encre à 70 %), pour qu'une image muette ne passe pas pour une image
 figée ; « Aperçu indisponible » quand le flux ne démarre pas.
 
+**Guide des programmes (S19-03).** Barre de pastilles (`.gday`, 27 dp, 10,5 sp) :
+jours et « Maintenant » à gauche, le jour ouvert teinté de cyan à 12 % ; pastille de
+catégorie « Toutes les chaînes ▾ » à droite, qui ouvre une couche « Catégorie »
+(430 dp, ✓ cyan et nombre en mono). Zone d'information fixe (84 dp) : numéro · chaîne
+· date en capitales, titre 17 sp, créneau en mono, durée, puis « En cours · reste … »
+en cyan, « Dans … » ou « Déjà diffusé », résumé sur deux lignes. Grille : chaîne
+170 dp (logo 24 dp, numéro en mono, nom), lignes de 36 dp espacées de 3 dp, heures
+toutes les 30 min avec un filet ; case 7 dp, relevée (`SurfaceRaised`) quand le
+programme est en cours, avec une barre de marque de 2 dp jusqu'à l'heure actuelle ;
+un programme passé est atténué, un programme coupé par le bord gauche perd ses
+coins gauches et garde son titre. **Ligne de l'heure** : 1,5 dp cyan et un point de
+6,5 dp sur l'en-tête.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |
