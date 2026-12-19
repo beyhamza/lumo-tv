@@ -142,6 +142,8 @@
     <string name="feature_live_all_channels_category">All channels</string>
     <string name="feature_live_no_programme">No programme listed</string>
     <string name="feature_live_preview_no_guide">This channel does not list its programmes.</string>
+    <string name="feature_live_preview_tag">Preview</string>
+    <string name="feature_live_preview_unavailable">Preview unavailable</string>
     <string name="feature_live_preview_offline">Offline: no preview</string>
     <string name="feature_live_preview_left">%1$d min left</string>
     <string name="feature_live_offline_play">Lumo cannot be reached, so this channel cannot start. It will be available again as soon as the connection is back.</string>

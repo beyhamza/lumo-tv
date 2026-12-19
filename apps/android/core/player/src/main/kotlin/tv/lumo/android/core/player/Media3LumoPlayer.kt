@@ -167,17 +167,19 @@ internal class Media3LumoPlayer @Inject constructor(
     /** What the last response was, to word a failure (S16B-10). Before [exoPlayer], which uses it. */
     private val lastResponse = LastResponse()
 
+    /** The stream on now was started as a preview (S19-02). See [stopPreview]. */
+    private var previewing: Boolean = false
+
+    private val audioAttributes = AudioAttributes.Builder()
+        .setUsage(C.USAGE_MEDIA)
+        .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+        .build()
+
     override val exoPlayer: ExoPlayer = ExoPlayer.Builder(context)
         .setMediaSourceFactory(mediaSourceFactory(context, lastResponse))
         .build()
         .apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-                    .build(),
-                /* handleAudioFocus = */ true,
-            )
+            setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             setWakeMode(C.WAKE_MODE_NETWORK)
             addListener(StateListener())
         }
@@ -201,6 +203,7 @@ internal class Media3LumoPlayer @Inject constructor(
         clearAudioSelection()
         clearOtherSelections()
         preferTracks(request.trackPreferences)
+        applyPreview(request.preview)
         _state.value = PlaybackState.Buffering
         _progress.value = PlaybackProgress(
             seek = if (request.isLive) SeekAvailability.LIVE else SeekAvailability.UNKNOWN,
@@ -375,7 +378,28 @@ internal class Media3LumoPlayer @Inject constructor(
 
     override fun takeWatched(): WatchedTime = watched.take()
 
+    override fun stopPreview() {
+        if (previewing) stop()
+    }
+
+    /**
+     * Sound, audio focus and picture size for a preview or for a real playback
+     * (S19-02), set on every [play] so that neither leaks into the other.
+     */
+    private fun applyPreview(preview: Boolean) {
+        previewing = preview
+        exoPlayer.volume = if (preview) 0f else 1f
+        exoPlayer.setAudioAttributes(audioAttributes, /* handleAudioFocus = */ !preview)
+        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+            .buildUpon()
+            .apply {
+                if (preview) setMaxVideoSize(PREVIEW_MAX_WIDTH, PREVIEW_MAX_HEIGHT) else clearVideoSizeConstraints()
+            }
+            .build()
+    }
+
     override fun stop() {
+        previewing = false
         stopTicker()
         watched.reset()
         exoPlayer.stop()
@@ -748,6 +772,10 @@ internal class Media3LumoPlayer @Inject constructor(
 
         /** Twice a second. See [startTicker]. */
         const val TICK_MILLIS = 500L
+
+        /** A preview's ceiling (S19-02): 480p, about four times the pixels it is drawn at. */
+        const val PREVIEW_MAX_WIDTH = 854
+        const val PREVIEW_MAX_HEIGHT = 480
     }
 }
 

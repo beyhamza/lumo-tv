@@ -78,6 +78,25 @@ class CastingLumoPlayerTest {
     }
 
     @Test
+    fun `a preview is never sent, and stopPreview leaves a real playback alone`() = runTest(UnconfinedTestDispatcher()) {
+        val (player, local, remote) = setUp()
+        remote.devicesAvailable.value = true
+        remote.connect()
+
+        player.play(film.copy(preview = true))
+        assertThat(remote.loads).isEmpty()
+        assertThat(local.calls).containsExactly("play")
+
+        player.stopPreview()
+        assertThat(local.calls).containsExactly("play", "stop").inOrder()
+
+        player.play(film)
+        local.calls.clear()
+        player.stopPreview()
+        assertThat(local.calls).isEmpty()
+    }
+
+    @Test
     fun `choosing a device stops the phone before the LOAD and resumes at the same position`() =
         runTest(UnconfinedTestDispatcher()) {
             val (player, local, remote) = setUp()

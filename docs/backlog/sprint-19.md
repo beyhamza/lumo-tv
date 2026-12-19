@@ -8,7 +8,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S19-01 — Direct en trois colonnes — 80 % : vue Chaînes en catégories (groupes de favoris, Récentes, Toutes
+- [ ] S19-01 — Direct en trois colonnes — 80 %, livré sur `dev` (#104), en recette : vue Chaînes en catégories (groupes de favoris, Récentes, Toutes
   les chaînes, catégories de la source, avec leur nombre), liste et aperçu (`LiveChannelsTv.kt`). Une catégorie
   filtre après 220 ms de focus ; `RIGHT` entre dans la liste sur sa 1re chaîne (pas dans le champ de recherche),
   `LEFT` revient sur la catégorie ouverte ; la chaîne sous le focus reste en 4e position ; pastille d'initiales sans
@@ -19,12 +19,23 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   pastilles et 4e position avec beaucoup de chaînes non vus (API locale éteinte) ; retour du lecteur après un
   zapping à revoir avec S19-04 ; grand titre « Direct » gardé alors que le prototype n'en a pas ; non vérifié sur
   appareil
-- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 0 %
+- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 50 % : l'aperçu démarre quand le focus reste 0,9 s sur
+  une chaîne de la liste et s'arrête dès qu'il la quitte, quand l'écran passe en arrière-plan, hors ligne, dans le
+  Guide ou sous la feuille des groupes (`LivePreview.kt`). Il passe par **le lecteur unique de l'application** :
+  pas de second décodeur ni de seconde connexion au fournisseur. En mode aperçu (`PlaybackRequest.preview`), le son
+  est coupé, le focus audio n'est pas pris, l'image est plafonnée à 480p et rien n'est envoyé à un Chromecast ;
+  `stopPreview` n'arrête qu'un aperçu, jamais la chaîne qu'on vient d'ouvrir. Étiquette « Aperçu » sur l'image,
+  « Aperçu indisponible » si le flux ne démarre pas. Tests (attente, arrêt, échec, jamais envoyé au Chromecast),
+  lint et build verts. Vu sur émulateur hors ligne : aucune demande de flux, « Hors ligne : pas d'aperçu ».
+  Reste : **l'essai de performance n'est pas fait** — il demande l'API et des flux joignables (le banc, ce qui
+  suppose `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`, décision de Hamza ; la source de test est bloquée par le DNS du FAI)
+  et une box d'entrée de gamme ; l'aperçu n'a donc jamais été vu jouer ; s'il échoue, on revient au logo seul
+  (une ligne à retirer dans `LiveTvScreen`) ; le réglage qui le coupe est en S21-03
 - [ ] S19-03 — guide des programmes restylé — 0 %
 - [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 0 %
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 16 %** : Direct en trois colonnes (S19-01) à 80 %, en PR.
+**Avancement global ≈ 26 %** : Direct en trois colonnes (S19-01) à 80 %, livré sur `dev`, en recette ; aperçu vidéo (S19-02) à 50 %, en PR, l'essai de performance reste à faire.
 
 ## Objectif
 

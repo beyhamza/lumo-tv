@@ -26,6 +26,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import tv.lumo.android.core.player.ui.LumoVideoSurface
+import tv.lumo.android.core.player.PlaybackState
+import tv.lumo.android.core.player.LumoPlayer
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -163,6 +170,7 @@ fun LiveTvScreen(
     requestedView: DirectView? = null,
     onRequestHandled: () -> Unit = {},
     viewModel: LiveViewModel = hiltViewModel(),
+    previewViewModel: LivePreviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channels = viewModel.channels.collectAsLazyPagingItems()
@@ -268,6 +276,8 @@ fun LiveTvScreen(
                 onAnchorChanged = viewModel::onGuideAnchorChanged,
                 returnedChannelId = returnedChannelId,
                 onReturnHandled = onReturnHandled,
+                preview = previewViewModel.preview,
+                player = previewViewModel.player,
             )
         }
 
@@ -314,6 +324,8 @@ private fun Browsing(
     onAnchorChanged: (GuideAnchor?) -> Unit,
     returnedChannelId: String?,
     onReturnHandled: () -> Unit,
+    preview: LivePreview,
+    player: LumoPlayer,
 ) {
     val focusTarget = remember { FocusRequester() }
     val gridState = rememberLazyListState()
@@ -327,6 +339,23 @@ private fun Browsing(
     val selectedCategory = remember { FocusRequester() }
     // Another category is another list: the preview starts again on its head.
     LaunchedEffect(state.filter, state.search) { previewChannel = null }
+    // The video preview (S19-02): for the channel under the focus, while the
+    // focus is in the list and the screen is on, never offline or in the Guide.
+    var listFocused by remember { mutableStateOf(false) }
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val previewTarget = previewChannel?.id?.takeIf {
+        listFocused &&
+            !offline &&
+            !explainOffline &&
+            state.view != DirectView.Guide &&
+            state.sheetChannel == null &&
+            lifecycle.isAtLeast(Lifecycle.State.STARTED)
+    }
+    LaunchedEffect(previewTarget) { preview.focus(previewTarget) }
+    DisposableEffect(preview) { onDispose { preview.stop() } }
+    val previewPlaying by preview.playing.collectAsState()
+    val previewUnavailable by preview.unavailable.collectAsState()
+    val playerState by preview.playerState.collectAsState()
     var focusIndex by remember { mutableIntStateOf(0) }
     // The row that carries the requester, by channel and read as state: a lazy
     // row keeps its composition when the list reorders, and a requester placed
@@ -597,7 +626,9 @@ private fun Browsing(
                         verticalArrangement = Arrangement.spacedBy(LIVE_ROW_GAP),
                         state = gridState,
                         contentPadding = PaddingValues(vertical = LumoTvSpacing.xs, horizontal = LumoTvSpacing.sm),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onFocusChanged { listFocused = it.hasFocus },
                     ) {
                         items(
                             count = channels.itemCount,
@@ -639,6 +670,13 @@ private fun Browsing(
                     upcoming = shown?.let { upcomingProgrammes(state.guideProgrammes[it.id].orEmpty(), now) }.orEmpty(),
                     now = now,
                     offline = offline,
+                    previewUnavailable = shown != null && previewUnavailable == shown.id,
+                    video = shown?.takeIf { it.id == previewPlaying }?.let {
+                        LivePreviewVideo(
+                            showing = playerState is PlaybackState.Playing,
+                            surface = { surfaceModifier -> LumoVideoSurface(player, surfaceModifier) },
+                        )
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),

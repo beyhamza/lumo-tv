@@ -273,6 +273,11 @@ class CastingLumoPlayer(
         resumeOffer.value = null
     }
 
+    override fun stopPreview() {
+        // A preview only ever plays here (see canCast): the remote has nothing to stop.
+        if (request?.preview == true) stop()
+    }
+
     override fun release() = local.release()
 
     // ---- CastControl --------------------------------------------------------
@@ -307,7 +312,7 @@ class CastingLumoPlayer(
     // ---- switching ----------------------------------------------------------
 
     private fun canCast(request: PlaybackRequest): Boolean =
-        remote != null && remote.supported.value && sessionConnected && !request.needsUserAgent
+        remote != null && remote.supported.value && sessionConnected && !request.needsUserAgent && !request.preview
 
     private fun onSession(session: RemoteSession) {
         val connected = session is RemoteSession.Connected
