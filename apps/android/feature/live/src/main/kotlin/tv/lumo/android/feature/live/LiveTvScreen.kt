@@ -356,6 +356,9 @@ private fun Browsing(
     val previewPlaying by preview.playing.collectAsState()
     val previewUnavailable by preview.unavailable.collectAsState()
     val playerState by preview.playerState.collectAsState()
+    val previewSurface: @Composable (Modifier) -> Unit = remember(player) {
+        { surfaceModifier -> LumoVideoSurface(player, surfaceModifier) }
+    }
     var focusIndex by remember { mutableIntStateOf(0) }
     // The row that carries the requester, by channel and read as state: a lazy
     // row keeps its composition when the list reorders, and a requester placed
@@ -671,12 +674,15 @@ private fun Browsing(
                     now = now,
                     offline = offline,
                     previewUnavailable = shown != null && previewUnavailable == shown.id,
-                    video = shown?.takeIf { it.id == previewPlaying }?.let {
-                        LivePreviewVideo(
-                            showing = playerState is PlaybackState.Playing,
-                            surface = { surfaceModifier -> LumoVideoSurface(player, surfaceModifier) },
-                        )
-                    },
+                    // One surface for as long as the Direct is on screen, not one per
+                    // channel: Media3 holds the main thread until the decoder lets
+                    // go of a surface being destroyed, and a surface per preview
+                    // froze the list for up to a second at each channel (S19-02,
+                    // measured on the emulator). The logo covers it in between.
+                    video = LivePreviewVideo(
+                        showing = shown != null && shown.id == previewPlaying && playerState is PlaybackState.Playing,
+                        surface = previewSurface,
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),

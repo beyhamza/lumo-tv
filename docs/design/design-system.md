@@ -134,8 +134,9 @@ programmes suivants. Hors ligne, les lignes passent à 45 % d'opacité. Les ongl
 Chaînes / Guide / Depuis l'appareil prennent la pastille `.tab` du prototype.
 
 **Aperçu vidéo (S19-02).** Le cadre 16:9 de l'aperçu montre la vidéo de la chaîne
-sous le focus, son coupé, après 0,9 s : la surface est posée sous le logo, qui
-s'efface (`LumoMotion.BaseMillis`) au premier rendu. Étiquette « Aperçu » en haut
+sous le focus, son coupé, après 0,9 s : **une seule surface** pour tout le Direct,
+posée sous le logo, qui s'efface (`LumoMotion.BaseMillis`) au premier rendu —
+une surface par chaîne figeait la liste jusqu'à une seconde (essai du 19/12/2026). Étiquette « Aperçu » en haut
 à gauche (8 sp, encre à 70 %), pour qu'une image muette ne passe pas pour une image
 figée ; « Aperçu indisponible » quand le flux ne démarre pas.
 

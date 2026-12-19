@@ -451,9 +451,9 @@ internal fun ChannelPreview(
                 offline -> PreviewMessage(stringResource(R.string.feature_live_preview_offline))
                 previewUnavailable -> PreviewMessage(stringResource(R.string.feature_live_preview_unavailable))
                 else -> {
-                    // The surface first, under the logo: it is ready by the time
-                    // the first frame arrives, and the logo goes then, faded as
-                    // the prototype's `fade` (S19-02).
+                    // The surface first, under the logo, and kept: it is ready by
+                    // the time the first frame arrives, and the logo goes then,
+                    // faded as the prototype's `fade` (S19-02).
                     video?.let { it.surface(Modifier.fillMaxSize()) }
                     val showing = video?.showing == true
                     val logoAlpha by animateFloatAsState(
@@ -510,17 +510,29 @@ internal fun ChannelPreview(
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // One line whatever the clock format: a 12-hour slot is twice as
+            // long as a 24-hour one, and the bar is what gives way, not the text.
             Text(
                 text = "${clockOf(onAir.startsAt)} – ${clockOf(onAir.endsAt)}",
                 style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp),
                 color = LumoColors.OnDarkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
-            ProgrammeBar(fraction = fractionOf(onAir, now), modifier = Modifier.width(80.dp))
+            ProgrammeBar(
+                fraction = fractionOf(onAir, now),
+                // The prototype's 80 dp, shortened only when the line is full.
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .width(80.dp),
+            )
             val left = Duration.between(now, onAir.endsAt).toMinutes().coerceAtLeast(0)
             Text(
                 text = stringResource(R.string.feature_live_preview_left, left.toInt()),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.sp),
                 color = LumoColors.OnDarkMuted,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         onAir.description?.takeIf { it.isNotBlank() }?.let { description ->
