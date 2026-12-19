@@ -68,6 +68,7 @@ import androidx.tv.material3.Text
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.DirectView
@@ -370,6 +371,22 @@ private fun Browsing(
     // browsing (S19-01: categories filter as soon as they hold the focus).
     var focusOwed by remember { mutableStateOf(true) }
     var now by remember { mutableStateOf(Instant.now()) }
+    // The clock the screen draws with (S19-03): progress bars, time left, the
+    // guide's cyan line. It ticks; `now` above is what Maintenant set, and the
+    // guide re-places its selection when that one moves.
+    var clock by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(CLOCK_TICK_MILLIS)
+            clock = Instant.now()
+        }
+    }
+    // Entering the Guide reads the hour again: the screen may have stayed on the
+    // channel list for hours, and the grid must open on what is on now.
+    val selectView: (DirectView) -> Unit = { view ->
+        if (view == DirectView.Guide && state.view != DirectView.Guide) now = Instant.now()
+        onSelectView(view)
+    }
     // The day tab the Guide is on. Null means "today", which Maintenant resets
     // to; the five days themselves are derived from the clock below.
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
@@ -472,7 +489,7 @@ private fun Browsing(
                 color = LumoColors.OnDark,
             )
             if (!guideInitialError) {
-                ViewToggle(view = state.view, onSelectView = onSelectView)
+                ViewToggle(view = state.view, onSelectView = selectView)
             }
             if (state.origin == DataOrigin.Cache) {
                 Text(
@@ -563,7 +580,10 @@ private fun Browsing(
                 // and both actions fit (BUG-S9-06-03-01). The rule is read from
                 // LiveState.guideState(), the same one the grid uses, rather than
                 // rewritten here.
-                if (!guideInitialError) {
+                // The Guide has no search field of its own (S19-03, as the
+                // prototype); a search typed on the channel list still filters
+                // it, and then the field shows, so it can be seen and cleared.
+                if (!guideInitialError && (state.view != DirectView.Guide || state.search.isNotEmpty())) {
                     TvSearchField(
                         value = state.search,
                         onValueChange = onSearchChanged,
@@ -615,6 +635,18 @@ private fun Browsing(
                             onAnchorChanged = onAnchorChanged,
                             onSeeChannels = { onSelectView(DirectView.Channels) },
                             onRetryGuide = onGuideRetry,
+                            clock = clock,
+                            categories = liveCategoriesOf(state),
+                            selectedCategory = state.filter,
+                            onSelectCategory = { filter ->
+                                when (filter) {
+                                    CatalogueFilter.All -> onSelectCategory(null)
+                                    is CatalogueFilter.Category -> onSelectCategory(filter.id)
+                                    is CatalogueFilter.Group -> onSelectGroup(filter.id)
+                                    CatalogueFilter.Recent -> onSelectRecent()
+                                }
+                            },
+                            onPlayChannel = { id, name -> if (offline) explainOffline = true else onPlay(id, name) },
                         )
                     }
 
@@ -641,7 +673,7 @@ private fun Browsing(
                             ChannelRow(
                                 channel = channel,
                                 onAir = channel?.let { state.onAir[it.id] },
-                                now = now,
+                                now = clock,
                                 favorited = channel != null && state.isFavorited(channel.id),
                                 dimmed = offline,
                                 onFocused = { focusedChannel ->
@@ -670,8 +702,8 @@ private fun Browsing(
                     channel = shown,
                     categoryName = shown?.categoryId?.let { id -> state.categories.firstOrNull { it.id == id }?.name },
                     onAir = shown?.let { state.onAir[it.id] },
-                    upcoming = shown?.let { upcomingProgrammes(state.guideProgrammes[it.id].orEmpty(), now) }.orEmpty(),
-                    now = now,
+                    upcoming = shown?.let { upcomingProgrammes(state.guideProgrammes[it.id].orEmpty(), clock) }.orEmpty(),
+                    now = clock,
                     offline = offline,
                     previewUnavailable = shown != null && previewUnavailable == shown.id,
                     // One surface for as long as the Direct is on screen, not one per
@@ -738,7 +770,7 @@ private fun ViewToggle(view: DirectView, onSelectView: (DirectView) -> Unit) {
             onClick = { onSelectView(DirectView.Channels) },
         )
         ViewTab(
-            label = stringResource(R.string.feature_live_view_guide),
+            label = stringResource(R.string.feature_live_view_guide_tv),
             selected = view == DirectView.Guide,
             onClick = { onSelectView(DirectView.Guide) },
         )
@@ -914,3 +946,6 @@ private fun SourceNoticeLine(
         modifier = modifier,
     )
 }
+
+/** How often the screen's clock moves: progress and the cyan line by the half minute. */
+private const val CLOCK_TICK_MILLIS = 30_000L

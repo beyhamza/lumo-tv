@@ -19,7 +19,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   pastilles et 4e position avec beaucoup de chaînes non vus (API locale éteinte) ; retour du lecteur après un
   zapping à revoir avec S19-04 ; grand titre « Direct » gardé alors que le prototype n'en a pas ; non vérifié sur
   appareil
-- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 80 % : l'aperçu démarre quand le focus reste 0,9 s sur
+- [ ] S19-02 — aperçu vidéo de la chaîne sous le focus — 80 %, livré sur `dev` (#105), en recette : l'aperçu démarre quand le focus reste 0,9 s sur
   une chaîne de la liste et s'arrête dès qu'il la quitte, quand l'écran passe en arrière-plan, hors ligne, dans le
   Guide ou sous la feuille des groupes (`LivePreview.kt`). Il passe par **le lecteur unique de l'application** :
   pas de second décodeur ni de seconde connexion au fournisseur. En mode aperçu (`PlaybackRequest.preview`), le son
@@ -41,11 +41,27 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   1,5 à 2 s à apparaître sur l'émulateur ; le flux du banc dure 6 s puis le logo revient (un vrai direct ne
   s'arrête pas) ; au retour du lecteur, l'aperçu décrit la tête de liste tant que le focus n'est pas revenu dans
   la liste ; le réglage qui le coupe est en S21-03
-- [ ] S19-03 — guide des programmes restylé — 0 %
+- [ ] S19-03 — guide des programmes restylé — 80 % : onglets **Chaînes / Guide des programmes**, barre des jours
+  (Hier, Aujourd'hui, Demain, jours suivants, Maintenant) et pastille de catégorie qui ouvre une couche
+  « Catégorie » — le filtre est celui de la vue Chaînes (`GuideCategorySheet.kt`). Zone d'information de la case
+  sous le focus (chaîne, date, créneau, durée, « En cours · reste … », « Dans … », « Déjà diffusé », résumé). Ligne
+  cyan et point à l'heure actuelle ; programme en cours relevé avec sa barre de progression ; programmes passés
+  atténués ; un programme coupé par le bord gauche garde son titre ; chaîne sans guide : une case « OK pour la
+  regarder » qui lance la chaîne. Les déplacements de `GuideFocus.kt` sont gardés ; ▲ depuis la 1re chaîne va sur
+  le jour ouvert. Aujourd'hui s'ouvre sur maintenant, un autre jour sur **20 h**, la grille sur la demi-heure qui
+  précède. Choisir un jour laisse le focus sur la barre ; la case retenue s'éteint tant qu'il y est.
+  Corrigé au passage : l'heure du Direct était figée à l'ouverture de l'écran (le Guide s'ouvrait des heures en
+  arrière après un long moment), elle avance maintenant toutes les 30 s ; en changeant de jour, la grille plaçait
+  la case retenue d'après les programmes de la veille. Fonctions pures testées (heure d'entrée, début de la
+  fenêtre, temps restant ou avant le début, durée), lint et build verts. Vu sur émulateur avec le banc : barre,
+  ligne de l'heure, progression, titres coupés, couche Catégorie, Demain à 20 h, ▲ ▼ entre barre et grille.
+  Reste : chaîne sans guide et son `OK` non vus (le banc a un guide partout) ; recherche en cours affichée dans le
+  Guide et erreur initiale non revues ; `OK` sur un programme en cours ouvre encore la fiche (S19-05) ; non vérifié
+  sur appareil
 - [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 0 %
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 32 %** : Direct en trois colonnes (S19-01) à 80 %, livré sur `dev`, en recette ; aperçu vidéo (S19-02) à 80 %, essai fait sur émulateur, reste la box.
+**Avancement global ≈ 48 %** : Direct en trois colonnes (S19-01) et aperçu vidéo (S19-02) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; guide des programmes (S19-03) à 80 %.
 
 ## Objectif
 

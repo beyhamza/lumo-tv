@@ -148,4 +148,17 @@
     <string name="feature_live_preview_left">%1$d min left</string>
     <string name="feature_live_offline_play">Lumo cannot be reached, so this channel cannot start. It will be available again as soon as the connection is back.</string>
     <string name="feature_live_offline_play_ok">OK</string>
+    <string name="feature_live_view_guide_tv">Programme guide</string>
+    <string name="feature_live_guide_yesterday">Yesterday</string>
+    <string name="feature_live_guide_tomorrow">Tomorrow</string>
+    <string name="feature_live_guide_category_pill">%1$s ▾</string>
+    <string name="feature_live_guide_category_title">Category</string>
+    <string name="feature_live_guide_on_now_left">On now · %1$s left</string>
+    <string name="feature_live_guide_starts_in">In %1$s</string>
+    <string name="feature_live_guide_aired">Already aired</string>
+    <string name="feature_live_guide_no_programme">No programme listed</string>
+    <string name="feature_live_guide_no_guide_watch">This channel does not list its programmes. Press OK to watch it.</string>
+    <string name="feature_live_duration_minutes">%1$d min</string>
+    <string name="feature_live_duration_hours">%1$d h</string>
+    <string name="feature_live_duration_hours_minutes">%1$d h %2$d min</string>
 </resources>
