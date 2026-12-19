@@ -116,6 +116,12 @@ recouverte d'un dégradé d'encre depuis la gauche et vers le bas. Les cartes
 Continuer passent en paysage 16:9 (210 dp), l'affiche recadrée par `LumoPoster`
 (`ratio`). Rien n'est inventé : une donnée absente est une ligne de moins.
 
+**Retour et « Quitter » (S18-06).** `BACK` à la racine d'une destination du rail
+suit le prototype : contenu → rail sur la destination active → Accueil → dialogue
+« Quitter Lumo ? » (`LumoTvConfirmDialog`, focus sur *Rester*). Chaque destination
+l'appelle en tête (`TvTopLevelBackHandler`), pour que ses propres retours passent
+avant ; la règle elle-même est une fonction pure de la coquille (`tvBack`).
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

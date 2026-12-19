@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +97,8 @@ import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
  * is drawn.
  * @param footDestinations the entries pinned to its foot, above [footer]:
  * Settings, in the prototype.
+ * @param focus lets the shell move the focus into the rail, on an entry of its
+ * choice: `BACK` from the content opens the rail on the active entry (S18-06).
  * @param footer what the shell pins to the very foot of the rail — the source
  * switcher (US-018). It is told whether the rail is open, so it can show its
  * text only then. It stays in the rail's single column: `DOWN` from the last
@@ -109,11 +113,19 @@ fun LumoTvNavRail(
     modifier: Modifier = Modifier,
     footDestinations: List<LumoDestination> = emptyList(),
     onExpandedChange: (Boolean) -> Unit = {},
+    focus: LumoTvRailFocus? = null,
     footer: @Composable ColumnScope.(expanded: Boolean) -> Unit = {},
 ) {
     val all = destinations + footDestinations
     val selectedIndex = all.indexOfFirst { it.route == selectedRoute }
     val requesters = remember(all) { all.map { FocusRequester() } }
+    SideEffect {
+        focus?.onFocus = { route ->
+            val index = all.indexOfFirst { it.route == route }
+            val target = requesters.getOrNull(index) ?: requesters.getOrNull(selectedIndex)
+            target != null && runCatching { target.requestFocus() }.getOrDefault(false)
+        }
+    }
     var expanded by remember { mutableStateOf(false) }
 
     val width by animateDpAsState(
@@ -188,6 +200,23 @@ fun LumoTvNavRail(
             footer(expanded)
         }
     }
+}
+
+/**
+ * The shell's way to put the focus on an entry of [LumoTvNavRail] (S18-06).
+ *
+ * A handle rather than a requester per entry: the rail owns its requesters, and
+ * the shell only ever needs "this entry, or the open one".
+ */
+@Stable
+class LumoTvRailFocus {
+    internal var onFocus: (route: String?) -> Boolean = { false }
+
+    /**
+     * Focuses the entry of [route], or the open entry when [route] has none.
+     * False when the rail is not on screen to take it.
+     */
+    fun focusEntry(route: String?): Boolean = onFocus(route)
 }
 
 /**

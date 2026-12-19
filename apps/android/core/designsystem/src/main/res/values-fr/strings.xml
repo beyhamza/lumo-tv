@@ -28,4 +28,9 @@
     <string name="lumo_tv_hint_search_views">Recherche et vues</string>
     <string name="lumo_tv_key_menu">Menu</string>
     <string name="lumo_tv_hint_details">Fiche</string>
+    <!-- Retour depuis le menu sur l'Accueil (S18-06). -->
+    <string name="lumo_tv_quit_title">Quitter Lumo ?</string>
+    <string name="lumo_tv_quit_message">Vos positions sont enregistrées.</string>
+    <string name="lumo_tv_quit_stay">Rester</string>
+    <string name="lumo_tv_quit_leave">Quitter</string>
 </resources>

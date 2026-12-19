@@ -34,4 +34,9 @@
     <string name="lumo_tv_hint_search_views">Search and views</string>
     <string name="lumo_tv_key_menu">Menu</string>
     <string name="lumo_tv_hint_details">Details</string>
+    <!-- BACK from the rail on Home (S18-06). -->
+    <string name="lumo_tv_quit_title">Quit Lumo?</string>
+    <string name="lumo_tv_quit_message">Your positions are saved.</string>
+    <string name="lumo_tv_quit_stay">Stay</string>
+    <string name="lumo_tv_quit_leave">Quit</string>
 </resources>

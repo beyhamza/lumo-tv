@@ -56,9 +56,18 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   ajouter) ; synopsis absent des listes (`plot` nul tant que la fiche n'est pas ouverte) ; genre non fourni par les
   listes ; fond depuis une image paysage (seule l'affiche existe) ; Continuer, Ma liste et la touche Menu non vus
   (API locale éteinte) ; non vérifié sur appareil
-- [ ] S18-06 — Retour et dialogue « Quitter » — 0 %
+- [ ] S18-06 — Retour et dialogue « Quitter » — 85 % : à la racine d'une destination du rail, `BACK` depuis
+  le contenu ouvre le rail sur la destination active ; depuis le rail hors Accueil, ouvre l'Accueil (focus sur
+  Accueil dans le rail) ; depuis le rail sur l'Accueil, dialogue « Quitter Lumo ? », focus sur « Rester », Retour
+  = Rester. Les retours propres aux écrans passent avant (fiche, lecteur, feuille de programme, panneau des
+  Réglages) : chaque destination appelle `TvTopLevelBackHandler` en tête. Règle en fonction pure (`tvBack`,
+  testée), `tv-focus-map.md` à jour. Tests, lint et build verts. Vu sur émulateur hors ligne : Accueil (rail,
+  dialogue, Rester, Quitter ferme l'application), Direct (rail sur Direct, puis Accueil), Réglages (panneau → menu
+  → rail). Reste : Rechercher, Films, Séries, Ma bibliothèque vus seulement par la règle commune ; boutons dans
+  l'ordre du dialogue de confirmation existant (Quitter puis Rester) et non du prototype (Rester d'abord), le focus
+  reste sur Rester ; non vérifié sur appareil
 
-**Avancement global ≈ 65 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02), menu repliable (S18-03) et aide des touches et horloge (S18-04) livrés sur `dev`, en recette ; accueil avec zone d'aperçu (S18-05) en cours.
+**Avancement global ≈ 75 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02), menu repliable (S18-03) et aide des touches et horloge (S18-04) livrés sur `dev`, en recette ; accueil avec zone d'aperçu (S18-05) livré à 60 % sur `dev`, la suite attend des données ; Retour et « Quitter » (S18-06) en PR.
 
 ## Objectif
 

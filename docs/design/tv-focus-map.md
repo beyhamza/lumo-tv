@@ -51,8 +51,10 @@ et sur une TV il est le premier endroit où la D-pad atterrit.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|---|
-| Un élément du rail | élément précédent (l'écran ne change pas) | élément suivant (l'écran ne change pas) | — (bord) | revient dans le contenu, **sur le dernier élément quitté** | ouvre la destination | **Accueil** ; depuis Accueil, quitte l'application |
-| Le contenu, élément le plus à gauche | — | — | **ouvre le rail sur la destination active** | — | — | — |
+| Un élément du rail | élément précédent (l'écran ne change pas) | élément suivant (l'écran ne change pas) | — (bord) | revient dans le contenu, **sur le dernier élément quitté** | ouvre la destination | hors Accueil : **ouvre l'Accueil**, le focus reste dans le rail sur Accueil ; sur l'Accueil : **« Quitter Lumo ? »** |
+| Le contenu, élément le plus à gauche | — | — | **ouvre le rail sur la destination active** | — | — | comme ailleurs dans le contenu |
+| Le contenu d'une destination du rail, n'importe où | — | — | — | — | — | **ouvre le rail sur la destination active** (S18-06), après les retours propres à l'écran |
+| Dialogue « Quitter Lumo ? » | — | — | *Quitter* | *Rester* | valide | *Rester* : ferme, focus rendu à Accueil dans le rail |
 
 **Menu repliable (S18-03).** Au repos, le rail n'est qu'une colonne d'icônes et le
 logo. Dès que la télécommande y entre, il s'ouvre par-dessus le contenu : libellés,
@@ -69,10 +71,18 @@ sur la cible elle-même. Les lignes d'aide en texte des écrans ont disparu.
 Ordre depuis S18-03 : **Rechercher · Accueil · Direct · Films · Séries · Ma
 bibliothèque**, puis **Réglages** et la source au pied. « Ma liste » a quitté le
 rail avec S18-05 : on la rejoint par la rangée Ma liste de l'accueil et sa tuile
-*Voir tout* (onglet de Ma bibliothèque en S21-02). Depuis S8-04 l'application s'ouvre sur Accueil. `BACK`
-depuis toute autre destination de premier niveau ramène à Accueil ; là où les
-sections ci-dessous disent encore « quitte l'application » ou « revient aux
-chaînes » pour `BACK` au niveau d'une grille, lire « revient à l'accueil ».
+*Voir tout* (onglet de Ma bibliothèque en S21-02). Depuis S8-04 l'application s'ouvre sur Accueil.
+
+**Retour (S18-06), la règle du prototype.** À la racine d'une destination du rail,
+`BACK` depuis le contenu ouvre le rail sur la destination active ; depuis le rail
+hors Accueil, il ouvre l'Accueil ; depuis le rail sur l'Accueil, il demande
+« Quitter Lumo ? », focus sur *Rester*. Un écran qui a son propre pas en arrière le
+garde et passe avant : une fiche, un lecteur, la feuille d'un programme, le panneau
+des Réglages vers leur menu. Ma liste et Mes sources, hors du rail, gardent l'ancien
+`BACK` vers l'écran d'où l'on vient. Là où les sections ci-dessous disent encore
+« quitte l'application », « revient à l'accueil » ou « revient aux chaînes » pour
+`BACK` au niveau d'une destination du rail, lire **« ouvre le rail »** : c'est
+l'historique de chaque écran, pas la règle en vigueur.
 
 **Source a quitté le rail.** Elle s'ouvre depuis *Mes sources* du sélecteur au pied
 du rail, et depuis Réglages, panneau Sources, ligne *Mes sources* — là c'est un

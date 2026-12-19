@@ -2,6 +2,7 @@ package tv.lumo.android.feature.settings.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import tv.lumo.android.core.designsystem.tv.TvTopLevelBackHandler
 import tv.lumo.android.feature.settings.SettingsDestination
 import tv.lumo.android.feature.settings.SettingsMobileScreen
 import tv.lumo.android.feature.settings.SettingsTvScreen
@@ -26,6 +27,8 @@ fun NavGraphBuilder.settingsMobileScreen(onOpenSources: () -> Unit) {
 
 fun NavGraphBuilder.settingsTvScreen(onOpenSources: () -> Unit) {
     composable(route = SettingsDestination.route) {
+        // First, so the screen's own BACK (panel → menu, chooser) ranks above it (S18-06).
+        TvTopLevelBackHandler()
         SettingsTvScreen(onOpenSources = onOpenSources)
     }
 }

@@ -27,4 +27,6 @@ dependencies {
     implementation(libs.coil.network.okhttp)
 
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // `BackHandler`, for the rail's `BACK` rule (S18-06, `TvTopLevelBack`).
+    implementation(libs.androidx.activity.compose)
 }
