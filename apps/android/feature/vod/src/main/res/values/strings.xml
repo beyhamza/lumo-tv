@@ -88,4 +88,12 @@
     <string name="feature_vod_loading_body">The first download of the catalogue can take several minutes. The films appear once it is complete.</string>
     <string name="feature_vod_loading_progress">%1$,d of %2$,d films downloaded. They appear once the download is complete.</string>
     <string name="feature_vod_loading_count">Downloading %1$,d of %2$,d</string>
+    <string name="feature_vod_tv_all_categories">All categories</string>
+    <string name="feature_vod_tv_filter_title">Category</string>
+    <string name="feature_vod_tv_hours_minutes">%1$d h %2$02d</string>
+    <string name="feature_vod_tv_menu_open">Open the film</string>
+    <plurals name="feature_vod_tv_count">
+        <item quantity="one">%1$,d film</item>
+        <item quantity="other">%1$,d films</item>
+    </plurals>
 </resources>

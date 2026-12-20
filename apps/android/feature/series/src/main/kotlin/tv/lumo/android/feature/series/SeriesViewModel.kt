@@ -32,6 +32,8 @@ import tv.lumo.android.core.data.valueOrNull
 import tv.lumo.android.core.data.SourceNotice
 import tv.lumo.android.core.data.WatchlistToggle
 import tv.lumo.android.core.data.WatchlistToggleState
+import tv.lumo.android.core.data.contentIds
+import tv.lumo.android.core.data.withMembership
 import tv.lumo.android.core.data.asCatalogueSource
 import tv.lumo.android.core.data.face
 import tv.lumo.android.core.data.isPlaylist
@@ -78,10 +80,46 @@ class SeriesViewModel @Inject constructor(
     private val series: SeriesRepository,
     private val activeSource: ActiveSourceRepository,
     private val continueWatching: ContinueWatchingRepository,
+    private val watchlistRepository: WatchlistRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SeriesState())
     val state: StateFlow<SeriesState> = _state
+
+    /** « Ajouter à Ma liste » from a poster's Menu on the television (S20-01). */
+    private val gridWatchlist = WatchlistToggle(watchlistRepository, viewModelScope)
+    val gridWatchlistState: StateFlow<WatchlistToggleState> = gridWatchlist.state
+    private var menuSeriesId: String? = null
+    private var gridShown = false
+
+    /** Menu on a poster: reads the series' membership for the options panel. */
+    fun onSeriesMenuOpened(seriesId: String) {
+        val sourceId = _state.value.sourceId ?: return
+        menuSeriesId = seriesId
+        gridWatchlist.start(sourceId, WatchlistType.Series, seriesId)
+    }
+
+    fun onGridWatchlistToggle() = gridWatchlist.toggle()
+
+    fun onGridWatchlistRetry() = gridWatchlist.retry()
+
+    /**
+     * The television's grid came on screen: the ✓ of My list, and — from the
+     * second time on, a return from a series — the started series again.
+     */
+    fun onGridShown() {
+        val sourceId = _state.value.sourceId ?: return
+        if (_state.value.step != SeriesStep.Browsing) return
+        if (gridShown) viewModelScope.launch { loadContinueWatching(sourceId) }
+        gridShown = true
+        viewModelScope.launch { loadWatchlistIds(sourceId) }
+    }
+
+    private suspend fun loadWatchlistIds(sourceId: String) {
+        // A failure keeps the marks already drawn: an outage is not an empty list.
+        val ids = watchlistRepository.contentIds(sourceId, WatchlistType.Series).valueOrNull() ?: return
+        _state.update { if (it.sourceId == sourceId) it.copy(watchlistIds = ids) else it }
+    }
 
     val items: Flow<PagingData<Series>> = _state
         .map { SeriesQuery(it.sourceId, it.filter, it.query, it.continueWatching) }
@@ -114,6 +152,13 @@ class SeriesViewModel @Inject constructor(
 
     init {
         observeActiveSource()
+        // The grid's ✓ follows what the menu's toggle learns, without a reread.
+        viewModelScope.launch {
+            gridWatchlist.state.collect { toggle ->
+                val series = menuSeriesId ?: return@collect
+                _state.update { it.copy(watchlistIds = it.watchlistIds.withMembership(series, toggle)) }
+            }
+        }
     }
 
     /**
@@ -338,6 +383,8 @@ data class SeriesState(
      * `SeriesRepository.resumable`.
      */
     val continueWatching: List<ResumableSeries> = emptyList(),
+    /** Series of My list in this source, for the television grid's ✓ (S20-01). */
+    val watchlistIds: Set<String> = emptySet(),
     /**
      * Whether the source is a playlist rather than a panel.
      *

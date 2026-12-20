@@ -207,7 +207,7 @@ private fun watchlistLabel(inList: Boolean?): String = stringResource(
 )
 
 @Composable
-private fun noteText(note: LumoWatchlistNote): String = stringResource(
+internal fun noteText(note: LumoWatchlistNote): String = stringResource(
     when (note) {
         LumoWatchlistNote.Unconfirmed -> R.string.lumo_watchlist_unconfirmed
         LumoWatchlistNote.Offline -> R.string.lumo_watchlist_offline

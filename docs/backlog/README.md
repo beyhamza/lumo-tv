@@ -27,7 +27,7 @@ règles techniques.
 | [S17](sprint-17.md) | Qualification 0.4.0 | Prévu, 0 % |
 | [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 75 % — cadrage fait ; S18-01 à S18-04 livrés, en recette ; accueil (S18-05) livré à 60 % ; Retour et « Quitter » (S18-06) livré, en recette |
 | [S19](sprint-19.md) | TV : Direct et lecteur direct (0.5.0) | Ouvert le 19/12/2026, ≈ 81 % — les cinq tickets livrés sur `dev`, en recette |
-| [S20](sprint-20.md) | TV : films, séries et lecteur film (0.5.0) | Ouvert le 20/12/2026, ≈ 20 % — contrat vérifié (S20-00) : tri hors sprint (US-029), « Marquer comme vu » sans « non vu » |
+| [S20](sprint-20.md) | TV : films, séries et lecteur film (0.5.0) | Ouvert le 20/12/2026, ≈ 37 % — contrat vérifié (S20-00, en recette) ; grilles Films et Séries (S20-01, 85 %, en relecture) |
 
 ### Sprints prévus
 

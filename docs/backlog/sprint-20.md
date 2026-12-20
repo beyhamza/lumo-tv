@@ -8,15 +8,20 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S20-00 — contrat vérifié : tri, « Marquer comme vu » — 100 %, en relecture : constat et décisions ci-dessous
+- [ ] S20-00 — contrat vérifié : tri, « Marquer comme vu » — 100 %, livré sur `dev` (#109), en recette : constat et décisions ci-dessous
   (*Ce que dit le contrat*). Le tri sort du sprint (story [US-029](stories/US-029-vod-sorting.md)) ;
   « Marquer comme vu » passe par `PUT /me/progress`, sans « non vu ». S20-01 à S20-03 sont ajustés en conséquence
-- [ ] S20-01 — grilles Films et Séries avec filtres — 0 %
+- [ ] S20-01 — grilles Films et Séries avec filtres — 85 %, en relecture : grille de 7 affiches, en-tête « Films » +
+  pastille de catégorie + nombre de titres, titre et méta de l'affiche sous le focus, ✓ Ma liste, barre de progression,
+  Menu = panneau Options (ouvrir la fiche, ajouter ou retirer de Ma liste), filtre gardé quand on quitte et revient,
+  retour de la fiche sur l'affiche quittée. Vu sur l'émulateur (source de banc Xtream), en anglais et en français.
+  Reste : la marque « Vu » attend S20-02 ; défilement au-delà de deux rangées et vraies affiches non vus (le banc a
+  deux titres sans image) ; aucun appareil réel
 - [ ] S20-02 — fiche film plein écran — 0 %
 - [ ] S20-03 — fiche série : saisons et épisodes — 0 %
 - [ ] S20-04 — lecteur film et épisode : contrôles complets — 0 %
 
-**Avancement global ≈ 20 %** : contrat vérifié (S20-00).
+**Avancement global ≈ 37 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %).
 
 ## Ce que dit le contrat (S20-00, 20/12/2026)
 

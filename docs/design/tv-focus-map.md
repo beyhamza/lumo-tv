@@ -374,8 +374,10 @@ jamais focalisable.
 
 ## Films (`VodTvScreen`) — la grille d'affiches
 
-Livrée par `S5-09`. **Toujours présente dans le rail**, que la source propose des
-films ou non.
+Livrée par `S5-09`, **refaite en S20-01** sur le prototype (`tv/vod.js`) : une grille
+de **7 colonnes** d'affiches (98 × 147 dp) au lieu d'une rangée unique, et la bande
+de puces remplacée par **une pastille de catégorie** dans l'en-tête. **Toujours
+présente dans le rail**, que la source propose des films ou non.
 
 > **Cette section disait le contraire.** L'entrée était conditionnelle, au nom d'un
 > argument qui reste vrai : une entrée de rail est un arrêt obligatoire en
@@ -388,19 +390,40 @@ films ou non.
 > pour une réponse plutôt que pour rien.
 
 **Focus à l'arrivée : la première affiche — sauf au retour de la fiche, où c'est le
-film qu'on regardait.**
+film qu'on regardait.** La grille défile pour que ce film soit sur la deuxième
+rangée visible, et la demande de focus est répétée jusqu'à ce que ce soit bien lui
+qui l'ait : à l'arrivée, la première affiche le prend avant que la bonne soit posée.
 
-C'est le raisonnement de *Chaînes*, mot pour mot : celui qui ouvre les films veut un
-film, et l'étagère où il se trouve déjà est la bonne.
+| Depuis | UP | DOWN | LEFT | RIGHT | OK | MENU |
+|---|---|---|---|---|---|---|
+| Affiche, 1re colonne | rangée du dessus, sinon **pastille** | rangée du dessous | **rail** | affiche suivante | ouvre la **fiche** | panneau **Options** |
+| Affiche, ailleurs | rangée du dessus, sinon **pastille** | rangée du dessous | affiche précédente | affiche suivante | ouvre la **fiche** | panneau **Options** |
+| Pastille de catégorie | — (bord haut) | affiche qui avait le focus | **rail** | — | panneau **Catégorie** | — |
 
-| Depuis | UP | DOWN | LEFT | RIGHT | OK |
-|---|---|---|---|---|---|
-| Affiche, 1re colonne | bande de catégories | — (bord bas) | **rail** | affiche suivante | ouvre la **fiche** |
-| Affiche, ailleurs | bande de catégories | — (bord bas) | affiche précédente | affiche suivante | ouvre la **fiche** |
-| Puce de la bande | — (bord haut) | grille | puce précédente | puce suivante | filtre la grille |
+`BACK` depuis la grille revient aux chaînes, qui sont la destination de départ.
 
-`BACK` depuis n'importe où sur cet écran revient aux chaînes, qui sont la
-destination de départ.
+**Deux panneaux à droite, et ce sont des couches.** Ils prennent le focus en
+s'ouvrant (sur l'option cochée, ou sur « ▶ Ouvrir la fiche ») et gardent ◀ ▶ :
+on n'en sort que par `BACK`, qui ferme le panneau et rend le focus à l'affiche ou à
+la pastille d'où il était parti.
+
+- **Catégorie** : **Toutes les catégories · [Reprendre] · [catégories de la
+  source]**, chacune avec son nombre en mono et un ✓ sur celle qui est choisie.
+  « Reprendre » n'y est que s'il contient quelque chose (`S5-11`). Choisir ferme le
+  panneau, remet la grille en tête et le focus sur la pastille. **Le choix reste**
+  quand on quitte l'écran et revient (il vit dans le `ViewModel`).
+- **Options** (Menu sur une affiche) : « ▶ Ouvrir la fiche », puis « + Ajouter à
+  ma liste » ou « − Retirer de ma liste ». Pendant la requête l'entrée reste
+  focalisable mais ne répond pas : une entrée qui perd le focus le jette au rail.
+
+**Pas de tri** (S20-00, story US-029) : la grille garde l'ordre de la source.
+
+**Pas de `canFocus = false` derrière un panneau.** C'était la première idée, et elle
+faisait perdre le focus à l'élément qui l'avait (la pastille), qui le rendait à une
+affiche avant que le panneau puisse le prendre : `DOWN` + `OK` ouvrait alors la
+fiche du film derrière. Le panneau prend le focus lui-même, et redemande tant que
+ce n'est pas lui qui l'a — le `focusRestorer` de la coque peut renvoyer une
+première demande vers la dernière affiche.
 
 **`OK` ouvre la fiche, il ne lance pas le film.** C'est le seul endroit où cet écran
 s'écarte de la grille des chaînes, et c'est ce qu'est un film : une chaîne se lance,
@@ -408,29 +431,13 @@ un film se **choisit**, et choisir demande une année, une durée et un synopsis
 qu'aucune carte n'a la place de porter.
 
 **Pas d'appui long.** La grille des chaînes s'en sert pour classer un favori ; un
-film n'a pas de favori en v1, et un geste qui ne fait rien est pire que pas de geste.
+film n'a pas de favori en v1, et le Menu porte déjà Ma liste.
 
-**Une ligne, pas deux, et c'est de l'arithmétique.** Une carte de chaîne est une
-bande large et basse ; une affiche est un portrait 2:3. Après overscan il reste
-environ 480 dp de hauteur utile sur une dalle 1080p, dont 150 pris par le titre et
-la bande. Deux lignes d'affiches dans ce qui reste mettent chacune autour de 100 dp
-de large — sous la taille à laquelle on reconnaît un film à trois mètres, et une
-affiche qu'on ne reconnaît pas est une carte qui a cessé de faire son travail.
-
-C'est exactement l'arbitrage que la tâche nomme : **le nombre de colonnes se fixe
-sur la lisibilité à trois mètres, pas sur ce qui rentre.**
-
-**La bande ne porte pas les groupes de favoris**, contrairement à celle des
-chaînes : un groupe contient des chaînes (US-12), donc sa puce filtrerait cette
-grille sur rien — l'étagère vide que les règles de l'écran des chaînes refusent
-déjà.
-
-**Elle porte « Reprendre »**, en deuxième position et seulement s'il y a quelque
-chose dedans (`S5-11`). Ordre de la bande : **Tous · [Reprendre] · [catégories de
-la source]**. C'est une **puce et pas un rail**, et c'est la décision de `S4-08`
-appliquée telle quelle : cette bande n'a pas la hauteur d'un second mécanisme, et
-une puce ne coûte aucune zone de focus nouvelle. Le téléphone, qui a la place, a
-le rail à la place.
+**Sept colonnes, et ce n'est plus l'arithmétique de S5-09.** La rangée unique
+venait d'une règle de lisibilité à trois mètres ; le prototype montre que 98 dp
+d'affiche se lisent, parce que le titre et la méta du film sous le focus sont
+écrits en clair dans l'en-tête (15 sp et 11 sp) et que l'affiche n'a plus à porter
+seule la reconnaissance.
 
 **Une carte de remplacement n'est pas focalisable**, comme dans la grille des
 chaînes : Paging dessine les fenêtres non chargées à la bonne taille pour que la
@@ -545,35 +552,27 @@ la phrase apparaît au premier appui plutôt qu'au bout de plusieurs.
 
 ## Séries (`SeriesTvScreen`) — la grille d'affiches
 
-Livrée par `S6-06`. **C'est la grille des films, sans une ligne de différence de
-forme**, et cette section existe pour le dire plutôt que pour la redécrire : même
-bande de catégories en haut, même ligne unique d'affiches, même arrivée sur la
-première carte, même arithmétique des 2:3 à trois mètres.
+Livrée par `S6-06`, refaite en S20-01. **C'est la grille des films, sans une ligne
+de différence de forme**, et cette section existe pour le dire plutôt que pour la
+redécrire : même grille de 7 colonnes, même pastille de catégorie, mêmes panneaux
+Catégorie et Options (« ▶ Ouvrir la fiche », Ma liste), même arrivée sur la
+première affiche et même retour sur la série qu'on regardait. La méta sous le focus
+n'a pas de durée (une série n'en a pas).
 
-**Focus à l'arrivée : la première affiche — sauf au retour de la fiche, où c'est la
-série qu'on regardait.**
+| Depuis | UP | DOWN | LEFT | RIGHT | OK | MENU |
+|---|---|---|---|---|---|---|
+| Affiche, 1re colonne | rangée du dessus, sinon **pastille** | rangée du dessous | **rail** | affiche suivante | ouvre la **fiche** | panneau **Options** |
+| Affiche, ailleurs | rangée du dessus, sinon **pastille** | rangée du dessous | affiche précédente | affiche suivante | ouvre la **fiche** | panneau **Options** |
+| Pastille de catégorie | — (bord haut) | affiche qui avait le focus | **rail** | — | panneau **Catégorie** | — |
 
-| Depuis | UP | DOWN | LEFT | RIGHT | OK |
-|---|---|---|---|---|---|
-| Affiche, 1re colonne | bande de catégories | — (bord bas) | **rail** | affiche suivante | ouvre la **fiche** |
-| Affiche, ailleurs | bande de catégories | — (bord bas) | affiche précédente | affiche suivante | ouvre la **fiche** |
-| Puce de la bande | — (bord haut) | grille | puce précédente | puce suivante | filtre la grille |
+`BACK` revient aux chaînes, destination de départ ; dans un panneau, il le ferme.
 
-`BACK` revient aux chaînes, destination de départ.
+**Ce que le panneau Catégorie porte, et ce qu'il ne porte pas.**
 
-**Ce que la bande porte, et ce qu'elle ne porte pas.**
-
-- **Une puce « Reprendre »** depuis `S6-08`, en deuxième position et seulement si
-  elle contient quelque chose. Ordre de la bande : **Toutes · [Reprendre] ·
-  [catégories de la source]**, comme les chaînes et les films.
-
-  C'est une **puce et pas un rail**, et c'est `S4-08` appliqué pour la troisième
-  fois : un rail au-dessus de cette grille est une **seconde zone de focus**, et
-  cette bande n'a pas la hauteur d'un second mécanisme. La puce filtre la grille ;
-  `OK` sur une de ces affiches ouvre la série, où le focus tombe sur l'épisode à
-  reprendre. Deux appuis, **et aucune zone nouvelle dans ce document**. Le
-  téléphone, qui a la place et pas de D-pad, a le rail — et là une carte lance
-  directement.
+- **« Reprendre »** depuis `S6-08`, en deuxième position et seulement s'il contient
+  quelque chose : **Toutes les catégories · [Reprendre] · [catégories de la
+  source]**, comme les films. `OK` sur une de ces affiches ouvre la série, où le
+  focus tombe sur l'épisode à reprendre.
 - **Pas de recherche.** Le téléphone a un champ parce qu'il a un clavier ; une
   télévision a une D-pad, et un clavier à l'écran est le problème de
   `feature:search`, pas une seconde solution construite ici.
