@@ -58,7 +58,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Reste : chaîne sans guide et son `OK` non vus (le banc a un guide partout) ; recherche en cours affichée dans le
   Guide et erreur initiale non revues ; `OK` sur un programme en cours ouvre encore la fiche (S19-05) ; non vérifié
   sur appareil
-- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 75 % : barre d'information du prototype
+- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 80 % : barre d'information du prototype
   (logo, numéro, nom, ★, DIRECT, programme en cours avec créneau et progression, « Ensuite », qualité, audio et
   sous-titres à droite, touches dessous), 5 s à l'ouverture, 4 s après un zapping, 6 s sur OK. **Boutons factices
   retirés** (Pause, Sous-titres, Qualité, Guide et le badge `[mock]`). ▲ ▼ zappent dans l'ordre de la source, en
@@ -69,15 +69,17 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Lecture/pause de la télécommande met en pause. Échec : « X ne répond pas », *Réessayer* seulement si un essai peut
   réussir, *Chaîne suivante*, *Quitter le lecteur* ; ▲ ▼ et les chiffres changent de chaîne sans quitter. Une
   réponse de flux arrivée après un zapping est ignorée. Cache : chaîne précédente, première et dernière, rang et
-  numéro (`ChannelDao`). Tests des touches, lint et build verts. Vu sur émulateur : barre, zapping et boucle 001 →
-  100, liste, numéro tapé et absent, Menu sans pistes, échec, Retour.
-  Reste : **image réelle non vue** (le banc n'est joignable qu'avec `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`), donc audio,
-  sous-titres et qualité dans la barre non vus ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
+  numéro (`ChannelDao`). Tests des touches, lint et build verts. Vu sur émulateur (20/12/2026) : barre, zapping et
+  boucle 001 ↔ 100, liste, numéro tapé et absent, Menu sans pistes, échec, Retour ; puis **avec l'image du banc**
+  (API relancée avec `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`, accord de Hamza, et `adb reverse` du port du banc) : barre
+  lisible sur la vidéo, « Sous-titres : désactivés », zapping qui lit la nouvelle chaîne, liste par-dessus la vidéo
+  qui continue.
+  Reste : étiquettes audio et qualité non vues (le flux du banc n'annonce ni langue ni qualité) ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
   pas, il zappe dans toute la source) ; favoris, format de l'image et programme de la chaîne du menu du prototype
   (S19-05 pour le dernier) ; non vérifié sur appareil
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 63 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02) et guide (S19-03) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; lecteur direct (S19-04) à 75 %.
+**Avancement global ≈ 64 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02) et guide (S19-03) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; lecteur direct (S19-04) à 80 %.
 
 ## Objectif
 
