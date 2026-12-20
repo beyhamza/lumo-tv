@@ -96,4 +96,13 @@
         <item quantity="one">%1$,d film</item>
         <item quantity="other">%1$,d films</item>
     </plurals>
+    <string name="feature_vod_tv_sheet_kicker">Film</string>
+    <string name="feature_vod_tv_mark_seen">✓ Mark as seen</string>
+    <string name="feature_vod_tv_mark_seen_retry">Not saved — mark as seen again</string>
+    <string name="feature_vod_tv_remaining">%1$s left</string>
+    <string name="feature_vod_tv_seen">Seen</string>
+    <string name="feature_vod_tv_similar">In the same genre</string>
+    <string name="feature_vod_tv_list_add">+ My list</string>
+    <string name="feature_vod_tv_hint_lower">Further down</string>
+    <string name="feature_vod_tv_hint_close_sheet">Close the sheet</string>
 </resources>

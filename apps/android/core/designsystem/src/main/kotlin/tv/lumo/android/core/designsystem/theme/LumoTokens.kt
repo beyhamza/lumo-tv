@@ -285,12 +285,14 @@ object LumoFocus {
  *
  * [FastMillis] for what follows a key press (focus, a press), [BaseMillis] for
  * what moves on screen because of it (a rail sliding, a row scrolling, a panel
- * opening), and one curve for both: [Ease], `cubic-bezier(.3, .7, 0, 1)`, which
+ * opening), [SlowMillis] for what changes the whole screen (a sheet lifting its
+ * top out of the way, `--slow`), and one curve for all three: [Ease], `cubic-bezier(.3, .7, 0, 1)`, which
  * starts fast and settles — the movement answers the key at once and lands softly.
  */
 object LumoMotion {
     const val FastMillis = 120
     const val BaseMillis = 260
+    const val SlowMillis = 420
     val Ease: Easing = CubicBezierEasing(0.3f, 0.7f, 0f, 1f)
 }
 

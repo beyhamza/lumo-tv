@@ -181,6 +181,19 @@ de progression de 2,5 dp en dégradé de marque (4 % au moins). Panneaux à droi
 (320 dp, `#16141D`, voile `#050408` à 60 %) : rappel 12 sp, titre 17,5 sp, lignes de
 38 dp à coins de 10 dp, une entrée occupée à 45 % d'opacité.
 
+**Fiche film (S20-02).** Composants `LumoTvSheet.kt`. Plein écran sur l'encre ; fond
+= l'affiche de la source sur les deux tiers droits (flou de 24 dp dès l'API 31,
+atténuée en dessous), fondue dans l'encre vers la gauche et vers le bas ; pas
+d'affiche, pas de fond. Corps à 60 dp du bord, 50 dp du haut, 570 dp de large :
+« FILM » cyan 10,5 sp en capitales, titre 32 sp SemiBold, méta 12 sp en `muted`,
+synopsis 12,5 sp sur trois lignes (520 dp au plus), progression (barre de 120 × 3 dp
+en dégradé de marque et « Reste … » 11 sp, ou « Vu »). Boutons en pastille de 32 dp,
+12 sp Medium, espacés de 9 dp : le principal teinté de cyan à 16 % puis cyan au
+focus, les autres sur `SurfaceRaised` puis blancs au focus, grossis de 6 %.
+« Dans le même genre » à 360 dp du haut, affiches de la grille espacées de 14 dp ; le
+haut de la fiche monte de 150 dp et passe à 35 % quand le focus y descend
+(`LumoMotion.SlowMillis`, 420 ms, le `--slow` du prototype).
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

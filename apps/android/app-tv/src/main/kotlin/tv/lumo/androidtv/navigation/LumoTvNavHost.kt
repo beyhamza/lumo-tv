@@ -208,6 +208,9 @@ fun LumoTvNavHost(
                     ?.set(KEY_RETURNED_FILM, filmId)
                 navController.popBackStack()
             },
+            onOpenFilm = { filmId ->
+                navController.navigate(VodDetailDestination.routeFor(filmId))
+            },
         )
         vodPlayerTvScreen(
             onBack = { navController.popBackStack() },

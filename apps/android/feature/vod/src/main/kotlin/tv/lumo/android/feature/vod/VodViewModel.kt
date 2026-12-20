@@ -38,6 +38,7 @@ import tv.lumo.android.core.data.face
 import tv.lumo.android.core.data.model.Category
 import tv.lumo.android.core.data.model.CatalogueLoadProgress
 import tv.lumo.android.core.data.model.DataOrigin
+import tv.lumo.android.core.data.model.PrimaryPlay
 import tv.lumo.android.core.data.model.ResumableFilm
 import tv.lumo.android.core.data.model.SheetPlay
 import tv.lumo.android.core.data.model.VodItem
@@ -544,6 +545,58 @@ class VodDetailViewModel @Inject constructor(
             val row = progress.of(sourceId, filmId)
             _state.update { it.copy(resumeFrom = row) }
         }
+        viewModelScope.launch {
+            // The category's name for the facts line (S20-02): the grid's cache,
+            // read once the film says which source and category it belongs to.
+            val film = vod.film(filmId).filterNotNull().first()
+            val categoryId = film.categoryId ?: return@launch
+            vod.categories(film.sourceId).collect { cached ->
+                val name = cached.value.firstOrNull { it.id == categoryId }?.name
+                _state.update { it.copy(categoryName = name) }
+            }
+        }
+    }
+
+    /**
+     * "In the same genre" (S20-02): the films of this film's category, the source's
+     * order, the film itself left out by the screen. Empty for a film with none.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val similar: Flow<PagingData<VodItem>> = _state
+        .map { it.film?.let { f -> f.sourceId to f.categoryId } }
+        .distinctUntilChanged()
+        .flatMapLatest { key ->
+            val (sourceId, categoryId) = key ?: return@flatMapLatest flowOf(PagingData.empty())
+            if (categoryId == null) flowOf(PagingData.empty()) else vod.films(sourceId, categoryId)
+        }
+        .cachedIn(viewModelScope)
+
+    /**
+     * "Mark as seen" (S20-02): a position at the end, through `PUT /me/progress`
+     * like any other save, so the server applies its own 95 % rule (S20-00).
+     * Offered only when the duration is known — without one, no position counts as
+     * the end — and there is no way back ("mark as unseen" is not in 0.5.0).
+     */
+    fun onMarkSeen() {
+        val filmId = loaded ?: return
+        val sourceId = sourceId ?: return
+        val duration = _state.value.durationMs ?: return
+        if (_state.value.markingSeen) return
+        _state.update { it.copy(markingSeen = true, markSeenFailed = false) }
+        viewModelScope.launch {
+            val result = progress.save(sourceId, filmId, positionMs = duration, durationMs = duration)
+            _state.update { state ->
+                if (result is LumoResult.Success) {
+                    state.copy(
+                        markingSeen = false,
+                        resumeFrom = (state.resumeFrom ?: WatchProgress(sourceId, filmId, duration, duration))
+                            .copy(positionMs = duration, durationMs = duration),
+                    )
+                } else {
+                    state.copy(markingSeen = false, markSeenFailed = true)
+                }
+            }
+        }
     }
 
     private var sourceId: String? = null
@@ -602,7 +655,19 @@ data class VodDetailState(
     val loadingSynopsis: Boolean = false,
     /** The outcome of the last fetch of the film, or null while one is running. */
     val lastLoad: LumoResult<Unit>? = null,
+    /** The name of the film's category, from the cached list, or null (S20-02). */
+    val categoryName: String? = null,
+    /** "Mark as seen" is being saved; and whether the last attempt failed. */
+    val markingSeen: Boolean = false,
+    val markSeenFailed: Boolean = false,
 ) {
+    /** The running time the sheet knows, from the saved row or the source. */
+    val durationMs: Long?
+        get() = (resumeFrom?.durationMs ?: film?.durationSeconds?.let { it * 1_000L })?.takeIf { it > 0 }
+
+    /** Watched to the end, by the same 95 % rule as the buttons. */
+    val seen: Boolean
+        get() = play.primary == PrimaryPlay.WatchAgain
     /**
      * Why the sheet has nothing to show, or null when it has (BUG-S11-06-04):
      * no cached row and a fetch that failed.
