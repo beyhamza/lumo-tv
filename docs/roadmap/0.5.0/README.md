@@ -79,11 +79,12 @@ devient une tâche de contrat ou une escalade (AGENTS.md §3), jamais un champ i
 | Besoin du prototype | État du contrat | Ticket |
 |---|---|---|
 | Logo de chaîne | `logo_url` existe (`tvg-logo` de la playlist) | S19-01 |
-| Image d'épisode | `Episode.poster_url` existe | S20-03 |
+| Image d'épisode | **Absente** : `Episode` n'a pas de `poster_url` (vérifié en S20-00) ; la carte prend l'affiche de la série | S20-03 |
 | Image de fond d'une fiche | Absente : la fiche utilise l'affiche, floutée | S20-02 |
-| Tri « Ajoutés récemment », rangée « Les mieux notés » | Aucun paramètre de tri sur les listes de films et de séries | S20-01, S21-01 |
+| Langues audio et sous-titres avant la lecture | Absentes des films et des épisodes (S20-00) : la fiche ne les annonce pas | S20-02 |
+| Tri « Ajoutés récemment », rangée « Les mieux notés » | Aucun paramètre de tri, aucune date d'ajout, `rating` en chaîne libre (S20-00) : **hors 0.5.0**, story [US-029](../../backlog/stories/US-029-vod-sorting.md) | S20-01, S21-01 |
 | « Dans le même genre » | Liste par `categoryId`, qui existe | S20-02 |
-| « Marquer comme vu », onglet Historique | Peut-être couverts par `/me/progress` (seuil de 95 %), à confirmer | S20-02, S21-02 |
+| « Marquer comme vu », onglet Historique | « Vu » : `PUT /me/progress` à la fin, durée connue requise ; pas de « non vu » (S20-00). Historique : à vérifier en S21-02 | S20-02, S21-02 |
 
 ## Risques
 
