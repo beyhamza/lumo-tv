@@ -150,6 +150,14 @@ cyan de 2 dp sur la chaîne en cours. Numéro tapé : mono 36 sp sur encre à 75
 haut à droite. Échec : voile d'encre à 82 %, pastille « ! » `danger`, titre
 « X ne répond pas » 17,5 sp, boutons en ligne.
 
+**Fiche programme et programme de la chaîne (S19-05).** Fiche : dialogue de 520 dp
+au centre (`#1A1822`, coins 15 dp) sur un voile d'encre à 60 % ; chaîne 12 sp en
+`muted`, titre 17,5 sp, jour et créneau en mono 12 sp, description, note sur
+`surface` (11 sp) pour ce que Lumo ne fait pas ; boutons en pastille, l'action en
+`primary`. Programme de la chaîne et options de lecture : panneau à droite (390 dp et
+320 dp, `#16141D`), titre 17,5 sp, lignes de 38 dp à coins de 10 dp — heure en mono
+10 sp, titre 12 sp, « En cours » en cyan ; un programme passé à 55 %.
+
 **Guide des programmes (S19-03).** Barre de pastilles (`.gday`, 27 dp, 10,5 sp) :
 jours et « Maintenant » à gauche, le jour ouvert teinté de cyan à 12 % ; pastille de
 catégorie « Toutes les chaînes ▾ » à droite, qui ouvre une couche « Catégorie »

@@ -39,7 +39,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -69,6 +72,7 @@ import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
 import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvMenuHint
 import tv.lumo.android.core.designsystem.tv.tvOkHint
 import java.time.Duration
 import java.time.Instant
@@ -336,6 +340,7 @@ internal fun ChannelRow(
     toCategories: FocusRequester?,
     requester: FocusRequester?,
     modifier: Modifier = Modifier,
+    onSchedule: ((Channel) -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -343,6 +348,13 @@ internal fun ChannelRow(
     Row(
         modifier = modifier
             .focusProperties { if (toCategories != null) left = toCategories }
+            // Menu: « Programme de la chaîne » (S19-05).
+            .onKeyEvent { event ->
+                val schedule = onSchedule
+                if (schedule == null || channel == null || event.key != Key.Menu) return@onKeyEvent false
+                if (event.type == KeyEventType.KeyUp) schedule(channel)
+                true
+            }
             .fillMaxWidth()
             .height(ROW_HEIGHT)
             .alpha(if (dimmed) if (focused) 0.8f else 0.45f else 1f)
@@ -355,6 +367,8 @@ internal fun ChannelRow(
                     tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch)),
                     tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_favourite_groups)),
                     TvKeyHint("◀", stringResource(DesignR.string.lumo_tv_hint_categories)),
+                ) + listOfNotNull(
+                    onSchedule?.let { tvMenuHint(stringResource(R.string.feature_live_tv_key_schedule)) },
                 ),
             )
             .lumoTvControlFocus(focused, shape = ROW_SHAPE, rest = LumoColors.Surface, scale = LumoFocus.RowScale)

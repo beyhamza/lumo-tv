@@ -7,11 +7,18 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.sp
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import tv.lumo.android.core.designsystem.component.LumoTvButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,9 +57,6 @@ import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoShapes
 import tv.lumo.android.core.designsystem.theme.LumoSpacing
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
-import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 
 /**
  * The programme detail sheet (US-16, S9-06-01, GD-07/08).
@@ -60,8 +64,9 @@ import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
  * <h2>What it is, and where it opens</h2>
  *
  * Selecting a programme **in the Guide** opens a compact sheet without leaving
- * the guide (`docs/design/0.2.0/direct-guide.md`, "Fiche de programme"): a side
- * panel on the television, a panel from the bottom on the phone. The Chaînes
+ * the guide (`docs/design/0.2.0/direct-guide.md`, "Fiche de programme"): a dialog
+ * in the middle of the television since S19-05 ([ProgrammeSheetTv]), a panel from
+ * the bottom on the phone. The Chaînes
  * view keeps its immediate playback — only the Guide goes through information
  * first. The sheet is the [ProgrammeSheet] value [LiveState.programmeSheet]
  * holds, so Back and the source switch close it with no separate state.
@@ -79,6 +84,10 @@ import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
  * - **GD-08** — a future programme that becomes current gains the action without
  *   taking the focus, and the moment is read **again** when the action is
  *   pressed ([watchAllowed]), so a sheet left open past the end cannot play.
+ *
+ * The television no longer follows GD-07/08 since S19-05: its action is the
+ * channel's direct and never leaves the sheet (see [ProgrammeSheetTv]). The phone
+ * keeps both rules.
  *
  * Everything below [ProgrammeSheet] as a value is a function of instants, so the
  * two rules are plain unit tests ([ProgrammeSheetTest]).
@@ -162,6 +171,8 @@ data class ProgrammeSheet(
     val channelId: String,
     val channelName: String?,
     val programme: EpgProgramme,
+    /** The provider's number, for the sheet's kicker (S19-05). */
+    val channelNumber: Int? = null,
 )
 
 /** The programme's full range, both labels printed in the device's zone. */
@@ -170,11 +181,28 @@ internal fun programmeTimeRange(programme: EpgProgramme): String =
     "${formatTimeOfDay(programme.startsAt)} – ${formatTimeOfDay(programme.endsAt)}"
 
 /**
- * The television's side panel (S9-06-01).
+ * The television's sheet (S19-05, prototype `live.js`, `programmeSheet`).
  *
- * A panel rather than a replacement: the guide stays drawn underneath, so
- * **Fermer** can restore the exact cell (S9-06-02 owns the focus restitution;
- * this story owns the panel and its action).
+ * A dialog in the middle of the screen, over the guide, the schedule or the
+ * player: the channel's number and name, the title, the day and the slot, the
+ * description — and, for a programme that is not on now, **what Lumo cannot
+ * do**, said rather than hidden: no reminder and no recording before it starts,
+ * no catch-up once it has aired.
+ *
+ * <h2>The action is always there</h2>
+ *
+ * The prototype offers « Regarder » for the programme on now and « Regarder
+ * <chaîne> maintenant » for any other: the direct of the channel, never the
+ * programme itself. So the action never leaves the sheet; at the programme's
+ * start or end only its label changes, and the focus stays where it is — the
+ * GD-07 move to Fermer belonged to an action that disappeared. The phone keeps
+ * the S9-06 rules ([ProgrammeSheetMobile]).
+ *
+ * [offerWatch] is false in the player, which is already on the channel.
+ *
+ * The focus is a prisoner of the dialog (BUG-S9-06-01-01): ◀ ▶ move between the
+ * two buttons, ▲ ▼ are swallowed, and a focus cleared from under the dialog is
+ * taken back.
  */
 @Composable
 internal fun ProgrammeSheetTv(
@@ -184,81 +212,35 @@ internal fun ProgrammeSheetTv(
     onWatch: (ProgrammeSheet) -> Unit,
     onTimePassed: () -> Unit,
     modifier: Modifier = Modifier,
+    offerWatch: Boolean = true,
 ) {
     val moment = momentOf(sheet.programme, now)
     val watchRequester = remember { FocusRequester() }
     val closeRequester = remember { FocusRequester() }
-    // The focus the viewer last put inside the panel. Only a node *gaining* the
-    // focus writes it, so a button leaving the composition (the action at the
-    // programme's end) cannot race this state: the pure rule below decides where
-    // the focus goes, and one effect moves it (GD-07; review D1/D4).
-    var focused by remember(sheet.programme.id) { mutableStateOf(ProgrammeSheetFocus.Close) }
-    // Whether the focus is *actually* inside the panel right now. When the focused
-    // action leaves the composition the focus system clears the focus
-    // (`FocusTargetNode.onDetach`), sometimes a frame after the panel has asked
-    // for Fermer; the guardian effect below reads this to reclaim it, so the
-    // focus can never stay outside the modal (BUG-S9-06-01-01).
+    var focused by remember(sheet.programme.id, offerWatch) {
+        mutableStateOf(if (offerWatch) ProgrammeSheetFocus.Watch else ProgrammeSheetFocus.Close)
+    }
     var focusInside by remember(sheet.programme.id) { mutableStateOf(false) }
-    // Whether the action was offered on the previous moment. It distinguishes the
-    // action *leaving* (GD-07) from a future programme *gaining* it (GD-08), which
-    // must not take the focus.
-    var actionOffered by remember(sheet.programme.id) { mutableStateOf(watchAvailable(moment)) }
 
-    SheetEndTick(sheet.programme, now, onTimePassed)
+    SheetTick(sheet.programme, now, onTimePassed)
 
-    // GD-07: `sheetFocusAfter` is the single source of truth — the panel asks it
-    // where the focus goes, it does not re-implement the rule. A focus left on
-    // the action when the action disappears joins Fermer; the sheet stays open.
-    LaunchedEffect(moment) {
-        val offered = watchAvailable(moment)
-        val actionLeft = actionOffered && !offered
-        actionOffered = offered
-        val target = sheetFocusAfter(moment, focused)
-        // Seat the focus on Fermer when the action disappears even if the state
-        // already reads Close: the node that just left may have taken the focus
-        // with it, and the browser's focus state is not proof it is still there
-        // (review D4, instrumented by BUG-S9-06-01-01).
-        if (actionLeft || target != focused) {
-            withFrameNanos { }
-            focused = target
-            runCatching { requesterFor(target, watchRequester, closeRequester).requestFocus() }
-        }
+    // Arrival on the action, as the prototype seats it (its first control).
+    LaunchedEffect(sheet.programme.id, offerWatch) {
+        withFrameNanos { }
+        runCatching { requesterFor(focused, watchRequester, closeRequester).requestFocus() }
     }
-
-    // The focus trap (GD-07, BUG-S9-06-01-01): while the sheet is open the focus
-    // belongs inside the panel. Whatever cleared it — the action leaving the
-    // composition, a node swap, the framework's deferred invalidation — this
-    // re-seats it on the pure rule's target, so it never falls through to the
-    // guide drawn behind the modal.
-    LaunchedEffect(focusInside, moment) {
+    // The trap: a focus cleared from under the open dialog is taken back.
+    LaunchedEffect(focusInside) {
         if (focusInside) return@LaunchedEffect
-        val target = sheetFocusAfter(moment, focused)
         withFrameNanos { }
-        focused = target
-        runCatching { requesterFor(target, watchRequester, closeRequester).requestFocus() }
-    }
-
-    // Arrival: the action when there is one, Fermer otherwise, for the moment
-    // read on the sheet's own clock (`now`, GD-08; review D3), never a fresh
-    // `Instant.now()`. Never the focus of the grid, which stays where the viewer
-    // left it (S9-06-02).
-    LaunchedEffect(sheet.programme.id) {
-        val arrival = sheetArrivalFocus(sheet.programme, now)
-        withFrameNanos { }
-        focused = arrival
-        runCatching { requesterFor(arrival, watchRequester, closeRequester).requestFocus() }
+        runCatching { requesterFor(focused, watchRequester, closeRequester).requestFocus() }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // The guide stays visible: the panel is a side sheet over it, not a
-        // replacement. A tap outside closes, exactly like Fermer.
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(LumoColors.Ink.copy(alpha = 0.55f))
-                // A scrim is not a focus target: only the panel accepts keys while
-                // the sheet is open (focus trap, BUG-S9-06-01-01). A tap still
-                // closes, exactly like Fermer.
+                .background(SHEET_SCRIM)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -268,22 +250,23 @@ internal fun ProgrammeSheetTv(
         )
         Column(
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(SHEET_PANEL_WIDTH)
-                .background(LumoColors.SurfaceRaised)
-                // The panel is one focus group, and the guardian watches its focus:
-                // a focus that leaves the group is a bug, not a navigation.
+                .align(Alignment.Center)
+                .width(SHEET_WIDTH)
+                .clip(SHEET_SHAPE)
+                .background(SHEET_BACKGROUND)
                 .onFocusChanged { focusInside = it.hasFocus }
                 .focusGroup()
-                .onPreviewKeyEvent { event -> sheetKey(event, watchAvailable(moment), watchRequester, closeRequester) }
-                .padding(LumoTvSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+                .onPreviewKeyEvent { event -> sheetKey(event, offerWatch, watchRequester, closeRequester) }
+                .padding(horizontal = 30.dp, vertical = 28.dp),
         ) {
-            sheet.channelName?.takeIf { it.isNotBlank() }?.let { channel ->
+            val kicker = listOfNotNull(
+                sheet.channelNumber?.let { "%03d".format(it) },
+                sheet.channelName?.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
+            if (kicker.isNotEmpty()) {
                 TvText(
-                    text = channel,
-                    style = TvMaterialTheme.typography.labelLarge,
+                    text = kicker,
+                    style = TvMaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
                     color = LumoColors.OnDarkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -291,43 +274,94 @@ internal fun ProgrammeSheetTv(
             }
             TvText(
                 text = sheet.programme.title,
-                style = TvMaterialTheme.typography.titleLarge,
+                style = TvMaterialTheme.typography.titleLarge.copy(fontSize = 17.5.sp, fontWeight = FontWeight.SemiBold),
                 color = LumoColors.OnDark,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 3.dp, bottom = 7.dp),
             )
             TvText(
-                text = programmeTimeRange(sheet.programme),
-                style = TvMaterialTheme.typography.bodyLarge,
+                text = "${sheetDayLabel(sheet.programme.startsAt)} · ${programmeTimeRange(sheet.programme)}",
+                style = TvMaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp),
                 color = LumoColors.OnDarkMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(bottom = 9.dp),
             )
             sheet.programme.description?.takeIf { it.isNotBlank() }?.let { description ->
                 TvText(
                     text = description,
-                    style = TvMaterialTheme.typography.bodyMedium,
+                    style = TvMaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = LumoColors.OnDarkMuted,
-                    maxLines = 6,
+                    maxLines = 5,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
-
-            if (watchAvailable(moment)) {
-                TvSheetButton(
-                    label = stringResource(R.string.feature_live_programme_watch),
-                    focusRequester = watchRequester,
-                    onFocused = { if (it) focused = ProgrammeSheetFocus.Watch },
-                    onClick = { onWatch(sheet) },
+            sheetNote(sheet.programme, moment, now)?.let { note ->
+                TvText(
+                    text = note,
+                    style = TvMaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp),
+                    color = LumoColors.OnDark,
+                    modifier = Modifier
+                        .padding(bottom = 18.dp)
+                        .fillMaxWidth()
+                        .clip(LumoTvShapes.medium)
+                        .background(LumoColors.Surface)
+                        .padding(horizontal = 11.dp, vertical = 8.dp),
                 )
             }
-            TvSheetButton(
-                label = stringResource(R.string.feature_live_programme_close),
-                focusRequester = closeRequester,
-                onFocused = { if (it) focused = ProgrammeSheetFocus.Close },
-                onClick = onClose,
-            )
+            Row(
+                modifier = Modifier.padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (offerWatch) {
+                    LumoTvButton(
+                        text = watchLabel(sheet, moment),
+                        primary = true,
+                        focusRequester = watchRequester,
+                        onClick = { onWatch(sheet) },
+                        modifier = Modifier.onFocusChanged { if (it.isFocused) focused = ProgrammeSheetFocus.Watch },
+                    )
+                }
+                LumoTvButton(
+                    text = stringResource(R.string.feature_live_programme_close),
+                    focusRequester = closeRequester,
+                    onClick = onClose,
+                    modifier = Modifier.onFocusChanged { if (it.isFocused) focused = ProgrammeSheetFocus.Close },
+                )
+            }
         }
+    }
+}
+
+/** « Regarder » on now, « Regarder <chaîne> maintenant » otherwise (prototype). */
+@Composable
+private fun watchLabel(sheet: ProgrammeSheet, moment: ProgrammeMoment): String {
+    val name = sheet.channelName?.takeIf { it.isNotBlank() }
+    return when {
+        moment == ProgrammeMoment.Current || name == null -> stringResource(R.string.feature_live_tv_sheet_watch)
+        else -> stringResource(R.string.feature_live_tv_sheet_watch_channel, name)
+    }
+}
+
+/** What Lumo cannot do for this programme, or null for the one on now. */
+@Composable
+private fun sheetNote(programme: EpgProgramme, moment: ProgrammeMoment, now: Instant): String? = when (moment) {
+    ProgrammeMoment.Future -> stringResource(
+        R.string.feature_live_tv_sheet_future,
+        durationLabel(minutesUntilStart(programme, now)),
+    )
+    ProgrammeMoment.Past -> stringResource(R.string.feature_live_tv_sheet_past)
+    ProgrammeMoment.Current -> null
+}
+
+/** The day of the programme, « lundi 21 », in the device's zone and language. */
+@Composable
+private fun sheetDayLabel(startsAt: Instant): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(startsAt, locale) {
+        DateTimeFormatter.ofPattern("EEEE d", locale).format(startsAt.atZone(ZoneId.systemDefault()))
     }
 }
 
@@ -447,74 +481,71 @@ private fun SheetEndTick(programme: EpgProgramme, now: Instant, onTimePassed: ()
 }
 
 /**
- * The remote inside the panel: Up reaches the action, Down reaches Fermer, and
- * the horizontal keys are swallowed so the focus never escapes to the grid
- * behind a modal panel. Back is left through on purpose — the screen closes the
- * sheet on it.
+ * "Le temps qui passe" on the television (S19-05): wake when the label or the
+ * note must change — every minute before the start (« Commence dans 12 min »),
+ * at the start, at the end — so the sheet re-reads its moment without polling.
+ */
+@Composable
+private fun SheetTick(programme: EpgProgramme, now: Instant, onTimePassed: () -> Unit) {
+    LaunchedEffect(programme.id, programme.startsAt, programme.endsAt, now) {
+        val next = when (momentOf(programme, now)) {
+            ProgrammeMoment.Future -> minOf(programme.startsAt, now.plusSeconds(60))
+            ProgrammeMoment.Current -> programme.endsAt
+            ProgrammeMoment.Past -> return@LaunchedEffect
+        }
+        val remaining = Duration.between(now, next).toMillis()
+        delay(remaining.coerceAtLeast(0) + SHEET_TICK_GRACE_MILLIS)
+        onTimePassed()
+    }
+}
+
+/**
+ * The remote inside the dialog: ◀ reaches the action, ▶ reaches Fermer, and the
+ * vertical keys are swallowed so the focus never escapes to what is drawn
+ * behind. Back is left through on purpose — the screen closes the sheet on it.
  */
 private fun sheetKey(
     event: KeyEvent,
-    watchAvailable: Boolean,
+    offerWatch: Boolean,
     watchRequester: FocusRequester,
     closeRequester: FocusRequester,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     return when (event.key) {
-        Key.DirectionUp -> {
-            if (watchAvailable) runCatching { watchRequester.requestFocus() }
+        Key.DirectionLeft -> {
+            if (offerWatch) runCatching { watchRequester.requestFocus() }
             true
         }
 
-        Key.DirectionDown -> {
+        Key.DirectionRight -> {
             runCatching { closeRequester.requestFocus() }
             true
         }
 
-        Key.DirectionLeft, Key.DirectionRight -> true
+        Key.DirectionUp, Key.DirectionDown -> true
 
         else -> false
     }
 }
 
-/** One named action of the television's panel, focusable from the D-pad. */
-@Composable
-private fun TvSheetButton(
-    label: String,
-    focusRequester: FocusRequester,
-    onFocused: (Boolean) -> Unit = {},
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .lumoTvControlFocus(focused, shape = LumoTvShapes.pill, rest = LumoColors.Surface)
-            .focusRequester(focusRequester)
-            .onFocusChanged {
-                focused = it.isFocused
-                onFocused(it.isFocused)
-            }
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.sm),
-    ) {
-        TvText(
-            text = label,
-            style = TvMaterialTheme.typography.labelLarge,
-            color = lumoTvOnControl(focused, LumoColors.OnDark),
-            maxLines = 1,
-        )
-    }
-}
-
-/** The requester of the panel entry the pure focus rule has just named. */
+/** The requester of the dialog entry the focus is on. */
 private fun requesterFor(
     target: ProgrammeSheetFocus,
     watch: FocusRequester,
     close: FocusRequester,
 ): FocusRequester = if (target == ProgrammeSheetFocus.Watch) watch else close
 
-/** The panel's width on a television: a side sheet, not a full-width screen. */
-private val SHEET_PANEL_WIDTH = 180.dp
+/** `.dialog.sheet`: 1040 px on the canvas. */
+private val SHEET_WIDTH = 520.dp
+
+/** `--r-lg`: 30 px. */
+private val SHEET_SHAPE = RoundedCornerShape(15.dp)
+
+/** `.dialog` background `#1a1822`. */
+private val SHEET_BACKGROUND = Color(0xFF1A1822)
+
+/** `.layer-scrim`: `rgba(5, 4, 8, .6)`. */
+private val SHEET_SCRIM = Color(0x99050408)
 
 /** A short grace so "the end" is unambiguously past when the clock is re-read. */
 private const val SHEET_TICK_GRACE_MILLIS = 50L

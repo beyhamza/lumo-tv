@@ -154,7 +154,7 @@ internal fun GuideGridTv(
     now: Instant,
     onNow: () -> Unit,
     onSelectDay: (EpgDay) -> Unit,
-    onOpenProgramme: (channelId: String, channelName: String?, programme: EpgProgramme) -> Unit,
+    onOpenProgramme: (channelId: String, channelName: String?, programme: EpgProgramme, number: Int?) -> Unit,
     onDayVisible: (EpgDay, List<String>) -> Unit,
     onAnchorChanged: (GuideAnchor?) -> Unit,
     onSeeChannels: () -> Unit,
@@ -169,6 +169,9 @@ internal fun GuideGridTv(
     selectedCategory: CatalogueFilter = CatalogueFilter.All,
     onSelectCategory: (CatalogueFilter) -> Unit = {},
     onPlayChannel: (channelId: String, name: String?) -> Unit = { _, _ -> },
+    // True while a dialog drawn over the grid (the programme sheet) holds the
+    // focus; when it goes, the selected cell takes the focus back (S19-05).
+    covered: Boolean = false,
 ) {
     val guideDay = state.guideDay
     val zone = remember { ZoneId.systemDefault() }
@@ -282,6 +285,17 @@ internal fun GuideGridTv(
     LaunchedEffect(selection) {
         val row = selection?.rowIndex ?: return@LaunchedEffect
         listState.scrollToItem(row)
+        withFrameNanos { }
+        if (!barFocused) focusRequester.requestFocusAfterRecompose()
+    }
+
+    // The sheet closed: the focus it held would otherwise be cleared, land on
+    // the rail and open it (seen on the emulator, S19-05).
+    var wasCovered by remember { mutableStateOf(covered) }
+    LaunchedEffect(covered) {
+        val uncovered = wasCovered && !covered
+        wasCovered = covered
+        if (!uncovered) return@LaunchedEffect
         withFrameNanos { }
         if (!barFocused) focusRequester.requestFocusAfterRecompose()
     }
@@ -759,7 +773,7 @@ private fun GuideInfo(
 
 /** A length of time as the guide writes it: `45 min`, `2 h`, `1 h 30`. */
 @Composable
-private fun durationLabel(minutes: Long): String {
+internal fun durationLabel(minutes: Long): String {
     val (hours, rest) = guideDurationParts(minutes)
     return when {
         hours == 0L -> stringResource(R.string.feature_live_duration_minutes, rest.toInt())
@@ -852,7 +866,7 @@ private fun GuideChannelRow(
     focusRequester: FocusRequester,
     clock: Instant,
     hourColumnsWidthDp: Int,
-    onOpenProgramme: (channelId: String, channelName: String?, programme: EpgProgramme) -> Unit,
+    onOpenProgramme: (channelId: String, channelName: String?, programme: EpgProgramme, number: Int?) -> Unit,
     onPlayChannel: (channelId: String, name: String?) -> Unit,
 ) {
     Row(
@@ -913,7 +927,7 @@ private fun GuideChannelRow(
                         clock = clock,
                         selected = selected?.blockIndex == index,
                         focusRequester = focusRequester,
-                        onOpen = { programme -> channel?.let { onOpenProgramme(it.id, it.name, programme) } },
+                        onOpen = { programme -> channel?.let { onOpenProgramme(it.id, it.name, programme, it.number) } },
                         onPlay = { channel?.let { onPlayChannel(it.id, it.name) } },
                         modifier = Modifier.fillMaxHeight(),
                     )

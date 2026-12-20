@@ -219,7 +219,7 @@ droite. La grille de cartes et la bande de puces ont disparu.
 | Depuis | UP | DOWN | LEFT | RIGHT | OK |
 |---|---|---|---|---|---|
 | Catégorie | catégorie au-dessus, ou bandeau et onglets | catégorie en dessous | **rail** | **la chaîne retenue de la liste** (la 1re après un changement de catégorie) | — (le focus a déjà filtré) |
-| Chaîne | chaîne au-dessus, ou champ de recherche | chaîne en dessous | **la catégorie ouverte** | bord | lance la chaîne ; hors ligne, explique |
+| Chaîne | chaîne au-dessus, ou champ de recherche | chaîne en dessous | **la catégorie ouverte** | bord | lance la chaîne ; hors ligne, explique ; **Menu : programme de la chaîne** (S19-05) |
 | Champ de recherche | bandeau et onglets | 1re chaîne | catégorie | bord | ouvre le clavier |
 
 **Une catégorie filtre dès qu'elle tient le focus**, après un court repos (220 ms)
@@ -272,7 +272,7 @@ catégorie à droite —, la zone d'information de la case sous le focus, la gri
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK |
 |---|---|---|---|---|---|
-| Case de la grille | case au-dessus ; **depuis la 1re chaîne, le jour ouvert** | case en dessous | case précédente, ou fenêtre précédente | case suivante, ou fenêtre suivante | ouvre la fiche (S19-05 la restyle) ; chaîne sans guide : la lance |
+| Case de la grille | case au-dessus ; **depuis la 1re chaîne, le jour ouvert** | case en dessous | case précédente, ou fenêtre précédente | case suivante, ou fenêtre suivante | **programme en cours : lance la chaîne** ; autre programme : ouvre la fiche ; chaîne sans guide : la lance |
 | Jour, Maintenant | onglets | **la case retenue** | pastille à gauche | pastille à droite | ouvre ce jour ; Maintenant : aujourd'hui, à l'heure actuelle |
 | Pastille de catégorie | onglets | la case retenue | dernier jour | bord | ouvre « Catégorie » |
 | Catégorie (couche modale) | entrée au-dessus | entrée en dessous | — | — | filtre et ferme ; `BACK` ferme sans rien changer |
@@ -292,6 +292,48 @@ s'efface. « Voir les chaînes » a quitté la barre : l'onglet Chaînes fait la
 
 **Une chaîne sans guide a une seule case**, qui dit qu'elle n'annonce pas ses
 programmes ; `OK` la lance (hors ligne, explique).
+
+**Quand la fiche se ferme, la case reprend le focus** (S19-05). Sans cela le focus
+que tenait la fiche était effacé, tombait sur le rail et l'ouvrait (vu sur émulateur).
+
+---
+
+## Fiche programme (`ProgrammeSheetTv`) — restylée en S19-05
+
+Un dialogue au milieu de l'écran (prototype `programmeSheet`), par-dessus le guide, le
+programme de la chaîne ou le lecteur. **Focus à l'arrivée : l'action**, ou *Fermer*
+quand il n'y en a pas.
+
+| Depuis | UP / DOWN | LEFT | RIGHT | OK | BACK |
+|---|---|---|---|---|---|
+| L'action | — (gardés) | — | *Fermer* | lance **le direct de la chaîne** | ferme |
+| *Fermer* | — (gardés) | l'action | — | ferme | ferme |
+
+**L'action est toujours là** : « Regarder » pour le programme en cours, « Regarder
+<chaîne> maintenant » pour un autre — c'est le direct, jamais le programme. À son début
+ou à sa fin seul le libellé change et le focus ne bouge pas : la règle GD-07 (le focus
+rejoint *Fermer* quand l'action disparaît) ne s'applique plus à la TV ; le téléphone la
+garde. Dans le lecteur, qui est déjà sur la chaîne, il n'y a que *Fermer*.
+
+**Ce que Lumo ne fait pas est dit** : avant le début, « Commence dans 12 min. Lumo ne
+propose ni rappel ni enregistrement. » (le compte se met à jour chaque minute) ; après
+la fin, « Déjà diffusé. Lumo ne propose pas de rattrapage… ».
+
+---
+
+## Programme de la chaîne (`ChannelScheduleTv`) — couche modale, S19-05
+
+Panneau à droite (prototype `channelSchedule`), ouvert par **Menu sur une chaîne** du
+Direct ou par **Menu → Programme de la chaîne** dans le lecteur. Une heure en arrière,
+douze en avant. **Focus à l'arrivée : le programme en cours**, sinon le prochain.
+
+| Depuis | UP | DOWN | LEFT / RIGHT | OK | BACK |
+|---|---|---|---|---|---|
+| Programme | programme au-dessus | programme en dessous | — (gardés) | en cours : **regarde la chaîne** (dans le lecteur : revient à l'image) ; autre : **ouvre la fiche** | ferme ; le focus revient sur la chaîne d'où Menu a été pressé |
+
+La fiche s'ouvre par-dessus le panneau ; la fermer rend le focus au programme qu'on
+avait. Une chaîne sans programme le dit (« Cette chaîne n'annonce pas ses
+programmes. ») ; un cache vide attend la réponse du serveur avant de le dire.
 
 ---
 
@@ -768,7 +810,8 @@ sont parties — les trois dernières étaient des maquettes (`[mock]`).
 
 | Depuis | UP / DOWN | LEFT | RIGHT / OK | 0-9 | Menu | BACK |
 |---|---|---|---|---|---|---|
-| L'image | **chaîne précédente / suivante** (▲ = numéro inférieur), en boucle | **liste des chaînes** | affiche ou masque la barre | numéro de chaîne | audio, sous-titres, qualité | **quitte le lecteur** |
+| L'image | **chaîne précédente / suivante** (▲ = numéro inférieur), en boucle | **liste des chaînes** | affiche ou masque la barre | numéro de chaîne | **options de lecture** | **quitte le lecteur** |
+| Options de lecture (couche) | entrée au-dessus / en dessous | — | OK : *Audio, sous-titres et qualité* ou *Programme de la chaîne* | — | — | ferme |
 | Liste des chaînes (couche) | chaîne au-dessus / en dessous | — | ▶ ferme ; OK **change de chaîne** et ferme | — | — | ferme sans rien changer |
 | Panneau d'échec | **change de chaîne** | bouton précédent | bouton suivant ; OK l'active | numéro de chaîne | — | quitte le lecteur |
 
@@ -785,7 +828,8 @@ numéro absent le dit (« Aucune chaîne 999 »). C'est le numéro du fournisseu
 position dans la liste.
 
 **La barre** paraît 5 s à l'ouverture, 4 s après un changement de chaîne, 6 s sur OK.
-**Menu** sans rien à choisir le dit dans la barre au lieu d'ouvrir un panneau vide.
+**Menu** ouvre « Options de lecture » (S19-05) : *Audio, sous-titres et qualité* quand
+le flux offre un choix, sinon une phrase qui le dit, et *Programme de la chaîne*.
 La touche lecture/pause de la télécommande met en pause (« En pause » dans la barre) ;
 ce n'est pas du différé.
 

@@ -132,6 +132,19 @@ class PlayerViewModel @Inject constructor(
     private val _failure = MutableStateFlow<PlayerFailure?>(null)
     private val _target = MutableStateFlow<PlaybackTarget?>(null)
     private val _channel = MutableStateFlow<Channel?>(null)
+
+    private val schedule = ChannelScheduleLoader(epg, clock, viewModelScope)
+
+    /** « Programme de la chaîne » from the player's menu (S19-05), or null. */
+    val channelSchedule: StateFlow<ChannelSchedule?> = schedule.schedule
+
+    /** The schedule of the channel being watched. */
+    fun openSchedule() {
+        val channel = _channel.value ?: return
+        schedule.open(channel.sourceId, channel.id, channel.name, channel.number)
+    }
+
+    fun closeSchedule() = schedule.close()
     private val _paused = MutableStateFlow(false)
     private var channelId: String? = null
     private var recorded = false
@@ -416,6 +429,7 @@ class PlayerViewModel @Inject constructor(
         player.stop()
         guide.clear()
         listGuide.clear()
+        schedule.close()
         tuning?.cancel()
         _target.value = null
         _channel.value = null

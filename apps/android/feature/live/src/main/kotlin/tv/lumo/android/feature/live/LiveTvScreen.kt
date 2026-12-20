@@ -174,6 +174,7 @@ fun LiveTvScreen(
     previewViewModel: LivePreviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val channelSchedule by viewModel.channelSchedule.collectAsStateWithLifecycle()
     val channels = viewModel.channels.collectAsLazyPagingItems()
 
     // The home screen's explicit entry (S9-04-04): "All channels" or "TV guide"
@@ -274,6 +275,9 @@ fun LiveTvScreen(
                 onPlay = onPlay,
                 onProgrammeOpened = viewModel::onProgrammeOpened,
                 onProgrammeClosed = viewModel::onProgrammeClosed,
+                channelSchedule = channelSchedule,
+                onScheduleOpened = viewModel::onScheduleOpened,
+                onScheduleClosed = viewModel::onScheduleClosed,
                 onAnchorChanged = viewModel::onGuideAnchorChanged,
                 returnedChannelId = returnedChannelId,
                 onReturnHandled = onReturnHandled,
@@ -320,8 +324,11 @@ private fun Browsing(
     onSelectRecent: () -> Unit,
     onFavorite: (Channel) -> Unit,
     onPlay: (channelId: String, name: String?) -> Unit,
-    onProgrammeOpened: (channelId: String, channelName: String?, programme: EpgProgramme) -> Unit,
+    onProgrammeOpened: (channelId: String, channelName: String?, programme: EpgProgramme, number: Int?) -> Unit,
     onProgrammeClosed: () -> Unit,
+    channelSchedule: ChannelSchedule?,
+    onScheduleOpened: (channelId: String, channelName: String?, channelNumber: Int?) -> Unit,
+    onScheduleClosed: () -> Unit,
     onAnchorChanged: (GuideAnchor?) -> Unit,
     returnedChannelId: String?,
     onReturnHandled: () -> Unit,
@@ -391,8 +398,21 @@ private fun Browsing(
     // to; the five days themselves are derived from the clock below.
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
 
-    // The sheet is a modal panel over the guide: Back closes it before it leaves
-    // the Direct destination, exactly like Fermer (S9-06-01).
+    // « Programme de la chaîne » (S19-05): Back closes it, and the focus goes
+    // back to the row Menu was pressed on. Declared before the sheet's handler,
+    // so a sheet opened from the schedule closes first.
+    val closeSchedule: () -> Unit = {
+        val at = previewChannel?.let { ch -> channels.itemSnapshotList.items.indexOfFirst { it.id == ch.id } } ?: -1
+        onScheduleClosed()
+        if (at >= 0 && state.view == DirectView.Channels) {
+            focusIndex = at
+            focusOwed = true
+        }
+    }
+    BackHandler(enabled = channelSchedule != null) { closeSchedule() }
+
+    // The sheet is a modal dialog over the guide or the schedule: Back closes it
+    // before anything else, exactly like Fermer (S9-06-01).
     BackHandler(enabled = state.programmeSheet != null) { onProgrammeClosed() }
 
     // Coming back from the player (US-10): the channel that was being watched,
@@ -630,7 +650,15 @@ private fun Browsing(
                                 selectedDay = null
                             },
                             onSelectDay = { selectedDay = it.date },
-                            onOpenProgramme = onProgrammeOpened,
+                            // The programme on now plays at once; any other goes
+                            // through its sheet (S19-05, prototype).
+                            onOpenProgramme = { id, name, programme, number ->
+                                when {
+                                    !watchAllowed(programme, Instant.now()) -> onProgrammeOpened(id, name, programme, number)
+                                    offline -> explainOffline = true
+                                    else -> onPlay(id, name)
+                                }
+                            },
                             onDayVisible = onDayVisible,
                             onAnchorChanged = onAnchorChanged,
                             onSeeChannels = { onSelectView(DirectView.Channels) },
@@ -647,6 +675,7 @@ private fun Browsing(
                                 }
                             },
                             onPlayChannel = { id, name -> if (offline) explainOffline = true else onPlay(id, name) },
+                            covered = state.programmeSheet != null,
                         )
                     }
 
@@ -685,6 +714,7 @@ private fun Browsing(
                                     if (offline) explainOffline = true else onPlay(played.id, played.name)
                                 },
                                 onFavorite = onFavorite,
+                                onSchedule = { ch -> onScheduleOpened(ch.id, ch.name, ch.number) },
                                 toCategories = selectedCategory.takeIf { liveCategoriesOf(state).any { it.filter == state.filter } },
                                 // One requester, moved to whichever row is the
                                 // target: the first on arrival, the one just watched
@@ -736,18 +766,39 @@ private fun Browsing(
     // the grid stays drawn behind it and Fermer restores the selected cell
     // (S9-06-02 restores the focus itself). `now` is the screen's clock: the
     // panel asks for it to be read again at the programme's end (GD-07).
+    channelSchedule?.let { schedule ->
+        ChannelScheduleTv(
+            schedule = schedule,
+            covered = state.programmeSheet != null,
+            onPick = { programme, moment ->
+                if (moment == ProgrammeMoment.Current) {
+                    if (offline) {
+                        explainOffline = true
+                    } else {
+                        onScheduleClosed()
+                        onPlay(schedule.channelId, schedule.channelName)
+                    }
+                } else {
+                    onProgrammeOpened(schedule.channelId, schedule.channelName, programme, schedule.channelNumber)
+                }
+            },
+        )
+    }
+
     state.programmeSheet?.let { sheet ->
         ProgrammeSheetTv(
             sheet = sheet,
             now = now,
             onClose = onProgrammeClosed,
             onWatch = { open ->
-                // GD-08: the moment is read again at the press, never trusted
-                // from the frame the action was drawn on.
-                if (watchAllowed(open.programme, Instant.now())) {
-                    // GD-09: playing leaves the sheet behind (review D2); the
-                    // return to the grid (focus, day, filter) is S9-06-02's.
+                // The action is the channel's direct, whatever the programme's
+                // moment (S19-05): playing leaves the sheet and the schedule
+                // behind; the return to the grid is S9-06-02's.
+                if (offline) {
+                    explainOffline = true
+                } else {
                     onProgrammeClosed()
+                    onScheduleClosed()
                     onPlay(open.channelId, open.channelName)
                 }
             },
