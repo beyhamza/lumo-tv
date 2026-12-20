@@ -17,17 +17,27 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   retour de la fiche sur l'affiche quittée. Vu sur l'émulateur (source de banc Xtream), en anglais et en français.
   Reste : la marque « Vu » sur les affiches (S20-02 marque un film vu, mais la grille n'a pas la liste des films vus) ; défilement au-delà de deux rangées et vraies affiches non vus (le banc a
   deux titres sans image) ; aucun appareil réel
-- [ ] S20-02 — fiche film plein écran — 85 %, en relecture : fond tiré de l'affiche, « Film », titre, méta de la grille
+- [ ] S20-02 — fiche film plein écran — 85 %, livré sur `dev` (#111), en recette : fond tiré de l'affiche, « Film », titre, méta de la grille
   (année · durée · catégorie · ★ note), synopsis sur trois lignes, progression (« Reste 52 min » ou « Vu »), boutons en
   pastilles (principal qui dit ce qu'il fera et a le focus d'arrivée, Recommencer, + Ma liste, Marquer comme vu), rangée
   « Dans le même genre » qui remonte le haut de la fiche au focus. La fiche couvre le rail, l'aide des touches reste.
   Vu sur l'émulateur (banc Xtream) en anglais et en français : les trois états (Regarder, Reprendre à 52:00, Revoir),
   « Marquer comme vu », un film voisin ouvert puis Retour. Reste : le fond n'est pas vu (le banc n'a pas d'affiche) ;
   la marque « Vu » sur les affiches de la grille (aucune liste des films vus côté client) ; aucun appareil réel
-- [ ] S20-03 — fiche série : saisons et épisodes — 0 %
+- [ ] S20-03 — fiche série : saisons et épisodes — 85 %, en relecture : même en-tête que la fiche film (« Série »,
+  titre, année · saisons · catégorie · ★ note, synopsis), bouton principal sur le bon épisode (« Reprendre S1 · É2 »,
+  « Lire S2 · É1 », « Commencer S1 · É1 », « Revoir depuis S1 · É1 ») et sa ligne de progression (« reste 20 min » ou
+  « Prochain épisode : … »), + Ma liste. Saisons en onglets (cachés sous deux saisons) que la rangée suit 200 ms après le
+  focus ; la fiche s'ouvre sur la saison de l'épisode à regarder. Épisodes en cartes avec l'affiche de la série, numéro,
+  durée, « Vu » ou barre, résumé de l'épisode focalisé sous la rangée ; ▼ arrive sur l'épisode à regarder. Menu sur un
+  épisode : lecture ou reprise, lire depuis le début, marquer comme vu, marquer la saison comme vue (durée connue
+  seulement). Vu sur l'émulateur (banc Xtream) en anglais et en français : saison marquée vue puis bouton passé à
+  « Lire S2 · É1 », changement de saison, Retour sur la grille. Reste : le fond et les cartes avec une vraie affiche (le
+  banc n'en a pas) ; une saison longue qui défile ; le retour du lecteur sur la fiche (la vidéo du banc se fige) ;
+  aucun appareil réel
 - [ ] S20-04 — lecteur film et épisode : contrôles complets — 0 %
 
-**Avancement global ≈ 54 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %).
+**Avancement global ≈ 71 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %), fiche série (S20-03, 85 %).
 
 ## Ce que dit le contrat (S20-00, 20/12/2026)
 

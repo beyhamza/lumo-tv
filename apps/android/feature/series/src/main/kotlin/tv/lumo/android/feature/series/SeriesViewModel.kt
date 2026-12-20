@@ -498,8 +498,13 @@ class SeriesDetailViewModel @Inject constructor(
         }
         viewModelScope.launch {
             // The series' own source, read from the cached row, as the film sheet does.
-            val sourceId = series.one(seriesId).filterNotNull().first().sourceId
-            watchlist.start(sourceId, WatchlistType.Series, seriesId)
+            val row = series.one(seriesId).filterNotNull().first()
+            watchlist.start(row.sourceId, WatchlistType.Series, seriesId)
+            // The genre on the sheet's facts line is the source's category (S20-00).
+            series.categories(row.sourceId).collect { cached ->
+                val name = row.categoryId?.let { id -> cached.value.firstOrNull { it.id == id }?.name }
+                _state.update { it.copy(categoryName = name) }
+            }
         }
         viewModelScope.launch {
             series.tree(seriesId).collect { tree -> _state.update { it.copy(tree = tree) } }
@@ -563,7 +568,57 @@ class SeriesDetailViewModel @Inject constructor(
 
     fun onSeasonSelected(seasonNumber: Int) =
         _state.update { it.copy(openedSeason = seasonNumber) }
+
+    /**
+     * "Mark as seen" on an episode, or on its whole season (S20-03): a position at
+     * the end of each episode, through `PUT /me/progress` like any other save, so
+     * the server applies its own 95 % rule (S20-00). Episodes without a running
+     * time are skipped — nothing can be finished without an end — and so are the
+     * ones already finished. No "mark as unseen" in 0.5.0.
+     *
+     * Saved in the season's order, and the local rows are stamped in that order
+     * too, so that the main button moves on to the episode after the last one
+     * marked rather than to whichever answered last.
+     */
+    fun onMarkSeen(episodes: List<Episode>) {
+        if (_state.value.markingSeen) return
+        val todo = episodes.filter { it.markableSeen(_state.value.progress[it.id]) }
+        if (todo.isEmpty()) return
+        // The season on screen stays put: marking a whole season moves the main
+        // button to the next one, and the row must not jump under the remote.
+        _state.update { it.copy(markingSeen = true, markSeenFailed = false, openedSeason = it.openedSeason ?: it.openSeason?.seasonNumber) }
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            var failed = false
+            todo.forEachIndexed { index, episode ->
+                val duration = episode.durationSeconds!! * MILLIS_PER_SECOND
+                val result = progress.saveEpisode(episode.sourceId, episode.id, positionMs = duration, durationMs = duration)
+                if (result is LumoResult.Success) {
+                    val row = EpisodeProgress(
+                        sourceId = episode.sourceId,
+                        episodeId = episode.id,
+                        positionMs = duration,
+                        durationMs = duration,
+                        updatedAtMillis = now + index,
+                    )
+                    _state.update { it.copy(progress = it.progress + (episode.id to row)) }
+                } else {
+                    failed = true
+                }
+            }
+            _state.update { it.copy(markingSeen = false, markSeenFailed = failed) }
+        }
+    }
 }
+
+/**
+ * Whether "Mark as seen" can apply to this episode: a running time is known and
+ * it is not finished already (S20-00).
+ */
+internal fun Episode.markableSeen(row: EpisodeProgress?): Boolean =
+    (durationSeconds ?: 0L) > 0L && row?.finished != true
+
+private const val MILLIS_PER_SECOND = 1_000L
 
 data class SeriesDetailState(
     val series: Series? = null,
@@ -585,6 +640,11 @@ data class SeriesDetailState(
     val progress: Map<String, EpisodeProgress> = emptyMap(),
     /** The outcome of the last fetch of the tree, or null while one is running. */
     val lastLoad: LumoResult<Unit>? = null,
+    /** The name of the series' category, the "genre" of the sheet (S20-00). */
+    val categoryName: String? = null,
+    /** "Mark as seen" is being saved; and whether the last attempt failed (S20-03). */
+    val markingSeen: Boolean = false,
+    val markSeenFailed: Boolean = false,
 ) {
 
     /**
@@ -626,11 +686,19 @@ data class SeriesDetailState(
      *
      * A season number in [openedSeason] is honoured **even when empty** — that one
      * is a choice somebody made, and overriding it would be the screen arguing.
+     *
+     * <h2>The season of the episode to watch, before any choice (S20-03)</h2>
+     *
+     * The main button names an episode — the one in progress, otherwise the one
+     * after the last seen — and the sheet opens on that episode's season, as the
+     * prototype does: going down lands on the episode the button would play.
      */
     val openSeason: tv.lumo.android.core.data.model.Season?
         get() {
             val seasons = (tree as? SeriesTree.Loaded)?.seasons.orEmpty()
+            val target = sheetPlay?.first?.seasonNumber
             return seasons.firstOrNull { it.seasonNumber == openedSeason }
+                ?: seasons.firstOrNull { it.seasonNumber == target && it.episodes.isNotEmpty() }
                 ?: seasons.firstOrNull { it.episodes.isNotEmpty() }
                 ?: seasons.firstOrNull()
         }
@@ -653,6 +721,22 @@ data class SeriesDetailState(
                 progress[it.id]?.finished == false
             }
             return started?.id ?: episodes.firstOrNull { progress[it.id] == null }?.id
+        }
+
+    /** Something of this series has been watched: "Play S1 · E3" rather than "Start". */
+    val started: Boolean
+        get() = (tree as? SeriesTree.Loaded)?.seasons.orEmpty().any { s -> s.episodes.any { progress[it.id] != null } }
+
+    /**
+     * Where the remote enters the episode row of the television sheet (S20-03,
+     * `epCards`' `is-next`): the main button's episode when it is in the open
+     * season, the season's first episode otherwise.
+     */
+    val entryEpisodeId: String?
+        get() {
+            val episodes = openSeason?.episodes.orEmpty()
+            val target = sheetPlay?.first?.id
+            return episodes.firstOrNull { it.id == target }?.id ?: episodes.firstOrNull()?.id
         }
 }
 

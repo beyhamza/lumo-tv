@@ -194,6 +194,16 @@ focus, les autres sur `SurfaceRaised` puis blancs au focus, grossis de 6 %.
 haut de la fiche monte de 150 dp et passe à 35 % quand le focus y descend
 (`LumoMotion.SlowMillis`, 420 ms, le `--slow` du prototype).
 
+**Fiche série (S20-03).** Le haut de la fiche film, « SÉRIE » en tête et le nombre de
+saisons dans la méta. En bas, à 360 dp : onglets de saison en pastilles de 27 dp
+(10,5 sp Medium ; ouverte en cyan sur cyan à 12 %, blanche au focus), puis les cartes
+d'épisode de 180 dp de large (cadre au rapport 360 / 203), espacées de 14 dp :
+l'affiche de la série (l'épisode n'a pas d'image, S20-00) sous un voile léger, le
+numéro en bas à gauche (15 sp Bold, ombré), « Vu » en haut à gauche ou une barre de
+2,5 dp en dégradé de marque ; titre 11 sp Medium, « 45 min · reste 20 min » 9,5 sp.
+Sous la rangée, le résumé de l'épisode focalisé (12 sp SemiBold, puis 11 sp sur deux
+lignes). Les options d'un épisode reprennent le panneau de droite des grilles.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

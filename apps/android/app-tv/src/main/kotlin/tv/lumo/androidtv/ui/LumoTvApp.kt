@@ -51,6 +51,7 @@ import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.home.HomeDestination
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
+import tv.lumo.android.feature.series.SeriesDetailDestination
 import tv.lumo.android.feature.source.SourceDestination
 import tv.lumo.android.feature.source.switcher.SourceSwitcherTv
 import tv.lumo.android.feature.vod.VodDetailDestination
@@ -308,11 +309,12 @@ private val HINTS_BOTTOM = 13.dp
 private const val DIMMED_CONTENT_ALPHA = 0.45f
 
 /**
- * The full-screen sheets (S20-02): they cover the rail, as in the prototype
+ * The full-screen sheets (S20-02, S20-03): they cover the rail, as in the prototype
  * (`.layer.is-sheet`). BACK closes them and the rail is there again.
  */
 private val SHEET_ROUTES = setOf(
     VodDetailDestination.route,
+    SeriesDetailDestination.route,
 )
 
 private val PLAYER_ROUTES = setOf(

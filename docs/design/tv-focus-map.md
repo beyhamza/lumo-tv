@@ -586,73 +586,57 @@ parce que ce sont deux faits distincts.
 
 ---
 
-## Fiche d'une série (`SeriesDetailTvScreen`) — **deux zones de focus**
+## Fiche d'une série (`SeriesDetailTvScreen`) — trois arrêts verticaux
 
-Livrée par `S6-06`, et **c'est le premier écran de l'application à avoir deux zones
-de focus**. Toutes les surfaces TV précédentes en ont une seule : une grille, une
-bande, un ou deux boutons. Celle-ci a un **sélecteur de saison** et une **liste
-d'épisodes**, et c'est exactement le genre d'écran où une application de télévision
-acquiert le défaut que personne ne voit sur un simulateur.
+Livrée par `S6-06` (le premier écran à deux zones de focus), **refaite en S20-03**
+sur le prototype (`tv/vod.js`, `sheetHtml` côté série, `epCards`, `episodeOptions`) :
+plein écran comme la fiche d'un film, le rail couvert, l'aide des touches dessinée
+par-dessus.
 
-**Focus à l'arrivée : le premier épisode de la saison ouverte.** Jamais le
-sélecteur de saison : celui qui ouvre une série veut la regarder, et l'étagère où il
-se trouve est la bonne. C'est le raisonnement de `S2-13` sur la bande de catégories,
-appliqué ici.
+**Focus à l'arrivée : le bouton principal**, qui nomme son épisode — celui en cours,
+sinon le suivant du dernier vu (`seriesSheetPlayOf`) : *Reprendre S1 · É2*, *Lire
+S2 · É1*, *Commencer S1 · É1*, *Revoir depuis S1 · É1*. `OK OK` depuis la grille
+lance donc le bon épisode. Le prototype fait le même choix ; `S6-06` posait le focus
+sur un épisode parce que la fiche n'avait pas encore de bouton principal.
 
-| Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
-|---|---|---|---|---|---|---|
-| Épisode, le premier | **sélecteur de saison** (s'il existe) | épisode suivant | rail | — | **lance l'épisode** | grille, sur cette série |
-| Épisode, ailleurs | épisode précédent | épisode suivant | rail | — | **lance l'épisode** | grille, sur cette série |
-| Épisode, le dernier | épisode précédent | — (bord bas) | rail | — | **lance l'épisode** | grille, sur cette série |
-| Puce de saison | — (bord haut) | liste d'épisodes | puce précédente | puce suivante | ouvre la saison, **et le focus descend sur son premier épisode** | grille, sur cette série |
-| Bouton *Réessayer* (arbre indisponible) | — (seule cible) | — | rail | — | redemande l'arbre | grille, sur cette série |
+| Depuis | UP | DOWN | LEFT | RIGHT | OK | Menu | BACK |
+|---|---|---|---|---|---|---|---|
+| Bouton de la rangée d'actions | — (bord haut) | **onglet de la saison ouverte**, sinon l'épisode à regarder | bouton précédent | bouton suivant | valide | — | grille, sur cette série |
+| Onglet de saison | **premier bouton** | **épisode à regarder** de cette saison | onglet précédent | onglet suivant | ouvre la saison | — | grille, sur cette série |
+| Carte d'épisode | onglet de la saison ouverte, sinon le premier bouton | — (bord bas) | carte précédente | carte suivante | **lit l'épisode** là où il en était, sinon du début | **options de l'épisode** | grille, sur cette série |
+| Option de l'épisode | option précédente | option suivante | — | — | valide et ferme | — | ferme, **le focus revient sur la carte** |
 
-**`OK` sur une puce de saison descend le focus dans la liste.** Rester sur la puce
-laisserait quelqu'un devant une liste qu'il ne peut atteindre qu'en appuyant sur
-`DOWN` — ça marche, et c'est un appui dépensé à découvrir que ce qu'il a demandé a
-bien eu lieu.
+**Les déplacements verticaux sont écrits, pas laissés à la recherche géométrique.**
+Les onglets ne forment **pas** un groupe de focus : comme groupe, ils rendaient le
+focus à la dernière carte visitée au lieu de le prendre (vu sur l'émulateur), et
+`DOWN` depuis les boutons sautait la rangée d'onglets.
 
-**Le sélecteur disparaît sous deux saisons**, et ce n'est pas de la propreté : ça
-supprime la zone. Une puce seule au-dessus de ses propres épisodes ne dit rien, et
-sur une télécommande le coût est un `UP` que quelqu'un fait avant de savoir qu'il
-était inutile. Avec une saison, `UP` depuis le premier épisode est un bord.
+**La rangée suit l'onglet qui a le focus**, 200 ms après (le `selectSeason` du
+prototype), pour que traverser dix saisons ne redessine pas dix rangées. `OK` sur un
+onglet ouvre la saison sans attendre.
 
-**Le focus arrive sur l'épisode à reprendre, sinon sur le premier non regardé,
-sinon sur le premier listé** — les trois branches, depuis `S6-08`. Une saison dont
-on a vu douze épisodes s'ouvre sur le douzième, et la liste défile jusqu'à lui : sur
-une télécommande, la différence entre un appui et douze.
+**La fiche s'ouvre sur la saison de l'épisode à regarder**, et la rangée est entrée
+sur lui (`is-next`), pas sur le premier de la saison. Dans une autre saison, choisie à
+la main, l'entrée est son premier épisode. Quand le focus quitte la rangée, elle
+revient sur l'épisode d'entrée, pour que le `DOWN` suivant le trouve dessiné.
 
-**Dans la saison ouverte uniquement.** Quelqu'un qui a choisi la saison 3 regarde la
-saison 3, et déplacer le focus vers la saison 1 parce que c'est là qu'il s'est arrêté
-serait l'écran qui le contredit.
+**Les onglets disparaissent sous deux saisons** : un onglet seul est un appui dépensé
+pour rien. `DOWN` depuis les boutons va alors droit à l'épisode.
 
-> `S6-06` n'avait livré que la troisième branche, parce que rien n'enregistrait
-> alors de position. **Rien ne devinait en attendant** — le repli était écrit comme
-> un repli — et il est redevenu une exception le jour où il y a eu quelque chose à
-> préférer. Une devinette, elle, serait restée.
+**Les options d'un épisode** (`Menu`, panneau de droite) : *Reprendre à 12:00* ou
+*Lecture* ; *Lire depuis le début* quand il y a une position ; *Marquer comme vu* et
+*Marquer la saison N comme vue*, **seulement pour les épisodes dont la durée est
+connue** et qui ne sont pas déjà vus (S20-00 ; pas de « non vu » en 0.5.0). Marquer
+enregistre une position à la fin par `PUT /me/progress`, épisode par épisode dans
+l'ordre de la saison. La saison affichée ne bouge pas, même quand le bouton principal
+passe à la saison suivante ; le focus revient sur la carte d'où le menu est parti.
 
-**Une barre de progression sous le titre d'un épisode commencé**, et seulement là :
-une barre à zéro sur chaque ligne dirait que tout le monde a commencé tout, et à
-trois mètres un mur de barres identiques ne porte aucune information. Rien non plus
-quand le panel ne donne pas de durée — une barre a besoin d'une fin, et une barre
-pleine parce que la fin est inconnue est une barre qui ment.
+**`DOWN` remonte la fiche**, comme sur celle d'un film : le haut glisse de 150 dp et
+passe à 35 %. Le résumé de l'épisode focalisé s'écrit sous la rangée.
 
-**L'écran n'est jamais vide pendant que l'arbre charge.** Affiche, titre et
-informations viennent de la liste et sont dessinés à la première image ; seule la
-zone des épisodes attend. Ce sont les quatre états de `S6-04` qui font le travail
-pour lequel on les a séparés, et sur une télévision ça compte plus que sur un
-téléphone : un écran noir à trois mètres est indiscernable d'un téléviseur qui a
-perdu le signal.
-
-**Le synopsis est plafonné**, pour la raison écrite sur la fiche d'un film : la
-réponse complète est un bloc défilant, donc une **troisième** zone de focus dont le
-seul rôle serait de faire bouger du texte — une zone que ce tableau devrait décrire
-comme un endroit où `OK` ne fait rien.
-
-**Ce qui ne se vérifie qu'à la télécommande, sur cet écran :** que `UP` depuis le
-premier épisode atteigne le sélecteur quand il existe **et ne fasse rien quand il
-n'existe pas** — c'est la seule zone conditionnelle de toute l'application, et le
-seul endroit où une carte de focus peut être juste sur le papier et fausse en main.
+**L'écran n'est jamais vide pendant que l'arbre charge** : titre et informations
+viennent de la liste, le bouton principal dit « Chargement de la série… » et attend.
+Arbre indisponible : *Réessayer* prend la place du bouton principal et le focus.
 
 ---
 
