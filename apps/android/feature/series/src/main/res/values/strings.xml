@@ -99,4 +99,28 @@
         <item quantity="one">%1$,d series</item>
         <item quantity="other">%1$,d series</item>
     </plurals>
+
+    <!-- Series sheet on the television (S20-03). -->
+    <string name="feature_series_tv_sheet_kicker">Series</string>
+    <plurals name="feature_series_tv_seasons">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <string name="feature_series_tv_episode_tag">S%1$d · E%2$d</string>
+    <string name="feature_series_tv_episode_named">%1$s · “%2$s”</string>
+    <string name="feature_series_tv_resume">Resume %1$s</string>
+    <string name="feature_series_tv_start">Start %1$s</string>
+    <string name="feature_series_tv_play">Play %1$s</string>
+    <string name="feature_series_tv_watch_again">Watch again from %1$s</string>
+    <string name="feature_series_tv_progress_resume">%1$s · %2$s left</string>
+    <string name="feature_series_tv_progress_next">Next episode: %1$s</string>
+    <string name="feature_series_tv_remaining">%1$s left</string>
+    <string name="feature_series_tv_list_add">+ My list</string>
+    <string name="feature_series_tv_play_episode">Play</string>
+    <string name="feature_series_tv_play_from_start">Play from the start</string>
+    <string name="feature_series_tv_mark_seen">Mark as seen</string>
+    <string name="feature_series_tv_mark_season_seen">Mark season %1$d as seen</string>
+    <string name="feature_series_tv_mark_seen_failed">Not saved everywhere. Try again.</string>
+    <string name="feature_series_tv_hint_lower">Further down</string>
+    <string name="feature_series_tv_hint_close_sheet">Close the sheet</string>
 </resources>

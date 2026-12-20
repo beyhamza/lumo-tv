@@ -80,4 +80,29 @@
         <item quantity="many">%1$,d séries</item>
         <item quantity="other">%1$,d séries</item>
     </plurals>
+
+    <!-- Fiche série de la télévision (S20-03). -->
+    <string name="feature_series_tv_sheet_kicker">Série</string>
+    <plurals name="feature_series_tv_seasons">
+        <item quantity="one">%1$d saison</item>
+        <item quantity="many">%1$d saisons</item>
+        <item quantity="other">%1$d saisons</item>
+    </plurals>
+    <string name="feature_series_tv_episode_tag">S%1$d · É%2$d</string>
+    <string name="feature_series_tv_episode_named">%1$s · « %2$s »</string>
+    <string name="feature_series_tv_resume">Reprendre %1$s</string>
+    <string name="feature_series_tv_start">Commencer %1$s</string>
+    <string name="feature_series_tv_play">Lire %1$s</string>
+    <string name="feature_series_tv_watch_again">Revoir depuis %1$s</string>
+    <string name="feature_series_tv_progress_resume">%1$s · reste %2$s</string>
+    <string name="feature_series_tv_progress_next">Prochain épisode : %1$s</string>
+    <string name="feature_series_tv_remaining">reste %1$s</string>
+    <string name="feature_series_tv_list_add">+ Ma liste</string>
+    <string name="feature_series_tv_play_episode">Lecture</string>
+    <string name="feature_series_tv_play_from_start">Lire depuis le début</string>
+    <string name="feature_series_tv_mark_seen">Marquer comme vu</string>
+    <string name="feature_series_tv_mark_season_seen">Marquer la saison %1$d comme vue</string>
+    <string name="feature_series_tv_mark_seen_failed">Pas enregistré partout. Réessayez.</string>
+    <string name="feature_series_tv_hint_lower">Plus bas</string>
+    <string name="feature_series_tv_hint_close_sheet">Fermer la fiche</string>
 </resources>
