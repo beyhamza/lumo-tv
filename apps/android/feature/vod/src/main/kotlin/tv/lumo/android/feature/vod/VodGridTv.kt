@@ -404,7 +404,7 @@ private fun filterLabel(state: VodState): String = when (val f = state.filter) {
 
 /** `1 h 52` or `45 min`, rounded to the minute; null with no running time. */
 @Composable
-private fun durationLabel(seconds: Int?): String? = splitDuration(seconds)?.let { (h, m) ->
+internal fun durationLabel(seconds: Int?): String? = splitDuration(seconds)?.let { (h, m) ->
     if (h > 0) stringResource(R.string.feature_vod_tv_hours_minutes, h, m) else stringResource(R.string.feature_vod_minutes, m)
 }
 

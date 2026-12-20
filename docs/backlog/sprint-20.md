@@ -11,17 +11,23 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 - [ ] S20-00 — contrat vérifié : tri, « Marquer comme vu » — 100 %, livré sur `dev` (#109), en recette : constat et décisions ci-dessous
   (*Ce que dit le contrat*). Le tri sort du sprint (story [US-029](stories/US-029-vod-sorting.md)) ;
   « Marquer comme vu » passe par `PUT /me/progress`, sans « non vu ». S20-01 à S20-03 sont ajustés en conséquence
-- [ ] S20-01 — grilles Films et Séries avec filtres — 85 %, en relecture : grille de 7 affiches, en-tête « Films » +
+- [ ] S20-01 — grilles Films et Séries avec filtres — 85 %, livré sur `dev` (#110), en recette : grille de 7 affiches, en-tête « Films » +
   pastille de catégorie + nombre de titres, titre et méta de l'affiche sous le focus, ✓ Ma liste, barre de progression,
   Menu = panneau Options (ouvrir la fiche, ajouter ou retirer de Ma liste), filtre gardé quand on quitte et revient,
   retour de la fiche sur l'affiche quittée. Vu sur l'émulateur (source de banc Xtream), en anglais et en français.
-  Reste : la marque « Vu » attend S20-02 ; défilement au-delà de deux rangées et vraies affiches non vus (le banc a
+  Reste : la marque « Vu » sur les affiches (S20-02 marque un film vu, mais la grille n'a pas la liste des films vus) ; défilement au-delà de deux rangées et vraies affiches non vus (le banc a
   deux titres sans image) ; aucun appareil réel
-- [ ] S20-02 — fiche film plein écran — 0 %
+- [ ] S20-02 — fiche film plein écran — 85 %, en relecture : fond tiré de l'affiche, « Film », titre, méta de la grille
+  (année · durée · catégorie · ★ note), synopsis sur trois lignes, progression (« Reste 52 min » ou « Vu »), boutons en
+  pastilles (principal qui dit ce qu'il fera et a le focus d'arrivée, Recommencer, + Ma liste, Marquer comme vu), rangée
+  « Dans le même genre » qui remonte le haut de la fiche au focus. La fiche couvre le rail, l'aide des touches reste.
+  Vu sur l'émulateur (banc Xtream) en anglais et en français : les trois états (Regarder, Reprendre à 52:00, Revoir),
+  « Marquer comme vu », un film voisin ouvert puis Retour. Reste : le fond n'est pas vu (le banc n'a pas d'affiche) ;
+  la marque « Vu » sur les affiches de la grille (aucune liste des films vus côté client) ; aucun appareil réel
 - [ ] S20-03 — fiche série : saisons et épisodes — 0 %
 - [ ] S20-04 — lecteur film et épisode : contrôles complets — 0 %
 
-**Avancement global ≈ 37 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %).
+**Avancement global ≈ 54 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %).
 
 ## Ce que dit le contrat (S20-00, 20/12/2026)
 

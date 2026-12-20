@@ -1,16 +1,25 @@
 package tv.lumo.android.feature.vod
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,64 +28,61 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.MaterialTheme
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 import tv.lumo.android.core.data.SheetUnavailable
 import tv.lumo.android.core.data.model.PrimaryPlay
 import tv.lumo.android.core.data.model.VodItem
-import tv.lumo.android.core.designsystem.component.LumoPoster
-import tv.lumo.android.core.designsystem.component.LumoTvWatchlistButton
+import tv.lumo.android.core.designsystem.component.LumoTvGridPoster
+import tv.lumo.android.core.designsystem.component.LumoTvSheetBackdrop
+import tv.lumo.android.core.designsystem.component.LumoTvSheetButton
+import tv.lumo.android.core.designsystem.component.LumoTvSheetProgress
+import tv.lumo.android.core.designsystem.component.LumoWatchlistButtonState
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoFocus
-import tv.lumo.android.core.designsystem.theme.LumoTvShapes
-import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
-import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
+import tv.lumo.android.core.designsystem.theme.LumoMotion
+import tv.lumo.android.core.designsystem.tv.TvKeyHint
+import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.R as DesignR
 
 /**
- * One film, on a television (US-13).
+ * One film, on a television (US-13), full screen as the prototype draws it (S20-02,
+ * `tv/vod.js`, `sheetHtml`).
  *
- * <h2>A new focus surface, and therefore a new section in the focus map</h2>
+ * <h2>What is on it</h2>
  *
- * `docs/design/tv-focus-map.md` has one, with the arrival focus and all four
- * directions from every zone. That is a deliverable of this task and not
- * paperwork: on a television the way in and out of a screen is the screen, and a
- * blank cell in that table is a defect rather than an omission in the writing.
+ * The source's poster as a background over the right two thirds (the contract has
+ * no backdrop), "Film", the title, the facts line of the grid (year · running time
+ * · category · ★ rating), three lines of synopsis, the progress, then the actions
+ * in a row. Below, "In the same genre": the films of the same category.
  *
- * <h2>One focus target, or two when there is something to resume</h2>
+ * No audio or subtitle languages: the contract states none before playback
+ * (S20-00), and announcing tracks the player will then contradict is worse than
+ * announcing none.
  *
- * **Play**, and it has the focus on arrival. Somebody who pressed `OK` on a
- * poster has already decided; the screen exists to confirm what they chose, not
- * to make them travel through it. Everything else here is text, and text that
- * takes focus on a television is text somebody has to press past.
+ * <h2>The actions, and the arrival focus</h2>
  *
- * A film with a saved position gets **two buttons — "Resume at 20:14" focused,
- * "Start over" one `DOWN` away** (S5-11). Both visible, and neither pressed on
- * anybody's behalf: resuming automatically is a good idea right up until somebody
- * wants the beginning, and then it is a feature with no way out. A **finished**
- * film is back to one button, because offering to carry on from the credits is
- * not an offer.
+ * **The main button says what it will do** — Watch, Resume at 52:00, Watch again —
+ * and has the focus on arrival: `OK OK` from the grid plays. "Start over" stands
+ * beside it when there is a position; the player never asks. Then "+ My list" and
+ * "✓ Mark as seen", the latter only with a known running time and never undone
+ * (no "mark as unseen" in 0.5.0: S20-00).
  *
- * `BACK` is the way out and it is a physical key, so there is no back control to
- * draw — one would be a second target for something the remote already does.
- *
- * <h2>The synopsis is capped, and that is a stated limit rather than an oversight</h2>
- *
- * Ten lines at the television body scale, then ellipsis. Almost every synopsis an
- * IPTV panel carries is shorter than that, and the alternative is a scrollable
- * block, which on a television means a **second focus zone whose only purpose is
- * to scroll text** — a zone the map would have to describe as one where `OK` does
- * nothing. A very long synopsis is therefore truncated here and complete on the
- * phone; that is the trade, and it is written down rather than discovered.
+ * `◀ ▶` walk the row, `▼` goes down to the row of films and lifts the top of the
+ * sheet out of the way, `BACK` closes the sheet and the grid comes back on the
+ * film. There is no rail on this screen, as in the prototype: the sheet covers it.
  */
 @Composable
 fun VodDetailTvScreen(
@@ -84,196 +90,289 @@ fun VodDetailTvScreen(
     onPlay: (filmId: String, sourceId: String, title: String?, atMs: Long) -> Unit,
     onBack: (filmId: String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenFilm: (filmId: String) -> Unit = {},
     viewModel: VodDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val watchlist by viewModel.watchlistState.collectAsStateWithLifecycle()
+    val similar = viewModel.similar.collectAsLazyPagingItems()
 
     LaunchedEffect(filmId) { viewModel.start(filmId) }
     // Back from the player: "Resume at…" follows where the film was left (S12-03).
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onShown() }
 
-    // BACK returns to the grid **and says which film was being looked at**, so the
-    // remote comes back on that card rather than at the head of thirty thousand.
-    // The rule is US-10's, and it holds here for the reason it held there.
+    // BACK returns to the grid **and says which film was being looked at** (US-10).
     BackHandler { onBack(filmId) }
 
     val play = remember { FocusRequester() }
+    val retry = remember { FocusRequester() }
     val film = state.film
     val sheetPlay = state.play
-    val resumeAt = (sheetPlay.primary as? PrimaryPlay.Resume)?.positionMs
-
-    // Keyed on the offer: the resume button does not exist on the frame this
-    // screen first draws — the position arrives from the server a moment later —
-    // and the focus has to move to it when it appears rather than stay on the
-    // button below.
-    //
-    // And on the film being there: the buttons are disabled — so not focusable —
-    // until the cached row arrives, and a request made before that fails quietly,
-    // leaving the arrival focus on the rail (seen on the emulator during S11-04).
-    LaunchedEffect(resumeAt, film != null) {
-        if (film != null) runCatching { play.requestFocus() }
-    }
-
-    // Nothing cached and the fetch failed (BUG-S11-06-04): the retry is the one
-    // enabled control, so it takes the focus — BACK must not be the only key left.
-    val retry = remember { FocusRequester() }
     val unavailable = state.unavailable
+    val resumeAt = (sheetPlay.primary as? PrimaryPlay.Resume)?.positionMs
+    var low by remember { mutableStateOf(false) }
+
+    // Keyed on the offer and on the film being there: the resume button appears a
+    // moment after the first frame, and a request made before the film is cached
+    // fails quietly (S11-04). Keyed on "seen" too: marking the film as seen takes
+    // its button away, and the focus goes back to the main one, now "Watch again".
+    LaunchedEffect(resumeAt, film != null, state.seen) {
+        if (film == null) return@LaunchedEffect
+        repeat(FOCUS_TRIES) {
+            if (runCatching { play.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            delay(FOCUS_RETRY_MILLIS)
+        }
+    }
+    // Nothing cached and the fetch failed (BUG-S11-06-04): the retry takes the focus.
     LaunchedEffect(unavailable) {
         if (unavailable != null) runCatching { retry.requestFocus() }
     }
 
-    Row(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LumoColors.Ink)
-            .tvOverscanEdges(top = true, end = true, bottom = true)
-            .padding(LumoTvSpacing.xl),
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xl),
-    ) {
-        LumoPoster(
-            posterUrl = film?.posterUrl,
-            title = film?.name.orEmpty(),
-            modifier = Modifier.width(POSTER_WIDTH),
-        )
+    val lift by animateDpAsState(if (low) -LOW_LIFT else 0.dp, tween(LumoMotion.SlowMillis, easing = LumoMotion.Ease), label = "sheet-lift")
+    val topAlpha by animateFloatAsState(if (low) LOW_TOP_ALPHA else 1f, tween(LumoMotion.SlowMillis, easing = LumoMotion.Ease), label = "sheet-top")
 
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+    val buttonHints = listOf(
+        TvKeyHint("OK", stringResource(DesignR.string.lumo_tv_hint_choose)),
+        TvKeyHint("▼", stringResource(R.string.feature_vod_tv_hint_lower)),
+        TvKeyHint(stringResource(DesignR.string.lumo_tv_key_back), stringResource(R.string.feature_vod_tv_hint_close_sheet)),
+    )
+
+    Box(modifier = modifier.fillMaxSize().background(LumoColors.Ink)) {
+        LumoTvSheetBackdrop(posterUrl = film?.posterUrl)
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = BODY_START)
+                .offset(y = lift),
         ) {
-            Text(
-                text = film?.name.orEmpty(),
-                style = MaterialTheme.typography.displayMedium,
-                color = LumoColors.OnDark,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            if (unavailable != null) {
+            Column(
+                modifier = Modifier
+                    .padding(top = TOP_Y)
+                    .width(TOP_WIDTH)
+                    .graphicsLayer { alpha = topAlpha },
+            ) {
                 Text(
-                    text = stringResource(
-                        when (unavailable) {
-                            SheetUnavailable.Offline -> R.string.feature_vod_detail_offline_title
-                            SheetUnavailable.Failed -> R.string.feature_vod_detail_failed_title
-                        },
-                    ),
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = stringResource(R.string.feature_vod_tv_sheet_kicker).uppercase(),
+                    color = LumoColors.Accent,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.1.em,
+                )
+                Text(
+                    text = film?.name.orEmpty(),
                     color = LumoColors.OnDark,
+                    fontSize = 32.sp,
+                    lineHeight = 34.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.02).em,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp, bottom = 9.dp),
                 )
-                Text(
-                    text = stringResource(
-                        when (unavailable) {
-                            SheetUnavailable.Offline -> R.string.feature_vod_detail_offline_body
-                            SheetUnavailable.Failed -> R.string.feature_vod_detail_failed_body
+                film?.let {
+                    val facts = factsLine(it.year, durationLabel(it.durationSeconds), state.categoryName, it.rating)
+                    if (facts.isNotEmpty()) Text(text = facts, color = LumoColors.OnDarkMuted, fontSize = 12.sp)
+                }
+
+                if (unavailable != null) {
+                    Unavailable(unavailable)
+                } else {
+                    Text(
+                        text = when {
+                            film?.plot != null -> film.plot!!
+                            state.loadingSynopsis -> stringResource(R.string.feature_vod_synopsis_loading)
+                            film != null -> stringResource(R.string.feature_vod_synopsis_none)
+                            else -> ""
                         },
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = LumoColors.OnDarkMuted,
-                )
-                TvActionButton(
-                    label = stringResource(R.string.feature_vod_detail_retry),
-                    enabled = true,
-                    focusRequester = retry,
-                    onClick = viewModel::retry,
-                )
+                        color = if (film?.plot != null) LumoColors.OnDark else LumoColors.OnDarkMuted,
+                        fontSize = 12.5.sp,
+                        lineHeight = 18.75.sp,
+                        maxLines = SYNOPSIS_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = SYNOPSIS_WIDTH).padding(top = 11.dp, bottom = 7.dp),
+                    )
+                }
+
+                ProgressLine(state.resumeFrom?.positionMs, state.durationMs, state.seen, resumeAt != null)
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ACTION_GAP),
+                    modifier = Modifier.padding(top = 17.dp),
+                ) {
+                    if (unavailable != null) {
+                        LumoTvSheetButton(
+                            label = stringResource(R.string.feature_vod_detail_retry),
+                            onClick = viewModel::retry,
+                            primary = true,
+                            focusRequester = retry,
+                            modifier = Modifier.tvKeyHints(buttonHints),
+                        )
+                        return@Row
+                    }
+                    LumoTvSheetButton(
+                        label = "▶ " + primaryLabel(sheetPlay.primary) { it.asTvClock() },
+                        onClick = { film?.let { onPlay(it.id, it.sourceId, it.name, sheetPlay.primary.startMs) } },
+                        primary = true,
+                        enabled = film != null,
+                        focusRequester = play,
+                        modifier = Modifier.tvKeyHints(buttonHints),
+                    )
+                    if (sheetPlay.startOver) {
+                        LumoTvSheetButton(
+                            label = "↺ " + stringResource(R.string.feature_vod_start_over),
+                            onClick = { film?.let { onPlay(it.id, it.sourceId, it.name, 0L) } },
+                            enabled = film != null,
+                            modifier = Modifier.tvKeyHints(buttonHints),
+                        )
+                    }
+                    WatchlistActions(
+                        state = watchlist.asButtonState(unavailable),
+                        onToggle = viewModel::onWatchlistToggle,
+                        onRetry = viewModel::onWatchlistRetry,
+                        hints = buttonHints,
+                    )
+                    if (state.durationMs != null && !state.seen && film != null) {
+                        LumoTvSheetButton(
+                            label = stringResource(
+                                if (state.markSeenFailed) R.string.feature_vod_tv_mark_seen_retry else R.string.feature_vod_tv_mark_seen,
+                            ),
+                            onClick = viewModel::onMarkSeen,
+                            enabled = !state.markingSeen,
+                            modifier = Modifier.tvKeyHints(buttonHints),
+                        )
+                    }
+                }
             }
 
-            film?.tvFacts()?.takeIf { it.isNotEmpty() }?.let { facts ->
-                Text(
-                    text = facts.joinToString(" · "),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = LumoColors.OnDarkMuted,
+            val others = similar.itemSnapshotList.items.filter { it.id != filmId }.take(SIMILAR_MAX)
+            if (others.isNotEmpty()) {
+                Similar(
+                    films = others,
+                    onOpen = onOpenFilm,
+                    onFocusInside = { low = it },
+                    modifier = Modifier.padding(top = LOW_Y),
                 )
             }
+        }
+    }
+}
 
-            // Watch, Resume at…, or Watch again, focused on arrival; Start over one
-            // `DOWN` under Resume, in the column the remote already walks (S12-03).
-            TvActionButton(
-                label = primaryLabel(sheetPlay.primary) { it.asTvClock() },
-                enabled = film != null,
-                focusRequester = play,
-                onClick = { film?.let { onPlay(it.id, it.sourceId, it.name, sheetPlay.primary.startMs) } },
-            )
-
-            if (sheetPlay.startOver) {
-                TvActionButton(
-                    label = stringResource(R.string.feature_vod_start_over),
-                    enabled = film != null,
-                    focusRequester = null,
-                    onClick = { film?.let { onPlay(it.id, it.sourceId, it.name, 0L) } },
-                )
-            }
-
-            // One `DOWN` under the play button, in the column the remote already
-            // walks: reachable, never the arrival focus (US-022, S11-E06).
-            LumoTvWatchlistButton(
-                state = watchlist.asButtonState(unavailable),
-                onToggle = viewModel::onWatchlistToggle,
-                onRetry = viewModel::onWatchlistRetry,
-            )
-
-            Text(
-                text = when {
-                    film?.plot != null -> film.plot!!
-                    state.loadingSynopsis -> stringResource(R.string.feature_vod_synopsis_loading)
-                    film != null -> stringResource(R.string.feature_vod_synopsis_none)
-                    else -> ""
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (film?.plot != null) LumoColors.OnDark else LumoColors.OnDarkMuted,
-                maxLines = SYNOPSIS_LINES,
-                overflow = TextOverflow.Ellipsis,
+/** "Seen", or the bar and "N min left" for a film with a position (`.sp-prog`). */
+@Composable
+private fun ProgressLine(positionMs: Long?, durationMs: Long?, seen: Boolean, resumable: Boolean) {
+    when {
+        seen -> LumoTvSheetProgress(
+            text = stringResource(R.string.feature_vod_tv_seen),
+            modifier = Modifier.padding(top = 11.dp),
+        )
+        resumable && positionMs != null && durationMs != null -> {
+            val left = ((durationMs - positionMs) / 1_000L).toInt()
+            LumoTvSheetProgress(
+                text = stringResource(R.string.feature_vod_tv_remaining, durationLabel(left).orEmpty()),
+                fraction = positionMs.toFloat() / durationMs,
+                modifier = Modifier.padding(top = 11.dp),
             )
         }
     }
 }
 
 /**
- * A button the remote can land on.
- *
- * `clickable` rather than `focusable()` plus a click handler: it does both, and
- * adding the second would put two focus targets on one control — rule 6 of the
- * focus map.
- *
- * @param focusRequester null for a button that is not the arrival target. One
- *   requester moves between the two rather than each holding its own, because
- *   two requesters both asking for focus is a race whose winner changes between
- *   runs.
+ * "+ My list" or "✓ In my list", and "Retry" beside it when the last change was
+ * not confirmed. While the membership is not known the button says so and waits.
  */
 @Composable
-private fun TvActionButton(
-    label: String,
-    enabled: Boolean,
-    focusRequester: FocusRequester?,
-    onClick: () -> Unit,
+private fun WatchlistActions(
+    state: LumoWatchlistButtonState,
+    onToggle: () -> Unit,
+    onRetry: () -> Unit,
+    hints: List<TvKeyHint>,
 ) {
-    var focused by remember { mutableStateOf(false) }
-
-    Box(
-        modifier = Modifier
-            .then(
-                focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .lumoTvControlFocus(
-                focused,
-                shape = LumoTvShapes.medium,
-                rest = LumoColors.SurfaceRaised,
-                scale = LumoFocus.ControlScale,
-            )
-            .clickable(
-                enabled = enabled,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = LumoTvSpacing.xl, vertical = LumoTvSpacing.md),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleLarge,
-            color = if (focused) LumoColors.OnAccent else LumoColors.OnDark,
+    LumoTvSheetButton(
+        label = when (state.inList) {
+            true -> stringResource(DesignR.string.lumo_watchlist_in)
+            false -> stringResource(R.string.feature_vod_tv_list_add)
+            null -> stringResource(DesignR.string.lumo_watchlist_checking)
+        },
+        onClick = onToggle,
+        enabled = state.enabled && state.inList != null,
+        modifier = Modifier.tvKeyHints(hints),
+    )
+    if (state.retryable) {
+        LumoTvSheetButton(
+            label = stringResource(DesignR.string.lumo_watchlist_retry),
+            onClick = onRetry,
+            modifier = Modifier.tvKeyHints(hints),
         )
+    }
+}
+
+@Composable
+private fun Unavailable(reason: SheetUnavailable) {
+    Column(modifier = Modifier.padding(top = 11.dp)) {
+        Text(
+            text = stringResource(
+                when (reason) {
+                    SheetUnavailable.Offline -> R.string.feature_vod_detail_offline_title
+                    SheetUnavailable.Failed -> R.string.feature_vod_detail_failed_title
+                },
+            ),
+            color = LumoColors.OnDark,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(
+                when (reason) {
+                    SheetUnavailable.Offline -> R.string.feature_vod_detail_offline_body
+                    SheetUnavailable.Failed -> R.string.feature_vod_detail_failed_body
+                },
+            ),
+            color = LumoColors.OnDarkMuted,
+            fontSize = 12.sp,
+        )
+    }
+}
+
+/**
+ * "In the same genre" (`.sp-low`): the films of the same category, OK opens that
+ * film's sheet over this one. The genre is the source's category (S20-00).
+ */
+@Composable
+private fun Similar(
+    films: List<VodItem>,
+    onOpen: (String) -> Unit,
+    onFocusInside: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val seenLabel = stringResource(DesignR.string.lumo_tv_grid_seen)
+    val hints = listOf(TvKeyHint("OK", stringResource(DesignR.string.lumo_tv_hint_details)))
+    Column(modifier = modifier.fillMaxWidth().onFocusChanged { onFocusInside(it.hasFocus) }) {
+        Text(
+            text = stringResource(R.string.feature_vod_tv_similar),
+            color = LumoColors.OnDarkMuted,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(SIMILAR_GAP),
+            contentPadding = PaddingValues(vertical = SIMILAR_PAD, horizontal = SIMILAR_PAD),
+            modifier = Modifier.offset(x = -SIMILAR_PAD),
+        ) {
+            items(films, key = { it.id }) { film ->
+                LumoTvGridPoster(
+                    posterUrl = film.posterUrl,
+                    title = film.name,
+                    inList = false,
+                    progress = null,
+                    seen = false,
+                    seenLabel = seenLabel,
+                    onClick = { onOpen(film.id) },
+                    modifier = Modifier.tvKeyHints(hints),
+                )
+            }
+        }
     }
 }
 
@@ -291,26 +390,23 @@ private fun Long.asTvClock(): String {
     }
 }
 
-/**
- * Year, running time and rating, absent ones left out.
- *
- * The phone's list, at the television scale. The rating is the source's own text
- * — `7.4`, `PG-13` and `★★★★` all occur — and normalising it would be this layer
- * deciding what the provider meant.
- */
-@Composable
-private fun VodItem.tvFacts(): List<String> = buildList {
-    year?.let { add(it.toString()) }
-    durationSeconds?.let {
-        add(stringResource(R.string.feature_vod_minutes, it / SECONDS_PER_MINUTE))
-    }
-    rating?.let(::add)
-}
+/** `.sp-body { left: 120px }`, `.sp-top { top: 100px; width: 1140px }`. */
+private val BODY_START = 60.dp
+private val TOP_Y = 50.dp
+private val TOP_WIDTH = 570.dp
+private val SYNOPSIS_WIDTH = 520.dp
+private val ACTION_GAP = 9.dp
 
-/** Large enough to carry the picture on a panel seen from three metres. */
-private val POSTER_WIDTH = 140.dp
+/** `.sp-low { top: 720px }`, lifted by 300px when the focus is down there. */
+private val LOW_Y = 360.dp
+private val LOW_LIFT = 150.dp
+private const val LOW_TOP_ALPHA = 0.35f
+private val SIMILAR_GAP = 14.dp
+private val SIMILAR_PAD = 12.dp
+private const val SIMILAR_MAX = 14
 
-/** See the class documentation: a cap, stated, rather than a second focus zone. */
-private const val SYNOPSIS_LINES = 10
+/** Three lines (`-webkit-line-clamp: 3`): the rest is on the phone. */
+private const val SYNOPSIS_LINES = 3
 
-private const val SECONDS_PER_MINUTE = 60
+private const val FOCUS_TRIES = 10
+private const val FOCUS_RETRY_MILLIS = 50L

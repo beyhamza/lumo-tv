@@ -53,6 +53,7 @@ import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.source.SourceDestination
 import tv.lumo.android.feature.source.switcher.SourceSwitcherTv
+import tv.lumo.android.feature.vod.VodDetailDestination
 import tv.lumo.android.feature.vod.VodPlayerDestination
 import tv.lumo.androidtv.navigation.LumoTvNavHost
 import tv.lumo.androidtv.navigation.TvBack
@@ -106,7 +107,11 @@ fun LumoTvApp(
     // And none over a video. US-10 asks for full screen and for no overlay at
     // rest, and a rail down the left is both — plus a focus target competing with
     // the picture for a D-pad that should only be listening for OK and BACK.
-    val showRail = startState != AppStart.SignedOut && currentRoute !in PLAYER_ROUTES
+    val signedIn = startState != AppStart.SignedOut
+    val showRail = signedIn && currentRoute !in PLAYER_ROUTES && currentRoute !in SHEET_ROUTES
+    // A sheet covers the rail and the clock but keeps the key hints, which the
+    // prototype draws over it (`.stage:has(.layer.is-sheet) .hints`).
+    val showHints = signedIn && currentRoute !in PLAYER_ROUTES
     var railOpen by remember { mutableStateOf(false) }
     // The content dims while the rail is open, so the eye follows the focus
     // (`.rail.is-open ~ .screen` in the prototype).
@@ -223,6 +228,8 @@ fun LumoTvApp(
                         .align(Alignment.TopEnd)
                         .tvOverscanEdges(top = true, end = true),
                 )
+            }
+            if (showHints) {
                 LumoTvKeyHints(
                     state = keyHints,
                     modifier = Modifier
@@ -299,6 +306,14 @@ private val HINTS_BOTTOM = 13.dp
 
 /** `.rail.is-open ~ .screen { opacity: .45 }` in the prototype. */
 private const val DIMMED_CONTENT_ALPHA = 0.45f
+
+/**
+ * The full-screen sheets (S20-02): they cover the rail, as in the prototype
+ * (`.layer.is-sheet`). BACK closes them and the rail is there again.
+ */
+private val SHEET_ROUTES = setOf(
+    VodDetailDestination.route,
+)
 
 private val PLAYER_ROUTES = setOf(
     PlayerDestination.route,

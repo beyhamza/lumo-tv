@@ -448,49 +448,50 @@ apparaît et disparaît au défilement.
 
 ## Fiche d'un film (`VodDetailTvScreen`)
 
-Livrée par `S5-09`, et **c'est une nouvelle surface de focus** : d'où cette section.
+Livrée par `S5-09`, **refaite en S20-02** sur le prototype (`tv/vod.js`,
+`sheetHtml`) : une fiche **plein écran** qui couvre le rail, comme la couche
+`.is-sheet` du prototype. L'aide des touches reste dessinée par-dessus ; l'horloge
+et le rail reviennent avec `BACK`.
 
-**Focus à l'arrivée : le bouton *Reprendre* s'il y en a un, *Lire* sinon.**
-
-**Une seule cible focalisable — deux quand il y a une position sauvegardée.** Celui
-qui a appuyé sur `OK` depuis une affiche a déjà décidé ; l'écran est là pour
-confirmer ce qu'il a choisi, pas pour le faire voyager. Tout le reste est du texte,
-et du texte qui prend le focus sur une télévision est du texte qu'il faut dépasser
-en appuyant.
-
-Il n'y a pas de bouton *Retour* dessiné : `BACK` est une touche physique, et en
-dessiner un serait une seconde cible pour ce que la télécommande fait déjà.
+**Focus à l'arrivée : le bouton principal**, qui dit ce qu'il fera — *Regarder*,
+*Reprendre à 52:00* ou *Revoir*. `OK OK` depuis la grille lance donc le film.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|---|
-| *Reprendre à 20:14* | — (bord haut) | *Recommencer* | rail | — | lance à cette position | **grille, sur ce film** |
-| *Recommencer* / *Lire* | *Reprendre* (s'il existe) | — (bord bas) | rail | — | lance au début | **grille, sur ce film** |
+| Bouton de la rangée d'actions | — (bord haut) | rangée **Dans le même genre** | bouton précédent, sinon — | bouton suivant, sinon — | valide | **grille, sur ce film** |
+| Affiche de *Dans le même genre* | rangée d'actions | — (bord bas) | affiche précédente | affiche suivante | **fiche de ce film**, par-dessus | **grille, sur ce film** |
 
-**Reprendre est proposé, jamais imposé** (`S5-11`). Les deux boutons sont visibles
-et aucun n'est pressé à la place de quelqu'un : une reprise automatique est une
-bonne idée jusqu'au jour où l'on veut revoir le début, et ce jour-là c'est une
-fonction dont on ne peut pas sortir. Un film **terminé** revient à un bouton —
-proposer de continuer à partir du générique n'est pas une proposition.
+**La rangée d'actions** : le bouton principal ; *Recommencer* à côté quand il y a une
+position (`S5-11` : reprendre est proposé, jamais imposé) ; *+ Ma liste* ou *✓ Dans
+ma liste*, avec *Réessayer* quand la dernière modification n'a pas été confirmée ;
+*✓ Marquer comme vu*, **seulement quand la durée est connue** et que le film n'est
+pas déjà vu. Marquer comme vu enregistre une position à la fin par `PUT
+/me/progress` ; il n'y a pas de retour en arrière (pas de « non vu » en 0.5.0,
+S20-00). Le bouton disparaît, la ligne de progression dit *Vu* et le focus revient
+sur le bouton principal, devenu *Revoir*. Un bouton occupé reste focalisable et
+ignore les appuis : un bouton qui perdrait son focus le jetterait ailleurs.
 
-**Le focus se déplace quand le second bouton apparaît.** La position vient du
-serveur, donc elle arrive une fraction de seconde après le premier rendu :
-l'ancrage du focus est posé sur *Reprendre* dès qu'il existe, et sur *Lire* tant
-qu'il n'existe pas. Un seul `FocusRequester` déplacé, jamais deux qui pourraient
-se disputer l'arrivée.
+**`DOWN` remonte la fiche.** Quand le focus descend dans *Dans le même genre*, le
+haut de la fiche glisse de 150 dp vers le haut et passe à 35 % d'opacité
+(`.sheet-page.is-low`). La rangée porte les films de la même catégorie de la source
+(le « genre » est la catégorie, S20-00), quatorze au plus, le film lui-même exclu.
+`OK` ouvre la fiche de ce film par-dessus ; `BACK` revient à la première.
 
-**`BACK` revient sur le film qu'on regardait dans la grille**, pas en tête. C'est la
-règle d'US-10 et elle vaut ici pour la raison qui l'a fait écrire : un catalogue de
-trente mille affiches qui revient en haut a perdu la place du spectateur, et le film
-qu'il vient de quitter est le plus difficile de tous à retrouver. La fiche écrit son
-`filmId` dans le `SavedStateHandle` de l'entrée du dessous avant de dépiler ; la
-grille le lit, y place le focus et l'efface.
+**Le focus se déplace quand l'offre change.** La position vient du serveur un
+instant après le premier rendu, et *Marquer comme vu* retire un bouton : la demande
+de focus sur le bouton principal est refaite à chaque fois, et répétée tant qu'elle
+n'a pas abouti.
 
-**Le synopsis est plafonné à dix lignes, et c'est une limite écrite plutôt qu'un
-oubli.** Presque tous les synopsis qu'un panel IPTV porte sont plus courts. La
-solution complète serait un bloc défilant, ce qui sur une télévision veut dire **une
-seconde zone de focus dont le seul rôle est de faire défiler du texte** — une zone
-que ce tableau devrait décrire comme un endroit où `OK` ne fait rien. Un synopsis
-très long est donc tronqué ici et complet sur le téléphone.
+**`BACK` revient sur le film qu'on regardait dans la grille**, pas en tête (US-10).
+La fiche écrit son `filmId` dans le `SavedStateHandle` de l'entrée du dessous avant
+de dépiler ; la grille le lit, y place le focus et l'efface.
+
+**Le synopsis est plafonné à trois lignes** (`-webkit-line-clamp: 3`), comme dans le
+prototype : un bloc défilant serait une seconde zone de focus dont le seul rôle est
+de faire défiler du texte. Le synopsis complet est sur le téléphone.
+
+**Pas de langues audio ni de sous-titres** : le contrat ne les donne pas avant la
+lecture (S20-00), et le lecteur les propose.
 
 ---
 

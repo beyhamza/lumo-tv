@@ -140,10 +140,14 @@ fun NavGraphBuilder.vodTvScreen(
  * grid is not enough: US-10's rule is that the list comes back **positioned on
  * what was being looked at**, and thirty thousand posters returning to the head
  * have lost the viewer's place.
+ *
+ * `onOpenFilm` opens another film's sheet over this one, from "In the same genre"
+ * (S20-02); `BACK` from it comes back here.
  */
 fun NavGraphBuilder.vodDetailTvScreen(
     onPlay: (filmId: String, sourceId: String, title: String?, atMs: Long) -> Unit,
     onBack: (filmId: String) -> Unit,
+    onOpenFilm: (filmId: String) -> Unit,
 ) {
     composable(
         route = VodDetailDestination.route,
@@ -155,6 +159,7 @@ fun NavGraphBuilder.vodDetailTvScreen(
             filmId = entry.arguments?.getString(VodDetailDestination.ARG_FILM_ID).orEmpty(),
             onPlay = onPlay,
             onBack = onBack,
+            onOpenFilm = onOpenFilm,
         )
     }
 }
