@@ -77,7 +77,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   qui continue.
   Reste : étiquettes audio et qualité non vues (le flux du banc n'annonce ni langue ni qualité) ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
   pas, il zappe dans toute la source) ; favoris et format de l'image du menu du prototype ; non vérifié sur appareil
-- [ ] S19-05 — fiche programme et programme de la chaîne — 85 % : **fiche** en dialogue au centre (prototype
+- [ ] S19-05 — fiche programme et programme de la chaîne — 85 %, livré sur `dev` (#108), en recette : **fiche** en dialogue au centre (prototype
   `programmeSheet`) — numéro et chaîne, titre, jour et créneau, description ; avant le début « Commence dans
   12 min. Lumo ne propose ni rappel ni enregistrement. » (mis à jour chaque minute), après la fin « Déjà diffusé.
   Lumo ne propose pas de rattrapage… ». L'action est toujours le direct de la chaîne : « Regarder » sur le programme
@@ -97,7 +97,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   grille du guide (le prototype ne le montre pas) ; textes en français non relus à l'écran ; non vérifié sur
   appareil
 
-**Avancement global ≈ 81 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02), guide (S19-03) et lecteur direct (S19-04) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; fiche programme et programme de la chaîne (S19-05) à 85 %.
+**Avancement global ≈ 81 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02), guide (S19-03) et lecteur direct (S19-04) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; fiche programme et programme de la chaîne (S19-05) à 85 %, livré sur `dev`, en recette. Tous les tickets du sprint sont livrés.
 
 ## Objectif
 
