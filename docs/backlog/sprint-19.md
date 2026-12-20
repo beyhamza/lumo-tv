@@ -58,14 +58,15 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Reste : chaîne sans guide et son `OK` non vus (le banc a un guide partout) ; recherche en cours affichée dans le
   Guide et erreur initiale non revues ; `OK` sur un programme en cours ouvre encore la fiche (S19-05) ; non vérifié
   sur appareil
-- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 80 % : barre d'information du prototype
+- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 80 %, livré sur `dev` (#107), en recette : barre d'information du prototype
   (logo, numéro, nom, ★, DIRECT, programme en cours avec créneau et progression, « Ensuite », qualité, audio et
   sous-titres à droite, touches dessous), 5 s à l'ouverture, 4 s après un zapping, 6 s sur OK. **Boutons factices
   retirés** (Pause, Sous-titres, Qualité, Guide et le badge `[mock]`). ▲ ▼ zappent dans l'ordre de la source, en
   boucle (▲ = numéro inférieur) ; la barre change aussitôt, le flux n'est demandé qu'après 0,65 s de repos — vu sur
   émulateur : deux ▼ rapides, une seule demande de flux. ◀ ouvre la liste des chaînes sur la chaîne en cours (bord
   cyan, programme en cours par ligne), OK change de chaîne, ▶ ou Retour ferment. 0-9 : trois chiffres ou 1,5 s,
-  « Aucune chaîne N » sinon. Menu ouvre audio, sous-titres et qualité, ou dit qu'il n'y a rien à choisir.
+  « Aucune chaîne N » sinon. Menu ouvre les options de lecture (audio, sous-titres et qualité ; programme de la
+  chaîne depuis S19-05).
   Lecture/pause de la télécommande met en pause. Échec : « X ne répond pas », *Réessayer* seulement si un essai peut
   réussir, *Chaîne suivante*, *Quitter le lecteur* ; ▲ ▼ et les chiffres changent de chaîne sans quitter. Une
   réponse de flux arrivée après un zapping est ignorée. Cache : chaîne précédente, première et dernière, rang et
@@ -75,11 +76,28 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   lisible sur la vidéo, « Sous-titres : désactivés », zapping qui lit la nouvelle chaîne, liste par-dessus la vidéo
   qui continue.
   Reste : étiquettes audio et qualité non vues (le flux du banc n'annonce ni langue ni qualité) ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
-  pas, il zappe dans toute la source) ; favoris, format de l'image et programme de la chaîne du menu du prototype
-  (S19-05 pour le dernier) ; non vérifié sur appareil
-- [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
+  pas, il zappe dans toute la source) ; favoris et format de l'image du menu du prototype ; non vérifié sur appareil
+- [ ] S19-05 — fiche programme et programme de la chaîne — 85 % : **fiche** en dialogue au centre (prototype
+  `programmeSheet`) — numéro et chaîne, titre, jour et créneau, description ; avant le début « Commence dans
+  12 min. Lumo ne propose ni rappel ni enregistrement. » (mis à jour chaque minute), après la fin « Déjà diffusé.
+  Lumo ne propose pas de rattrapage… ». L'action est toujours le direct de la chaîne : « Regarder » sur le programme
+  en cours, « Regarder X maintenant » sinon ; à son début ou à sa fin seul le libellé change, le focus reste (la
+  règle GD-07 ne vaut plus que pour le téléphone). Dans le guide, **OK sur le programme en cours lance la chaîne**,
+  sur un autre ouvre la fiche. **Programme de la chaîne** : panneau à droite, une heure en arrière et douze en
+  avant, focus sur le programme en cours, OK en cours regarde, OK ailleurs ouvre la fiche par-dessus ; ouvert par
+  **Menu sur une chaîne** du Direct (aide des touches à jour) et par **Menu → Options de lecture → Programme de la
+  chaîne** dans le lecteur, où la fiche n'a que *Fermer*. Un cache vide attend le serveur avant de dire « Cette
+  chaîne n'annonce pas ses programmes. ». Corrigé en passant : fermer la fiche rendait le focus au rail, qui
+  s'ouvrait ; la case du guide le reprend. Tests : `ChannelScheduleTest` (fenêtre, lignes, arrivée, minutes,
+  chargement), `ProgrammeSheetTvFocusTest` réécrit (libellé à la fin, note, sans action, piège du focus) et passé
+  sur émulateur ; lint et build verts. Vu sur émulateur (20/12/2026) avec le banc : fiche d'un programme à venir,
+  OK sur le programme en cours qui lance la chaîne, Menu sur une chaîne, fiche depuis le programme, « Regarder X
+  maintenant », options de lecture et programme dans le lecteur, Retour à chaque étage.
+  Reste : fiche d'un programme passé et chaîne sans programme non vues à l'écran (tests seulement) ; Menu dans la
+  grille du guide (le prototype ne le montre pas) ; textes en français non relus à l'écran ; non vérifié sur
+  appareil
 
-**Avancement global ≈ 64 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02) et guide (S19-03) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; lecteur direct (S19-04) à 80 %.
+**Avancement global ≈ 81 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02), guide (S19-03) et lecteur direct (S19-04) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; fiche programme et programme de la chaîne (S19-05) à 85 %.
 
 ## Objectif
 

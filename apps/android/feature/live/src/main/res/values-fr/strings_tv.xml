@@ -20,8 +20,19 @@
     <string name="feature_live_tv_key_list">Liste des chaînes</string>
     <string name="feature_live_tv_key_number">Numéro</string>
     <string name="feature_live_tv_key_menu_name">Menu</string>
-    <string name="feature_live_tv_key_menu">Audio, sous-titres</string>
+    <string name="feature_live_tv_key_menu">Options, programme</string>
     <string name="feature_live_tv_key_back_name">Retour</string>
     <string name="feature_live_tv_leave_player">Quitter le lecteur</string>
     <string name="feature_live_tv_failure_title_named">%1$s ne répond pas</string>
+    <string name="feature_live_tv_sheet_watch">▶ Regarder</string>
+    <string name="feature_live_tv_sheet_watch_channel">▶ Regarder %1$s maintenant</string>
+    <string name="feature_live_tv_sheet_future">Commence dans %1$s. Lumo ne propose ni rappel ni enregistrement.</string>
+    <string name="feature_live_tv_sheet_past">Déjà diffusé. Lumo ne propose pas de rattrapage (replay) : il dépend de chaque fournisseur et n\'est pas pris en charge.</string>
+    <string name="feature_live_tv_schedule_title">Programme de la chaîne</string>
+    <string name="feature_live_tv_schedule_now">En cours</string>
+    <string name="feature_live_tv_schedule_loading">Lecture du guide…</string>
+    <string name="feature_live_tv_schedule_empty">Cette chaîne n\'annonce pas ses programmes.</string>
+    <string name="feature_live_tv_player_menu_title">Options de lecture</string>
+    <string name="feature_live_tv_player_menu_tracks">Audio, sous-titres et qualité</string>
+    <string name="feature_live_tv_key_schedule">Programme de la chaîne</string>
 </resources>

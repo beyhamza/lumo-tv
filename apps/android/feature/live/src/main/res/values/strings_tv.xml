@@ -28,8 +28,19 @@
     <string name="feature_live_tv_key_list">Channel list</string>
     <string name="feature_live_tv_key_number">Number</string>
     <string name="feature_live_tv_key_menu_name">Menu</string>
-    <string name="feature_live_tv_key_menu">Audio, subtitles</string>
+    <string name="feature_live_tv_key_menu">Options, schedule</string>
     <string name="feature_live_tv_key_back_name">Back</string>
     <string name="feature_live_tv_leave_player">Leave the player</string>
     <string name="feature_live_tv_failure_title_named">%1$s is not answering</string>
+    <string name="feature_live_tv_sheet_watch">▶ Watch</string>
+    <string name="feature_live_tv_sheet_watch_channel">▶ Watch %1$s now</string>
+    <string name="feature_live_tv_sheet_future">Starts in %1$s. Lumo offers no reminder and no recording.</string>
+    <string name="feature_live_tv_sheet_past">Already aired. Lumo offers no catch-up (replay): it depends on each provider and is not supported.</string>
+    <string name="feature_live_tv_schedule_title">Channel schedule</string>
+    <string name="feature_live_tv_schedule_now">On now</string>
+    <string name="feature_live_tv_schedule_loading">Reading the guide…</string>
+    <string name="feature_live_tv_schedule_empty">This channel does not announce its programmes.</string>
+    <string name="feature_live_tv_player_menu_title">Playback options</string>
+    <string name="feature_live_tv_player_menu_tracks">Audio, subtitles and quality</string>
+    <string name="feature_live_tv_key_schedule">Channel schedule</string>
 </resources>

@@ -152,8 +152,15 @@ fun PlayerTvScreen(
         onDispose { viewModel.stop() }
     }
 
+    val channelSchedule by viewModel.channelSchedule.collectAsStateWithLifecycle()
+
     var pickingTracks by remember { mutableStateOf(false) }
     var listing by remember { mutableStateOf(false) }
+    // Menu's panel (S19-05), and the sheet of a programme picked in the schedule.
+    var menuOpen by remember { mutableStateOf(false) }
+    var sheet by remember { mutableStateOf<ProgrammeSheet?>(null) }
+    var sheetNow by remember { mutableStateOf(Instant.now()) }
+    val overlay = listing || pickingTracks || menuOpen || channelSchedule != null || sheet != null
     // A second audio track, any subtitle, or two qualities (S13-01).
     val canPickTracks = trackOptions.known &&
         (trackOptions.audio.size > 1 || trackOptions.subtitles.isNotEmpty() || trackOptions.offersQualityChoice)
@@ -162,7 +169,6 @@ fun PlayerTvScreen(
     var bannerVisible by remember { mutableStateOf(false) }
     var bannerMillis by remember { mutableLongStateOf(BANNER_OPEN_MILLIS) }
     var bannerTick by remember { mutableIntStateOf(0) }
-    var noTracksNotice by remember { mutableStateOf(false) }
     fun showBanner(millis: Long) {
         bannerVisible = true
         bannerMillis = millis
@@ -172,7 +178,6 @@ fun PlayerTvScreen(
         if (!bannerVisible) return@LaunchedEffect
         delay(bannerMillis)
         bannerVisible = false
-        noTracksNotice = false
     }
     LaunchedEffect(Unit) { showBanner(BANNER_OPEN_MILLIS) }
 
@@ -208,8 +213,8 @@ fun PlayerTvScreen(
     // holds the focus.
     val failed = state.failure != null && !sourceDeleted
 
-    LaunchedEffect(failed, listing, pickingTracks) {
-        if (listing || pickingTracks) return@LaunchedEffect
+    LaunchedEffect(failed, overlay) {
+        if (overlay) return@LaunchedEffect
         runCatching { if (failed) retry.requestFocus() else surface.requestFocus() }
     }
 
@@ -225,8 +230,8 @@ fun PlayerTvScreen(
             // takes the focus for itself on some sets.
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                // The list and the options sheet have the focus and their keys.
-                if (listing || pickingTracks || sourceDeleted) return@onPreviewKeyEvent false
+                // The list, the menu and its panels have the focus and their keys.
+                if (overlay || sourceDeleted) return@onPreviewKeyEvent false
                 zapStepOf(event.key)?.let { step ->
                     viewModel.zap(step)
                     showBanner(BANNER_ZAP_MILLIS)
@@ -253,13 +258,8 @@ fun PlayerTvScreen(
                     }
 
                     Key.Menu -> {
-                        if (canPickTracks) {
-                            pickingTracks = true
-                            bannerVisible = false
-                        } else {
-                            noTracksNotice = true
-                            showBanner(BANNER_OK_MILLIS)
-                        }
+                        menuOpen = true
+                        bannerVisible = false
                         true
                     }
 
@@ -319,7 +319,6 @@ fun PlayerTvScreen(
                     now = now,
                     tracks = trackOptions,
                     paused = state.paused,
-                    noTracksNotice = noTracksNotice,
                 )
             }
         }
@@ -360,6 +359,55 @@ fun PlayerTvScreen(
             }
         }
 
+        if (menuOpen) {
+            BackHandler { menuOpen = false }
+            PlayerMenuTv(
+                channelNumber = state.channel?.number,
+                channelName = currentName,
+                canPickTracks = canPickTracks,
+                onTracks = {
+                    menuOpen = false
+                    pickingTracks = true
+                },
+                onSchedule = {
+                    menuOpen = false
+                    viewModel.openSchedule()
+                },
+            )
+        }
+
+        // « Programme de la chaîne » over the picture (S19-05). The programme on
+        // now is what is playing: OK on it goes back to the picture; any other
+        // opens its sheet, without the watch action — the player is already on
+        // the channel.
+        channelSchedule?.let { schedule ->
+            BackHandler { viewModel.closeSchedule() }
+            ChannelScheduleTv(
+                schedule = schedule,
+                covered = sheet != null,
+                onPick = { programme, moment ->
+                    if (moment == ProgrammeMoment.Current) {
+                        viewModel.closeSchedule()
+                    } else {
+                        sheetNow = Instant.now()
+                        sheet = ProgrammeSheet(schedule.channelId, schedule.channelName, programme, schedule.channelNumber)
+                    }
+                },
+            )
+        }
+
+        sheet?.let { open ->
+            BackHandler { sheet = null }
+            ProgrammeSheetTv(
+                sheet = open,
+                now = sheetNow,
+                onClose = { sheet = null },
+                onWatch = { sheet = null },
+                onTimePassed = { sheetNow = Instant.now() },
+                offerWatch = false,
+            )
+        }
+
         if (pickingTracks) {
             // BACK closes the panel and only the panel.
             BackHandler {
@@ -391,7 +439,6 @@ private fun Banner(
     now: Instant,
     tracks: TrackOptions,
     paused: Boolean,
-    noTracksNotice: Boolean,
 ) {
     Box(
         modifier = Modifier
@@ -515,15 +562,6 @@ private fun Banner(
                             ?.let { it.spokenName() ?: it.label }
                             ?: stringResource(R.string.feature_live_tv_subtitles_off)
                         Tag(stringResource(R.string.feature_live_tv_subtitles_tag, subtitles))
-                    }
-                    if (noTracksNotice) {
-                        Text(
-                            text = stringResource(R.string.feature_live_tv_no_tracks),
-                            style = BANNER_KEYS,
-                            color = LumoColors.OnDarkMuted,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.width(180.dp),
-                        )
                     }
                 }
             }

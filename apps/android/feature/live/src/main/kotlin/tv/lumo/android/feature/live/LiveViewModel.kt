@@ -120,6 +120,20 @@ class LiveViewModel @Inject constructor(
 
     private val guide = OnAirTracker(epg, clock, viewModelScope)
 
+    private val schedule = ChannelScheduleLoader(epg, clock, viewModelScope)
+
+    /** « Programme de la chaîne » when open (S19-05), or null. */
+    val channelSchedule: StateFlow<ChannelSchedule?> = schedule.schedule
+
+    /** Menu on a channel: its schedule, read from the guide of the active source. */
+    fun onScheduleOpened(channelId: String, channelName: String?, channelNumber: Int?) {
+        val sourceId = _state.value.sourceId ?: return
+        schedule.open(sourceId, channelId, channelName, channelNumber)
+    }
+
+    /** Back on the schedule. */
+    fun onScheduleClosed() = schedule.close()
+
     /**
      * The channel ids the current day's grid has already asked for (S9-05-03).
      *
@@ -267,9 +281,14 @@ class LiveViewModel @Inject constructor(
      * The sheet belongs to the source: a source change builds a fresh [LiveState]
      * in [LiveState.browsing], so it closes without a second rule.
      */
-    fun onProgrammeOpened(channelId: String, channelName: String?, programme: EpgProgramme) {
+    fun onProgrammeOpened(
+        channelId: String,
+        channelName: String?,
+        programme: EpgProgramme,
+        channelNumber: Int? = null,
+    ) {
         _state.update {
-            it.copy(programmeSheet = ProgrammeSheet(channelId, channelName, programme))
+            it.copy(programmeSheet = ProgrammeSheet(channelId, channelName, programme, channelNumber))
         }
     }
 

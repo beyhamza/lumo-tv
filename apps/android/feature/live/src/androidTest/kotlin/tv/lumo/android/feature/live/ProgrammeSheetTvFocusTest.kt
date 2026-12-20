@@ -26,16 +26,13 @@ import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.feature.live.R as FeatureLiveR
 
 /**
- * GD-07 on a real television: at the programme's end the action leaves the
- * composition and the focus must join **Fermer**, not fall back to the guide
- * behind the modal panel.
+ * The television's programme sheet (S19-05) on a real focus system.
  *
- * <p>This is the instrumented half of [ProgrammeSheetTest]. The pure rule
- * ([sheetFocusAfter]) already says the destination is `Close`; what these two
- * cases pin is that the panel actually *seats* the focus there, and that the
- * focus cannot walk out of the panel while the sheet is open. The unit test
- * cannot see that — it is the focus system's behaviour on a device, which is the
- * half `BUG-S9-06-01-01` was filed against.
+ * <p>The prototype's sheet always offers the channel's direct — « Regarder » on
+ * now, « Regarder <chaîne> maintenant » otherwise — so at the programme's end
+ * the action stays and only its label changes; the focus must stay on it. What
+ * BUG-S9-06-01-01 pinned still holds: the focus cannot walk out of the dialog,
+ * and a focus cleared from under it is taken back.
  */
 @RunWith(AndroidJUnit4::class)
 class ProgrammeSheetTvFocusTest {
@@ -45,8 +42,11 @@ class ProgrammeSheetTvFocusTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private val watchLabel = context.getString(FeatureLiveR.string.feature_live_programme_watch)
+    private val watchLabel = context.getString(FeatureLiveR.string.feature_live_tv_sheet_watch)
+    private val watchChannelLabel =
+        context.getString(FeatureLiveR.string.feature_live_tv_sheet_watch_channel, "Chaîne 1")
     private val closeLabel = context.getString(FeatureLiveR.string.feature_live_programme_close)
+    private val pastNote = context.getString(FeatureLiveR.string.feature_live_tv_sheet_past)
 
     private val programme = EpgProgramme(
         id = "p1",
@@ -61,80 +61,75 @@ class ProgrammeSheetTvFocusTest {
         channelId = "c1",
         channelName = "Chaîne 1",
         programme = programme,
+        channelNumber = 1,
     )
 
-    /**
-     * The red of BUG-S9-06-01-01: the action disappears at the end while it holds
-     * the focus, and the panel must move the focus to Fermer — and keep it there.
-     */
+    /** At the end the action is relabelled, keeps the focus, and the note appears. */
     @Test
-    fun whenTheActionDisappears_theFocusJoinsClose() {
+    fun atTheEnd_theActionIsRelabelledAndKeepsTheFocus() {
         val clock = mutableStateOf(Instant.parse("2026-09-24T20:30:00Z"))
+        compose.setContent {
+            ProgrammeSheetTv(sheet = sheet, now = clock.value, onClose = {}, onWatch = {}, onTimePassed = {})
+        }
+
+        compose.onNodeWithText(watchLabel).assertIsFocused()
+        compose.onNodeWithText(pastNote).assertDoesNotExist()
+
+        compose.runOnIdle { clock.value = Instant.parse("2026-09-24T21:00:00Z") }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(watchChannelLabel).assertIsFocused()
+        compose.onNodeWithText(pastNote).assertExists()
+    }
+
+    /** A programme still to come says when, and what Lumo will not do. */
+    @Test
+    fun aFutureProgramme_saysWhenItStarts() {
+        val future = context.getString(
+            FeatureLiveR.string.feature_live_tv_sheet_future,
+            context.getString(FeatureLiveR.string.feature_live_duration_minutes, 30),
+        )
         compose.setContent {
             ProgrammeSheetTv(
                 sheet = sheet,
-                now = clock.value,
+                now = Instant.parse("2026-09-24T19:30:00Z"),
                 onClose = {},
                 onWatch = {},
                 onTimePassed = {},
             )
         }
 
-        compose.onNodeWithText(watchLabel).assertIsFocused()
-
-        // The programme ends. No fresh `Instant.now()`: the panel's own clock is
-        // advanced, exactly like the screen's SheetEndTick does on a device.
-        compose.runOnIdle { clock.value = Instant.parse("2026-09-24T21:00:00Z") }
-        compose.waitForIdle()
-
-        compose.onNodeWithText(closeLabel).assertIsFocused()
-        compose.onNodeWithText(watchLabel).assertDoesNotExist()
+        compose.onNodeWithText(future).assertExists()
+        compose.onNodeWithText(watchChannelLabel).assertIsFocused()
     }
 
-    /** A focus that joined Fermer must not leak back to the guide on a key. */
+    /** The player is already on the channel: Fermer alone, and focused. */
     @Test
-    fun afterTheActionDisappears_theFocusStaysOnClose() {
-        val clock = mutableStateOf(Instant.parse("2026-09-24T20:30:00Z"))
+    fun withoutTheAction_theFocusIsOnClose() {
         compose.setContent {
-            Box(Modifier.fillMaxSize()) {
-                // A focusable "guide cell" behind the modal panel, to prove the
-                // focus does not land on it.
-                Box(Modifier.fillMaxSize().testTag("guide-behind").focusable())
-                ProgrammeSheetTv(
-                    sheet = sheet,
-                    now = clock.value,
-                    onClose = {},
-                    onWatch = {},
-                    onTimePassed = {},
-                )
-            }
+            ProgrammeSheetTv(
+                sheet = sheet,
+                now = Instant.parse("2026-09-24T19:30:00Z"),
+                onClose = {},
+                onWatch = {},
+                onTimePassed = {},
+                offerWatch = false,
+            )
         }
 
-        compose.onNodeWithText(watchLabel).assertIsFocused()
-
-        compose.runOnIdle { clock.value = Instant.parse("2026-09-24T21:00:00Z") }
-        compose.waitForIdle()
-
         compose.onNodeWithText(closeLabel).assertIsFocused()
-        compose.onNodeWithText(closeLabel).performKeyInput { pressKey(Key.DirectionLeft) }
-        compose.onNodeWithText(closeLabel).assertIsFocused()
-        compose.onNodeWithTag("guide-behind").assertIsNotFocused()
+        compose.onNodeWithText(watchChannelLabel).assertDoesNotExist()
     }
 
-    /**
-     * The deferred clear QA's uiautomator dump caught: the focus system clears
-     * the focus (no `focused="true"` node) after the action has left. The panel
-     * must reclaim it, because the sheet is still open — that is the trap.
-     */
+    /** The deferred clear of BUG-S9-06-01-01: the dialog takes the focus back. */
     @Test
-    fun whenTheFocusSystemClearsTheFocus_thePanelReclaimsIt() {
-        val clock = mutableStateOf(Instant.parse("2026-09-24T20:30:00Z"))
+    fun whenTheFocusSystemClearsTheFocus_theDialogReclaimsIt() {
         lateinit var focusManager: FocusManager
         compose.setContent {
             focusManager = LocalFocusManager.current
             ProgrammeSheetTv(
                 sheet = sheet,
-                now = clock.value,
+                now = Instant.parse("2026-09-24T20:30:00Z"),
                 onClose = {},
                 onWatch = {},
                 onTimePassed = {},
@@ -143,30 +138,21 @@ class ProgrammeSheetTvFocusTest {
 
         compose.onNodeWithText(watchLabel).assertIsFocused()
 
-        compose.runOnIdle { clock.value = Instant.parse("2026-09-24T21:00:00Z") }
-        compose.waitForIdle()
-        compose.onNodeWithText(closeLabel).assertIsFocused()
-
-        // Reproduces the deferred invalidation that leaves nothing focused.
         compose.runOnIdle { focusManager.clearFocus() }
         compose.waitForIdle()
 
-        compose.onNodeWithText(closeLabel).assertIsFocused()
+        compose.onNodeWithText(watchLabel).assertIsFocused()
     }
 
-    /**
-     * While the sheet is open the focus is a prisoner of the panel: the four
-     * D-pad directions never reach the guide cell drawn behind it.
-     */
+    /** ◀ ▶ move between the two buttons; nothing reaches what is drawn behind. */
     @Test
-    fun theFocusCannotEscapeThePanel() {
-        val clock = mutableStateOf(Instant.parse("2026-09-24T20:30:00Z"))
+    fun theFocusCannotEscapeTheDialog() {
         compose.setContent {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().testTag("guide-behind").focusable())
                 ProgrammeSheetTv(
                     sheet = sheet,
-                    now = clock.value,
+                    now = Instant.parse("2026-09-24T20:30:00Z"),
                     onClose = {},
                     onWatch = {},
                     onTimePassed = {},
@@ -176,13 +162,15 @@ class ProgrammeSheetTvFocusTest {
 
         compose.onNodeWithText(watchLabel).assertIsFocused()
 
-        compose.onNodeWithText(watchLabel).performKeyInput { pressKey(Key.DirectionLeft) }
-        compose.onNodeWithText(watchLabel).assertIsFocused()
-        compose.onNodeWithText(watchLabel).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithText(watchLabel).performKeyInput { pressKey(Key.DirectionUp) }
         compose.onNodeWithText(watchLabel).assertIsFocused()
         compose.onNodeWithText(watchLabel).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText(watchLabel).assertIsFocused()
+        compose.onNodeWithText(watchLabel).performKeyInput { pressKey(Key.DirectionRight) }
         compose.onNodeWithText(closeLabel).assertIsFocused()
-        compose.onNodeWithText(closeLabel).performKeyInput { pressKey(Key.DirectionUp) }
+        compose.onNodeWithText(closeLabel).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithText(closeLabel).assertIsFocused()
+        compose.onNodeWithText(closeLabel).performKeyInput { pressKey(Key.DirectionLeft) }
         compose.onNodeWithText(watchLabel).assertIsFocused()
 
         compose.onNodeWithTag("guide-behind").assertIsNotFocused()
