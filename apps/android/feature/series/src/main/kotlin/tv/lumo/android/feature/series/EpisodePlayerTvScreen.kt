@@ -3,25 +3,23 @@ package tv.lumo.android.feature.series
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,26 +27,28 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import kotlinx.coroutines.delay
 import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
-import tv.lumo.android.core.designsystem.component.LumoTvAudioTrackSheet
+import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoFocus
@@ -56,22 +56,23 @@ import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.tvOverscan
-import tv.lumo.android.core.player.PlaybackProgress
-import tv.lumo.android.core.player.SeekAvailability
 import tv.lumo.android.core.player.ui.LumoVideoSurface
 import tv.lumo.android.core.player.ui.PlayerLifecycleEffect
+import tv.lumo.android.core.player.PlaybackState
 import tv.lumo.android.core.player.ui.TvPlayerOptionsSheet
+import tv.lumo.android.core.player.ui.TvVodControls
+import tv.lumo.android.core.player.ui.rememberTvVodControlsState
+import tv.lumo.android.core.player.ui.tvVodSurface
 
 /**
  * Watching an episode on a television (US-15, S6-06).
  *
  * `VodPlayerTvScreen` with one thing added, and the added thing is what makes an
- * application a series application. Everything else is deliberately identical:
- * nothing drawn on the picture at rest, the surface focusable so `OK` has somewhere
- * to arrive, `OK` opening the information bar and `LEFT`/`RIGHT` opening the
- * progress bar **alone** — because the two keys are one gesture apart on every
- * remote ever made, and a title appearing every time somebody nudges ten seconds
- * forward is precisely the accident that rule exists to prevent.
+ * application a series application. The control bar is the same one,
+ * [TvVodControls] (S20-04): the series and the episode's number above its title,
+ * the progress bar that `◀` `▶` move, « Fin à 19:40 », Play/Pause, Audio and
+ * subtitles, From the beginning. `OK` and the media keys play and pause. There is
+ * no "Resume?" question here: the series sheet asked it already.
  *
  * <h2>"Next episode", and the default behaviour is the whole of the argument</h2>
  *
@@ -152,25 +153,12 @@ fun EpisodePlayerTvScreen(
         if (state.finished) state.episode?.seriesId?.let(onBackToSeries) ?: onBack()
     }
 
-    var overlay by remember { mutableStateOf(Overlay.None) }
-
-    // A layer of its own rather than a third `Overlay` value: this one takes
-    // focus and the bar never does, so the two cannot be the same kind of thing.
+    // A layer of its own: the panel takes the focus, the bar gives it back.
     var pickingAudio by remember { mutableStateOf(false) }
     // Once the stream has declared its tracks (S13-01). With one track or none
     // the menu still opens and says there is no other one.
     val canPickAudio = trackOptions.known
-    var activityTick by remember { mutableIntStateOf(0) }
-
-    // Keyed on the tick as well as on the overlay: every press restarts the five
-    // seconds instead of letting the first one run out under somebody's thumb.
-    LaunchedEffect(overlay, activityTick) {
-        if (overlay == Overlay.None) return@LaunchedEffect
-        delay(OVERLAY_TIMEOUT_MILLIS)
-        overlay = Overlay.None
-    }
-
-    val surface = remember { FocusRequester() }
+    val controls = rememberTvVodControlsState()
     val retry = remember { FocusRequester() }
     val upNext = remember { FocusRequester() }
     // Not while the deleted-source dialog is up: it is a window of its own, it
@@ -178,18 +166,37 @@ fun EpisodePlayerTvScreen(
     // focus of a button nobody can reach.
     val failed = state.failure != null && !sourceDeleted
     val offering = state.upNext != null
+    // The player reports a buffer and the end as paused too: only Playing is playing.
+    val playing = state.playback is PlaybackState.Playing
 
     // Whichever of the three is the real target right now. Requesting focus on a
     // composable that is not there throws, and the card appearing and leaving is
     // exactly when that would happen.
     LaunchedEffect(failed, offering) {
-        runCatching {
-            when {
-                failed -> retry.requestFocus()
-                offering -> upNext.requestFocus()
-                else -> surface.requestFocus()
-            }
+        // The card takes the focus itself: the bar goes without handing it back.
+        if (offering) controls.hide(keepFocus = true)
+        repeat(FOCUS_ATTEMPTS) {
+            val landed = runCatching {
+                when {
+                    failed -> retry.requestFocus()
+                    offering -> upNext.requestFocus()
+                    else -> controls.surface.requestFocus()
+                }
+            }.getOrDefault(false)
+            if (landed) return@LaunchedEffect
+            withFrameNanos { }
         }
+    }
+
+    // A new episode — the next one, by the card or by itself — opens the bar on
+    // its title, as the prototype does when it advances.
+    val episodeId = state.episode?.id
+    LaunchedEffect(episodeId) { if (episodeId != null) controls.show() }
+
+    // BACK hides the bar first, then leaves (S20-04). Registered after the
+    // screen's own handler, so it wins while enabled.
+    BackHandler(enabled = controls.shown && !failed && !sourceDeleted && !pickingAudio && !offering) {
+        controls.hide()
     }
 
     // What the player is called right now, and it changes when an episode advances.
@@ -200,64 +207,37 @@ fun EpisodePlayerTvScreen(
                 ?: stringResource(R.string.feature_series_episode, episode.episodeNumber)
         }
         ?: title
+    // « Les Falaises · S1 · É2 » above the title, as the prototype writes it.
+    val kicker = state.episode
+        ?.let { stringResource(R.string.feature_series_tv_episode_tag, it.seasonNumber, it.episodeNumber) }
+        ?.let { tag -> listOfNotNull(state.seriesName, tag).joinToString(" · ") }
+        .orEmpty()
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .focusRequester(surface)
-            // The picture is not a control, so `focusable` rather than `clickable`:
-            // it takes the D-pad without pretending to be a button.
-            .focusable()
-            // Preview, so the arrow keys are taken before Compose's focus search
-            // sees them. Without it they would look for something to focus, find
-            // nothing on a full-screen picture, and be silently dropped.
+            .tvVodSurface(controls)
+            // Preview, so the keys are taken before Compose's focus search sees
+            // them: on a full-screen picture it would find nothing and drop them.
             .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-
                 // Any key at all, before anything else this screen does with it.
                 // The offer stops counting; it does not go away. See the class
                 // documentation — this is the half of the feature that has to be
                 // right, and it has to be right for keys this screen ignores too.
-                viewModel.keepWatching()
+                if (event.type == KeyEventType.KeyDown) viewModel.keepWatching()
 
-                // Nothing seeks while the offer is up. The episode is over; the
-                // keys belong to the card, and moving inside a finished file is
-                // not what somebody pressing a key at that moment wants.
-                if (state.upNext != null) return@onPreviewKeyEvent false
-
-                // UP opens the audio tracks, and only when there is a choice to
-                // make. It is the one direction this screen has never used —
-                // LEFT and RIGHT seek, CENTRE opens the bar — so nothing is taken
-                // away from anybody, and the bar names the key so it is not a
-                // gesture somebody has to be told about.
-                if (event.key == Key.DirectionUp && canPickAudio) {
-                    pickingAudio = true
-                    overlay = Overlay.None
-                    return@onPreviewKeyEvent true
-                }
-
-                val step = when (event.key) {
-                    Key.DirectionLeft -> -SEEK_STEP_MILLIS
-                    Key.DirectionRight -> SEEK_STEP_MILLIS
-                    else -> return@onPreviewKeyEvent false
-                }
-
-                // The bar opens either way. When the server refuses to seek it
-                // opens carrying the reason, which is the difference between a
-                // limitation and a remote that has stopped working.
-                overlay = Overlay.Progress
-                activityTick++
-                viewModel.seekTo(state.progress.positionMs + step)
-                true
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                // The centre key, and it only ever opens the information bar.
-                overlay = Overlay.Info
-                activityTick++
+                // Nothing else while the offer is up: the episode is over and the
+                // keys belong to the card.
+                controls.onKey(
+                    event = event,
+                    enabled = !failed && !sourceDeleted && !pickingAudio && !offering,
+                    progress = state.progress,
+                    playing = playing,
+                    onTogglePlay = viewModel::togglePlayPause,
+                    onSeekTo = viewModel::seekTo,
+                    onTracks = { if (canPickAudio) pickingAudio = true },
+                )
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -289,10 +269,18 @@ fun EpisodePlayerTvScreen(
                 onBackToSeries = state.seriesBack?.let { series -> { onBackToSeries(series) } },
             )
 
-            overlay != Overlay.None -> OverlayBar(
-                title = playingTitle.takeIf { overlay == Overlay.Info },
+            else -> TvVodControls(
+                state = controls,
+                kicker = kicker,
+                title = playingTitle,
                 progress = state.progress,
-                audioHint = canPickAudio,
+                playing = playing,
+                paused = state.playback is PlaybackState.Paused || state.playback is PlaybackState.Ended,
+                tracksAvailable = canPickAudio,
+                seekRefused = stringResource(R.string.feature_series_seek_refused),
+                onTogglePlay = viewModel::togglePlayPause,
+                onSeekTo = viewModel::seekTo,
+                onTracks = { if (canPickAudio) pickingAudio = true },
             )
         }
 
@@ -302,7 +290,7 @@ fun EpisodePlayerTvScreen(
             // handler — registered after the screen's — it left the player too.
             BackHandler {
                 pickingAudio = false
-                runCatching { surface.requestFocus() }
+                controls.show(focusBar = true)
             }
             TvPlayerOptionsSheet(
                 options = trackOptions,
@@ -310,10 +298,9 @@ fun EpisodePlayerTvScreen(
                 notSaved = trackNotSaved,
                 onDismiss = {
                     pickingAudio = false
-                    // The picture takes the keys back. Without this the remote
-                    // would be pointing at a panel that no longer exists, and the
-                    // next press would go nowhere.
-                    runCatching { surface.requestFocus() }
+                    // Back on the bar the panel was opened from. Without this the
+                    // remote would point at a panel that no longer exists.
+                    controls.show(focusBar = true)
                 },
             )
         }
@@ -321,6 +308,8 @@ fun EpisodePlayerTvScreen(
         state.upNext?.let { offer ->
             UpNextCard(
                 offer = offer,
+                posterUrl = state.seriesPosterUrl,
+                seriesName = state.seriesName.orEmpty(),
                 focusRequester = upNext,
                 onPlay = viewModel::playNext,
                 modifier = Modifier.align(Alignment.BottomEnd),
@@ -330,19 +319,13 @@ fun EpisodePlayerTvScreen(
 }
 
 /**
- * Which of the two layers is up.
- *
- * An enum rather than two booleans: "both visible" is a state that means nothing,
- * and a screen holding two flags has to decide which one wins on every frame.
- */
-private enum class Overlay { None, Info, Progress }
-
-/**
- * The offer at the end of an episode.
+ * The offer at the end of an episode, as the prototype draws it (`.vp-next`):
+ * a dark card at the bottom right, the series' poster — episodes have no picture
+ * of their own (S20-00) — then « Épisode suivant · dans 8 s », the episode, and
+ * « ▶ Lire maintenant », which holds the focus.
  *
  * Over the picture rather than replacing it: the credits are part of what somebody
- * is watching, and a card that blacked them out would answer a question nobody
- * asked.
+ * is watching.
  *
  * **The count is a number, always**, and not only a shrinking bar. A number is what
  * tells somebody how long they have to decide; an animation tells them that
@@ -351,169 +334,87 @@ private enum class Overlay { None, Info, Progress }
  * There is no "cancel" control, and that is deliberate rather than an omission: on
  * a television `BACK` is a physical key that already returns to the series, and
  * drawing a second target for it would be a control the focus map would have to
- * describe as the long way round to a key press. The phone gets one because its
- * back gesture leaves the player entirely.
+ * describe as the long way round to a key press. The prototype's « Voir le
+ * générique » is not drawn either: the card comes when the file has ended, so there
+ * are no credits left to watch.
  */
 @Composable
 private fun UpNextCard(
     offer: UpNext,
+    posterUrl: String?,
+    seriesName: String,
     focusRequester: FocusRequester,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val label = offer.episode.name
-        ?: stringResource(R.string.feature_series_episode, offer.episode.episodeNumber)
-    var focused by remember { mutableStateOf(false) }
+    val episode = offer.episode
+    val tag = stringResource(R.string.feature_series_tv_episode_tag, episode.seasonNumber, episode.episodeNumber)
+    val name = episode.name ?: stringResource(R.string.feature_series_episode, episode.episodeNumber)
+    val resume = offer.resumeAtMs?.let { stringResource(R.string.feature_series_up_next_resume_at, it.asResumeClock()) }
+    val kicker = offer.secondsLeft
+        ?.let { seconds ->
+            val text = stringResource(R.string.feature_series_tv_up_next_in, seconds)
+            val number = seconds.toString()
+            buildAnnotatedString {
+                append(text)
+                // The count in cyan, as `.vp-next-body .cd`.
+                text.lastIndexOf(number).takeIf { it >= 0 }?.let { start ->
+                    addStyle(SpanStyle(color = LumoColors.Accent), start, start + number.length)
+                }
+            }
+        }
+        ?: AnnotatedString(stringResource(R.string.feature_series_tv_up_next))
 
     Box(modifier = modifier.tvOverscan()) {
-        Column(
+        Row(
             modifier = Modifier
+                .padding(bottom = CARD_LIFT)
                 .width(CARD_WIDTH)
-                .focusRequester(focusRequester)
-                .onFocusChanged { focused = it.isFocused }
-                .lumoTvControlFocus(
-                    focused,
-                    shape = LumoTvShapes.medium,
-                    rest = LumoColors.SurfaceRaised,
-                    scale = LumoFocus.RowScale,
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onPlay,
-                )
-                .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
+                .clip(LumoTvShapes.large)
+                .background(CARD_FILL)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = offer.secondsLeft
-                    ?.let { stringResource(R.string.feature_series_up_next_in, it) }
-                    ?: stringResource(R.string.feature_series_up_next),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (focused) LumoColors.OnAccent else LumoColors.OnDarkMuted,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            LumoPoster(
+                posterUrl = posterUrl,
+                title = seriesName,
+                ratio = CARD_ART_RATIO,
+                shape = LumoTvShapes.small,
+                modifier = Modifier.width(CARD_ART_WIDTH),
             )
-
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (focused) LumoColors.OnAccent else LumoColors.OnDark,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Text(
-                text = upNextDetail(offer),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (focused) LumoColors.OnAccent else LumoColors.OnDarkMuted,
-            )
-        }
-    }
-}
-
-/**
- * The overlay, in its two forms.
- *
- * Inside the overscan margin, unlike the picture: a television crops its edges, the
- * video is *supposed* to reach them, and a position nobody can see is a position
- * nobody has.
- */
-@Composable
-private fun OverlayBar(title: String?, progress: PlaybackProgress, audioHint: Boolean) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .tvOverscan(),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(LumoTvShapes.medium)
-                .background(LumoColors.SurfaceRaised)
-                .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
-        ) {
-            title?.let {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleLarge,
+                    text = kicker,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
+                    color = LumoColors.OnDarkMuted,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                Text(
+                    text = "$tag · $name",
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                     color = LumoColors.OnDark,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 3.dp),
                 )
-            }
-
-            ProgressBar(progress)
-
-            Text(
-                text = stringResource(
-                    R.string.feature_series_position,
-                    progress.positionMs.asTvClock(),
-                    progress.durationMs?.asTvClock()
-                        ?: stringResource(R.string.feature_series_unknown_length),
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
-            )
-
-            // Only where there is something to open. A television has no key
-            // labelled "audio", so the one that does it has to be named — and
-            // naming a key that does nothing would be worse than saying nothing.
-            if (audioHint) {
-                Text(
-                    text = stringResource(R.string.feature_series_audio_track_hint),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = LumoColors.OnDarkMuted,
-                )
-            }
-
-            // The sentence beside the bar it explains. A bar that does not move
-            // without saying why is the defect; a bar that is absent is a feature
-            // people think we did not ship.
-            if (progress.seek == SeekAvailability.REFUSED) {
-                Text(
-                    text = stringResource(R.string.feature_series_seek_refused),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = LumoColors.OnDarkMuted,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                resume?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.sp),
+                        color = LumoColors.OnDarkMuted,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                LumoTvButton(
+                    text = stringResource(R.string.feature_series_tv_play_now),
+                    onClick = onPlay,
+                    primary = true,
+                    focusRequester = focusRequester,
+                    modifier = Modifier.padding(top = 9.dp),
                 )
             }
         }
-    }
-}
-
-/**
- * The bar itself: drawn, never focusable.
- *
- * It is a **read-out**, not a control. `LEFT` and `RIGHT` are bound to the screen
- * and work whether or not the bar is up, so a focusable slider here would be a
- * second target for keys that already do the job.
- */
-@Composable
-private fun ProgressBar(progress: PlaybackProgress) {
-    val duration = progress.durationMs
-    val fraction = if (duration != null && duration > 0L) {
-        (progress.positionMs.toFloat() / duration).coerceIn(0f, 1f)
-    } else {
-        // Unknown length: an empty track rather than a full one. A bar that draws
-        // itself complete because the end is unknown is a bar that lies.
-        0f
-    }
-    val enabled = progress.seek == SeekAvailability.AVAILABLE
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(BAR_HEIGHT)
-            .clip(LumoTvShapes.small)
-            .background(LumoColors.Surface),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(fraction)
-                .fillMaxHeight()
-                .background(if (enabled) LumoColors.Accent else LumoColors.OnDarkMuted),
-        )
     }
 }
 
@@ -646,20 +547,6 @@ private fun EpisodePlayerFailure.tvMessage(): String = when (this) {
         stringResource(R.string.feature_series_player_unexpected)
 }
 
-/** Milliseconds as a clock, the hour only when there is one. The film player's. */
-private fun Long.asTvClock(): String {
-    val totalSeconds = (this / MILLIS_PER_SECOND).coerceAtLeast(0L)
-    val seconds = totalSeconds % SECONDS_PER_MINUTE
-    val minutes = (totalSeconds / SECONDS_PER_MINUTE) % MINUTES_PER_HOUR
-    val hours = totalSeconds / SECONDS_PER_HOUR
-
-    return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
-    } else {
-        "%d:%02d".format(minutes, seconds)
-    }
-}
-
 /**
  * Ten seconds, against the phone's five.
  *
@@ -669,20 +556,13 @@ private fun Long.asTvClock(): String {
  */
 private const val AUTO_ADVANCE_SECONDS = 10
 
-/** Ten seconds a press. The film player's step, for the film player's reason. */
-private const val SEEK_STEP_MILLIS = 10_000L
+/** `.vp-next { width: 760px; bottom: 90px }`, halved; the art is 250 × 141. */
+private val CARD_WIDTH = 380.dp
+private val CARD_LIFT = 32.dp
+private val CARD_ART_WIDTH = 125.dp
+private const val CARD_ART_RATIO = 250f / 141f
+private val CARD_FILL = Color(0xF516141D)
 
-/** Five seconds of inactivity, as US-10 asks of the channel player. */
-private const val OVERLAY_TIMEOUT_MILLIS = 5_000L
-
-/** Wide enough to read at three metres, narrow enough not to cover the picture. */
-private val CARD_WIDTH = 210.dp
-
-private val BAR_HEIGHT = 4.dp
+private const val FOCUS_ATTEMPTS = 20
 
 private const val RETRY_WIDTH_FRACTION = 0.4f
-
-private const val MILLIS_PER_SECOND = 1_000L
-private const val SECONDS_PER_MINUTE = 60L
-private const val MINUTES_PER_HOUR = 60L
-private const val SECONDS_PER_HOUR = 3_600L

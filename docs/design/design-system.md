@@ -204,6 +204,18 @@ numéro en bas à gauche (15 sp Bold, ombré), « Vu » en haut à gauche ou une
 Sous la rangée, le résumé de l'épisode focalisé (12 sp SemiBold, puis 11 sp sur deux
 lignes). Les options d'un épisode reprennent le panneau de droite des grilles.
 
+**Lecteurs film et épisode (S20-04).** Une seule barre pour les deux, `TvVodControls`
+(`core:player`). Deux dégradés d'encre : en haut (85 % sur le premier quart de l'écran)
+et en bas (92 % sur les 42 % du bas). En haut à gauche, le type ou la série en
+petites capitales (10,5 sp Medium), puis le titre (22 sp SemiBold). En bas, la barre de
+progression : 3 dp au repos, 5 dp au focus, remplie du dégradé de marque, grisée
+quand le serveur refuse de se déplacer. Le curseur blanc passe de 9 à 19 dp avec un
+halo cyan au focus. Au-dessus, la bulle du pas (« +30 s », 10 sp mono, blanc). Dessous,
+la position, « Fin à 19:40 » et « −32:10 » (10 sp mono), puis les boutons du système.
+Au centre, un disque de 75 dp montre ▶ ou ❚❚ pendant 0,7 s. La carte « Épisode
+suivant » fait 380 dp en bas à droite (encre à 96 %, rayon 15 dp). Elle porte l'affiche
+de la série au rapport 250 / 141, sur 125 dp, et le décompte en cyan.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

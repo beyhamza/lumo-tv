@@ -43,4 +43,12 @@
     <string name="core_player_cast_dismiss">OK</string>
     <string name="core_player_cast_play">Lecture</string>
     <string name="core_player_cast_pause">Pause</string>
+    <!-- Lecteurs film et épisode TV (S20-04) -->
+    <string name="core_player_tv_play">▶ Lecture</string>
+    <string name="core_player_tv_pause">❚❚ Pause</string>
+    <string name="core_player_tv_from_start">↺ Depuis le début</string>
+    <string name="core_player_tv_ends_at">Fin à %1$s</string>
+    <string name="core_player_tv_step_seconds">%1$d s</string>
+    <string name="core_player_tv_step_minutes">%1$d min</string>
+    <string name="core_player_tv_film">Film</string>
 </resources>

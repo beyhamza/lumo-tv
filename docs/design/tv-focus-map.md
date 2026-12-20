@@ -495,59 +495,58 @@ lecture (S20-00), et le lecteur les propose.
 
 ---
 
-## Lecteur de film (`VodPlayerTvScreen`)
+## Lecteur de film (`VodPlayerTvScreen`) — barre de contrôle depuis S20-04
 
-Livré par `S5-09`. C'est le lecteur de `S2-14` avec **la seule chose qu'un film
-demande et qu'une chaîne ne peut pas avoir** : le déplacement. Tout le reste est
-délibérément identique — rien sur l'image au repos, la surface focalisable pour que
-`OK` arrive quelque part, cinq secondes d'*inactivité* avant qu'une couche parte.
+Livré par `S5-09`, refait en S20-04 sur le prototype (`.vplayer` de
+`prototypes/tv/vod.js`). La barre est `TvVodControls` (`core:player`), **la même pour
+le film et l'épisode**. En haut, le type (« FILM ») et le titre. En bas, la barre de
+progression, la position, « Fin à 19:40 » et le temps restant. Dessous, trois boutons :
+*Lecture/Pause*, *Audio et sous-titres*, *Depuis le début*.
 
-**Focus à l'arrivée : la surface vidéo elle-même**, pour la raison écrite sur le
-lecteur de chaînes : un écran plein sans cible focalisable est un écran où seul
-`BACK` répond.
+**La barre s'ouvre avec le lecteur**, puis part après **cinq secondes de lecture** sans
+touche. Elle ne part **jamais en pause** : une image en pause, c'est quelqu'un qui
+s'est arrêté pour regarder la barre. Une pause arrivée d'ailleurs (touche média,
+retour au premier plan) la rouvre.
 
-| Depuis | UP/DOWN | LEFT | RIGHT | OK | BACK |
+**Focus à l'arrivée : la surface vidéo.** Trois arrêts ensuite :
+
+| Depuis | UP | DOWN | LEFT / RIGHT | OK | BACK |
 |---|---|---|---|---|---|
-| La surface, au repos | — | recule de 10 s, ouvre **la barre seule** | avance de 10 s, ouvre **la barre seule** | ouvre la **barre d'information** | retour à la fiche |
-| La surface, une couche visible | — | recule de 10 s, relance les 5 s | avance de 10 s, relance les 5 s | relance les 5 s | retour à la fiche |
+| La surface (barre cachée ou non) | ouvre la barre, focus sur la progression | idem | ouvre la barre **et** recule / avance | lecture ↔ pause, ouvre la barre sur la progression | barre visible : la cache ; sinon retour à la fiche |
+| Barre de progression | — | bouton *Lecture/Pause* | recule / avance | lecture ↔ pause | cache la barre, focus sur la surface |
+| Boutons | barre de progression | — | bouton voisin | l'action du bouton | cache la barre, focus sur la surface |
 | Bouton *Réessayer* (échec) | — (seule cible) | — | — | relance la lecture | retour à la fiche |
 
-**Deux couches, et c'est tout le contenu de cette tâche côté lecteur.** La consigne
-est explicite : `LEFT` et `RIGHT` déplacent et **ne doivent pas ouvrir l'overlay
-d'information par accident**. Or les deux touches sont à un geste l'une de l'autre
-sur toutes les télécommandes du monde. Donc :
+**Partout :** les **touches média** (lecture/pause, lecture, pause) mettent en lecture ou
+en pause, où que soit le focus. **Menu** ouvre le panneau *Audio, sous-titres et
+qualité* ; à la fermeture, le focus revient sur la barre de progression. L'ancien `UP`
+vers l'audio disparaît : `UP` sert maintenant à naviguer dans la barre.
 
-- **`OK` ouvre la barre d'information** — le titre du film, comme le nom de la
-  chaîne sur l'autre lecteur, avec la barre de progression dessous ;
-- **`LEFT`/`RIGHT` ouvrent la barre de progression seule.** Pas de titre, pas de
-  panneau. Quelqu'un qui saute une scène n'a pas demandé qu'on lui rappelle ce qu'il
-  regarde.
+**Le pas grandit quand on réappuie.** Un appui déplace de 10 s. Quand les appuis se
+suivent à moins de 0,7 s, le pas passe à 30 s, 1 min, 2 min puis 5 min. Le pas
+s'affiche au-dessus du curseur (« +30 s »). Les appuis rapides s'additionnent depuis la
+**dernière cible**, pas depuis la position que donne le lecteur : celle-ci est en
+retard pendant qu'on garde la touche enfoncée. Testé dans `TvSeekAccumulatorTest`.
 
-**Les deux touches sont interceptées en `onPreviewKeyEvent`**, et ce n'est pas un
-détail d'implémentation : sans ça Compose les traite comme une recherche de focus,
-ne trouve rien sur une image plein écran, et les laisse tomber en silence.
+**Lecture ou pause fait apparaître ▶ ou ❚❚** dans un disque au centre de l'image,
+pendant 0,7 s.
 
-**La barre est dessinée, jamais focalisable.** C'est un **affichage**, pas un
-contrôle : `LEFT` et `RIGHT` sont liés à l'écran et fonctionnent que la barre soit
-là ou non, donc un curseur focalisable serait une seconde cible pour des touches qui
-font déjà le travail — et il disputerait la D-pad à une image qui ne doit écouter
-que ces deux touches, `OK` et `BACK`.
+**Les touches sont interceptées en `onPreviewKeyEvent` sur la surface**, sinon Compose
+en ferait une recherche de focus et ne trouverait rien sur une image plein écran.
+L'interception ne vaut que quand le focus est **sur la surface elle-même**. Sur la
+barre et les boutons, les touches suivent leur chemin normal. L'interception est
+coupée pendant un échec, le dialogue « source supprimée » et le panneau des pistes.
 
-**Quand le serveur refuse de se déplacer, les touches le disent au lieu de ne rien
-faire.** Se déplacer dans un fichier progressif exige que le serveur de
-l'utilisateur réponde aux requêtes `Range`, et beaucoup de panels ne le font pas.
-`LEFT` et `RIGHT` ouvrent alors quand même la barre, dessinée là, inerte, **avec la
-phrase à côté**. Une touche qui a l'air morte est une télécommande dont on croit
-qu'elle a cessé de fonctionner.
+**Quand le serveur refuse de se déplacer** (pas de requêtes `Range`), la barre est
+grisée et la phrase s'affiche dessous. *Depuis le début* est désactivé, car c'est aussi
+un déplacement. Un contrôle désactivé reste focalisable.
 
-**Dix secondes par appui.** Le pas sur lequel tous les lecteurs TV se sont arrêtés,
-et la raison est qu'une télécommande n'a pas de curseur : l'unité doit être assez
-petite pour tomber sur une réplique et assez grande pour qu'une coupure publicitaire
-se franchisse en une poignée d'appuis plutôt qu'en une minute.
+**Pas de question « Reprendre ? » dans le lecteur :** la fiche l'a déjà posée, et la
+route porte la réponse (`resumeFromMs`).
 
-**Ce qui ne se vérifie qu'à la télécommande, sur cet écran :** qu'un appui sur
-`RIGHT` n'a **jamais** fait apparaître le titre, et que sur un serveur sans `Range`
-la phrase apparaît au premier appui plutôt qu'au bout de plusieurs.
+**Ce qui ne se vérifie qu'à la télécommande :** le pas qui grandit quand on garde la
+touche enfoncée, et la phrase « déplacement refusé » au premier appui sur un serveur
+sans `Range`.
 
 ---
 
@@ -640,23 +639,34 @@ Arbre indisponible : *Réessayer* prend la place du bouton principal et le focus
 
 ---
 
-## Lecteur d'épisode (`EpisodePlayerTvScreen`)
+## Lecteur d'épisode (`EpisodePlayerTvScreen`) — barre de contrôle depuis S20-04
 
 Livré par `S6-06`. C'est le lecteur de film avec **une chose en plus**, et cette
-chose est ce qui fait d'une application une application de séries. Tout le reste est
-identique : rien sur l'image au repos, `OK` ouvre la barre d'information, `LEFT` et
-`RIGHT` déplacent et ouvrent **la barre seule**, cinq secondes d'inactivité avant
-qu'une couche parte, et la phrase à côté de la barre quand le serveur refuse `Range`.
+chose est ce qui fait d'une application une application de séries. La barre est la
+même (`TvVodControls`, tableau du lecteur de film). En haut, la série et le numéro
+(« LES FALAISES · S1 · É2 ») au-dessus du titre de l'épisode.
 
-**Focus à l'arrivée : la surface vidéo** — sauf quand la carte « À suivre » est là,
-et alors c'est elle.
+**Focus à l'arrivée : la surface vidéo** — sauf quand la carte « Épisode suivant » est
+là, et alors c'est son bouton.
 
 | Depuis | UP/DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|
-| La surface, au repos | — | recule de 10 s, ouvre **la barre seule** | avance de 10 s, ouvre **la barre seule** | ouvre la **barre d'information** | retour à la fiche |
-| La surface, une couche visible | — | recule de 10 s, relance les 5 s | avance de 10 s, relance les 5 s | relance les 5 s | retour à la fiche |
-| Carte *À suivre* | — (seule cible) | — | — | **lance l'épisode suivant** | retour à la fiche |
+| Surface, barre, boutons | comme le lecteur de film | | | | |
+| Bouton *▶ Lire maintenant* de la carte | — (seule cible) | — | — | **lance l'épisode suivant** | retour à la fiche |
 | Bouton *Réessayer* (échec) | — (seule cible) | — | — | relance la lecture | retour à la fiche |
+
+**La carte, comme le prototype (`.vp-next`)** : un fond sombre en bas à droite, avec
+l'affiche **de la série** (un épisode n'a pas d'image, S20-00). Dessus, « Épisode
+suivant · dans 8 s » avec le nombre en cyan, puis « S1 · É3 · titre » et « Reprise à
+12:04 » si l'épisode était commencé. Enfin le bouton *▶ Lire maintenant*. Quand elle
+apparaît, la barre se cache sans reprendre le focus. Le « Voir le générique » du
+prototype n'est pas dessiné : la carte arrive quand le fichier est fini, il n'y a plus
+de générique à voir.
+
+**La fin d'un épisode se voit enfin (S20-04).** ExoPlayer annonce la fin, puis « ne joue
+plus » ; le second appel écrasait la fin en « pause » avant que l'écran la lise
+(`afterIsPlaying` dans `core:player`). Sans cette correction, ni la carte ni le retour à
+la fiche après le dernier épisode ne se produisaient.
 
 **« Épisode suivant », et le comportement par défaut est tout l'enjeu.** À la fin
 d'un épisode une carte propose le suivant et **décompte dix secondes**. `OK` le lance

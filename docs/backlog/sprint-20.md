@@ -24,7 +24,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Vu sur l'émulateur (banc Xtream) en anglais et en français : les trois états (Regarder, Reprendre à 52:00, Revoir),
   « Marquer comme vu », un film voisin ouvert puis Retour. Reste : le fond n'est pas vu (le banc n'a pas d'affiche) ;
   la marque « Vu » sur les affiches de la grille (aucune liste des films vus côté client) ; aucun appareil réel
-- [ ] S20-03 — fiche série : saisons et épisodes — 85 %, en relecture : même en-tête que la fiche film (« Série »,
+- [ ] S20-03 — fiche série : saisons et épisodes — 85 %, livré sur `dev` (#112), en recette : même en-tête que la fiche film (« Série »,
   titre, année · saisons · catégorie · ★ note, synopsis), bouton principal sur le bon épisode (« Reprendre S1 · É2 »,
   « Lire S2 · É1 », « Commencer S1 · É1 », « Revoir depuis S1 · É1 ») et sa ligne de progression (« reste 20 min » ou
   « Prochain épisode : … »), + Ma liste. Saisons en onglets (cachés sous deux saisons) que la rangée suit 200 ms après le
@@ -35,9 +35,22 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   « Lire S2 · É1 », changement de saison, Retour sur la grille. Reste : le fond et les cartes avec une vraie affiche (le
   banc n'en a pas) ; une saison longue qui défile ; le retour du lecteur sur la fiche (la vidéo du banc se fige) ;
   aucun appareil réel
-- [ ] S20-04 — lecteur film et épisode : contrôles complets — 0 %
+- [ ] S20-04 — lecteur film et épisode : contrôles complets — 85 %, en relecture : une barre commune aux deux
+  lecteurs (`TvVodControls`, `core:player`), comme le prototype. En haut, « Film » ou « série · S1 · É2 » et le titre ;
+  en bas, une barre de progression focalisable (◀ ▶ avancent ou reculent, le pas passe de 10 s à 5 min si les appuis
+  s'enchaînent, bulle « +30 s »), la position, « Fin à 20:00 » et le temps restant, puis *Lecture/Pause*, *Audio et
+  sous-titres*, *Depuis le début*. OK et les touches média mettent en lecture ou en pause, avec ▶ / ❚❚ au centre ; Menu
+  ouvre les pistes ; Retour cache d'abord la barre, qui part seule après 5 s de lecture et jamais en pause. Pas de
+  « Reprendre ? » dans le lecteur. Épisode : carte « Épisode suivant · dans N s » en bas à droite (affiche de la série,
+  « ▶ Lire maintenant »), démarrage automatique selon le réglage, barre rouverte sur l'épisode suivant. **Corrigé en
+  passant** : la fin d'un fichier était aussitôt écrasée en « pause » (`afterIsPlaying`, testé), si bien que le lecteur
+  d'épisode ne voyait jamais la fin. Plus de carte « suivant » ni de retour à la fiche après le dernier épisode : c'était
+  le « la vidéo du banc se fige ». Vu sur l'émulateur en anglais et en français, film et épisodes. Reste : la phrase
+  « déplacement refusé » sur un serveur sans `Range` ; une vraie durée (la vidéo du banc fait 6 s, le masquage après
+  5 s est vu juste) ; aucun appareil réel. Constaté sur la fiche film (S20-02) : sous une minute restante, la ligne
+  de progression affiche « left » sans durée
 
-**Avancement global ≈ 71 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %), fiche série (S20-03, 85 %).
+**Avancement global ≈ 88 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %), fiche série (S20-03, 85 %), lecteurs film et épisode (S20-04, 85 %).
 
 ## Ce que dit le contrat (S20-00, 20/12/2026)
 

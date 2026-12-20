@@ -59,7 +59,6 @@
     <string name="feature_series_audio_track">Piste audio</string>
     <string name="feature_series_audio_track_number">Piste %1$d</string>
     <string name="feature_series_audio_unsupported">Cet appareil ne sait pas décoder cette piste</string>
-    <string name="feature_series_audio_track_hint">Appuyez sur HAUT pour l\'audio, les sous-titres et la qualité.</string>
     <string name="feature_series_up_next_resume_at">Reprise à %1$s</string>
 
     <!-- S12-03 : l'action principale de la fiche série, sur l'épisode à poursuivre. -->
@@ -105,4 +104,7 @@
     <string name="feature_series_tv_mark_seen_failed">Pas enregistré partout. Réessayez.</string>
     <string name="feature_series_tv_hint_lower">Plus bas</string>
     <string name="feature_series_tv_hint_close_sheet">Fermer la fiche</string>
+    <string name="feature_series_tv_up_next">Épisode suivant</string>
+    <string name="feature_series_tv_up_next_in">Épisode suivant · dans %1$d s</string>
+    <string name="feature_series_tv_play_now">▶ Lire maintenant</string>
 </resources>
