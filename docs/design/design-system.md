@@ -171,6 +171,16 @@ un programme passé est atténué, un programme coupé par le bord gauche perd s
 coins gauches et garde son titre. **Ligne de l'heure** : 1,5 dp cyan et un point de
 6,5 dp sur l'en-tête.
 
+**Grilles Films et Séries (S20-01).** Composants `LumoTvPosterGrid.kt`. En-tête :
+titre 22 sp, pastille de catégorie (27 dp, 10,5 sp, « ▾ », 180 dp au plus), statut
+de la source, nombre de titres en mono 9,5 sp à droite (gardé hors de l'horloge).
+Sous l'en-tête, le titre de l'affiche sous le focus (15 sp) et sa méta (11 sp :
+année · durée · catégorie · ★ note). Grille de 7 colonnes, affiches 98 × 147 dp
+espacées de 18 dp et 22 dp ; ✓ Ma liste en cercle de 17 dp en haut à droite, barre
+de progression de 2,5 dp en dégradé de marque (4 % au moins). Panneaux à droite
+(320 dp, `#16141D`, voile `#050408` à 60 %) : rappel 12 sp, titre 17,5 sp, lignes de
+38 dp à coins de 10 dp, une entrée occupée à 45 % d'opacité.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

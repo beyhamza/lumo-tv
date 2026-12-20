@@ -30,6 +30,8 @@ import tv.lumo.android.core.data.SheetUnavailable
 import tv.lumo.android.core.data.valueOrNull
 import tv.lumo.android.core.data.WatchlistToggle
 import tv.lumo.android.core.data.WatchlistToggleState
+import tv.lumo.android.core.data.contentIds
+import tv.lumo.android.core.data.withMembership
 import tv.lumo.android.core.data.SourceNotice
 import tv.lumo.android.core.data.asCatalogueSource
 import tv.lumo.android.core.data.face
@@ -101,10 +103,20 @@ class VodViewModel @Inject constructor(
     private val vod: VodRepository,
     private val activeSource: ActiveSourceRepository,
     private val continueWatching: ContinueWatchingRepository,
+    private val watchlistRepository: WatchlistRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(VodState())
     val state: StateFlow<VodState> = _state
+
+    /**
+     * « Ajouter à Ma liste » from a poster's Menu on the television (S20-01): one
+     * toggle, pointed at whichever film the menu was opened on.
+     */
+    private val gridWatchlist = WatchlistToggle(watchlistRepository, viewModelScope)
+    val gridWatchlistState: StateFlow<WatchlistToggleState> = gridWatchlist.state
+    private var menuFilmId: String? = null
+    private var gridShown = false
 
     /**
      * The grid's contents, paginated straight out of SQLite.
@@ -148,6 +160,43 @@ class VodViewModel @Inject constructor(
 
     init {
         observeActiveSource()
+        // The grid's ✓ follows what the menu's toggle learns, without a reread.
+        viewModelScope.launch {
+            gridWatchlist.state.collect { toggle ->
+                val film = menuFilmId ?: return@collect
+                _state.update { it.copy(watchlistIds = it.watchlistIds.withMembership(film, toggle)) }
+            }
+        }
+    }
+
+    /** Menu on a poster: reads the film's membership for the options panel. */
+    fun onFilmMenuOpened(filmId: String) {
+        val sourceId = _state.value.sourceId ?: return
+        menuFilmId = filmId
+        gridWatchlist.start(sourceId, WatchlistType.Film, filmId)
+    }
+
+    fun onGridWatchlistToggle() = gridWatchlist.toggle()
+
+    fun onGridWatchlistRetry() = gridWatchlist.retry()
+
+    /**
+     * The television's grid came on screen: the ✓ of My list, and — from the
+     * second time on, which is a return from a film — the started films again,
+     * since watching one is what moves them.
+     */
+    fun onGridShown() {
+        val sourceId = _state.value.sourceId ?: return
+        if (_state.value.step != VodStep.Browsing) return
+        if (gridShown) viewModelScope.launch { loadContinueWatching(sourceId) }
+        gridShown = true
+        viewModelScope.launch { loadWatchlistIds(sourceId) }
+    }
+
+    private suspend fun loadWatchlistIds(sourceId: String) {
+        // A failure keeps the marks already drawn: an outage is not an empty list.
+        val ids = watchlistRepository.contentIds(sourceId, WatchlistType.Film).valueOrNull() ?: return
+        _state.update { if (it.sourceId == sourceId) it.copy(watchlistIds = ids) else it }
     }
 
     /**
@@ -382,6 +431,8 @@ data class VodState(
      * else — see `ProgressRepository`.
      */
     val continueWatching: List<ResumableFilm> = emptyList(),
+    /** Films of My list in this source, for the television grid's ✓ (S20-01). */
+    val watchlistIds: Set<String> = emptySet(),
 ) {
 
     /**

@@ -41,4 +41,7 @@
     <string name="lumo_tv_quit_leave">Quit</string>
     <string name="lumo_tv_hint_category">Category</string>
     <string name="lumo_tv_hint_channels">Channels</string>
+    <string name="lumo_watchlist_remove">Remove from my list</string>
+    <string name="lumo_tv_grid_menu_title">Options</string>
+    <string name="lumo_tv_grid_seen">Seen</string>
 </resources>
