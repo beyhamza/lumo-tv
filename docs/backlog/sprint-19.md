@@ -41,7 +41,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   1,5 à 2 s à apparaître sur l'émulateur ; le flux du banc dure 6 s puis le logo revient (un vrai direct ne
   s'arrête pas) ; au retour du lecteur, l'aperçu décrit la tête de liste tant que le focus n'est pas revenu dans
   la liste ; le réglage qui le coupe est en S21-03
-- [ ] S19-03 — guide des programmes restylé — 80 % : onglets **Chaînes / Guide des programmes**, barre des jours
+- [ ] S19-03 — guide des programmes restylé — 80 %, livré sur `dev` (#106), en recette : onglets **Chaînes / Guide des programmes**, barre des jours
   (Hier, Aujourd'hui, Demain, jours suivants, Maintenant) et pastille de catégorie qui ouvre une couche
   « Catégorie » — le filtre est celui de la vue Chaînes (`GuideCategorySheet.kt`). Zone d'information de la case
   sous le focus (chaîne, date, créneau, durée, « En cours · reste … », « Dans … », « Déjà diffusé », résumé). Ligne
@@ -58,10 +58,26 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   Reste : chaîne sans guide et son `OK` non vus (le banc a un guide partout) ; recherche en cours affichée dans le
   Guide et erreur initiale non revues ; `OK` sur un programme en cours ouvre encore la fiche (S19-05) ; non vérifié
   sur appareil
-- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 0 %
+- [ ] S19-04 — lecteur direct : zapping, liste des chaînes, pistes — 75 % : barre d'information du prototype
+  (logo, numéro, nom, ★, DIRECT, programme en cours avec créneau et progression, « Ensuite », qualité, audio et
+  sous-titres à droite, touches dessous), 5 s à l'ouverture, 4 s après un zapping, 6 s sur OK. **Boutons factices
+  retirés** (Pause, Sous-titres, Qualité, Guide et le badge `[mock]`). ▲ ▼ zappent dans l'ordre de la source, en
+  boucle (▲ = numéro inférieur) ; la barre change aussitôt, le flux n'est demandé qu'après 0,65 s de repos — vu sur
+  émulateur : deux ▼ rapides, une seule demande de flux. ◀ ouvre la liste des chaînes sur la chaîne en cours (bord
+  cyan, programme en cours par ligne), OK change de chaîne, ▶ ou Retour ferment. 0-9 : trois chiffres ou 1,5 s,
+  « Aucune chaîne N » sinon. Menu ouvre audio, sous-titres et qualité, ou dit qu'il n'y a rien à choisir.
+  Lecture/pause de la télécommande met en pause. Échec : « X ne répond pas », *Réessayer* seulement si un essai peut
+  réussir, *Chaîne suivante*, *Quitter le lecteur* ; ▲ ▼ et les chiffres changent de chaîne sans quitter. Une
+  réponse de flux arrivée après un zapping est ignorée. Cache : chaîne précédente, première et dernière, rang et
+  numéro (`ChannelDao`). Tests des touches, lint et build verts. Vu sur émulateur : barre, zapping et boucle 001 →
+  100, liste, numéro tapé et absent, Menu sans pistes, échec, Retour.
+  Reste : **image réelle non vue** (le banc n'est joignable qu'avec `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`), donc audio,
+  sous-titres et qualité dans la barre non vus ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
+  pas, il zappe dans toute la source) ; favoris, format de l'image et programme de la chaîne du menu du prototype
+  (S19-05 pour le dernier) ; non vérifié sur appareil
 - [ ] S19-05 — fiche programme et programme de la chaîne — 0 %
 
-**Avancement global ≈ 48 %** : Direct en trois colonnes (S19-01) et aperçu vidéo (S19-02) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; guide des programmes (S19-03) à 80 %.
+**Avancement global ≈ 63 %** : Direct en trois colonnes (S19-01), aperçu vidéo (S19-02) et guide (S19-03) à 80 %, livrés sur `dev`, en recette (reste la box pour l'aperçu) ; lecteur direct (S19-04) à 75 %.
 
 ## Objectif
 

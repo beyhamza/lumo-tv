@@ -108,6 +108,46 @@ interface ChannelDao {
     )
     suspend fun nextAfter(sourceId: String, position: Int, name: String): ChannelEntity?
 
+    /** The channel before this one, in the same order as [nextAfter] (S19-04, ▲ on the player). */
+    @Query(
+        """
+        SELECT * FROM channel
+        WHERE source_id = :sourceId
+          AND (position < :position OR (position = :position AND name < :name))
+        ORDER BY position DESC, name DESC
+        LIMIT 1
+        """,
+    )
+    suspend fun previousBefore(sourceId: String, position: Int, name: String): ChannelEntity?
+
+    /**
+     * How many channels come before this one in the source's order: its index in
+     * [pagedBySource], so the player's channel list opens on it (S19-04).
+     */
+    @Query(
+        """
+        SELECT count(*) FROM channel
+        WHERE source_id = :sourceId
+          AND (position < :position OR (position = :position AND name < :name))
+        """,
+    )
+    suspend fun countBefore(sourceId: String, position: Int, name: String): Int
+
+    /** The first channel of a source, where zapping past the last one lands (S19-04). */
+    @Query("SELECT * FROM channel WHERE source_id = :sourceId ORDER BY position, name LIMIT 1")
+    suspend fun firstOfSource(sourceId: String): ChannelEntity?
+
+    /** The last channel of a source, where zapping before the first one lands (S19-04). */
+    @Query("SELECT * FROM channel WHERE source_id = :sourceId ORDER BY position DESC, name DESC LIMIT 1")
+    suspend fun lastOfSource(sourceId: String): ChannelEntity?
+
+    /**
+     * The channel a viewer types on the remote (S19-04): the provider's number,
+     * never `position`. The first in the source's order when a playlist reuses one.
+     */
+    @Query("SELECT * FROM channel WHERE source_id = :sourceId AND number = :number ORDER BY position, name LIMIT 1")
+    suspend fun byNumber(sourceId: String, number: Int): ChannelEntity?
+
     @Query("SELECT count(*) FROM channel WHERE source_id = :sourceId")
     suspend fun countForSource(sourceId: String): Int
 

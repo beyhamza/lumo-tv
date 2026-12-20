@@ -330,6 +330,20 @@ private class FakeChannelDao : ChannelDao {
         name: String,
     ): ChannelEntity? = unreachable()
 
+    override suspend fun previousBefore(
+        sourceId: String,
+        position: Int,
+        name: String,
+    ): ChannelEntity? = unreachable()
+
+    override suspend fun countBefore(sourceId: String, position: Int, name: String): Int = unreachable()
+
+    override suspend fun firstOfSource(sourceId: String): ChannelEntity? = unreachable()
+
+    override suspend fun lastOfSource(sourceId: String): ChannelEntity? = unreachable()
+
+    override suspend fun byNumber(sourceId: String, number: Int): ChannelEntity? = unreachable()
+
     override fun pagedByCategory(
         sourceId: String,
         categoryId: String,
