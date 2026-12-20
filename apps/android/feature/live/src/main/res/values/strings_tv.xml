@@ -6,20 +6,30 @@
       is drawn only when the guide has it: there is no string for its absence,
       on purpose (S7-03).
     -->
-    <string name="feature_live_tv_on_air">%1$s · Ends at %2$s</string>
-    <string name="feature_live_tv_next_program">Next: %1$s</string>
 
     <!-- TV4 — the player overlay. -->
     <string name="feature_live_tv_live_badge">LIVE</string>
-    <string name="feature_live_tv_pause">Pause</string>
-    <string name="feature_live_tv_resume">Play</string>
-    <string name="feature_live_tv_subtitles">Subtitles</string>
-    <string name="feature_live_tv_quality">Quality</string>
-    <string name="feature_live_tv_guide">Guide</string>
-    <string name="feature_live_tv_player_hints">UP: audio track · BACK: channels</string>
 
     <!-- TV6 — a stream that stopped. -->
     <string name="feature_live_tv_failure_title">Stream interrupted</string>
     <string name="feature_live_tv_failure_body">The channel stopped answering. The others are still available.</string>
     <string name="feature_live_tv_next_channel">Next channel</string>
+
+
+    <!-- S19-04 — the live player as the prototype draws it. -->
+    <string name="feature_live_tv_no_channel_number">No channel %1$d</string>
+    <string name="feature_live_tv_next_label">Next</string>
+    <string name="feature_live_tv_paused_tag">Paused</string>
+    <string name="feature_live_tv_audio_tag">Audio: %1$s</string>
+    <string name="feature_live_tv_subtitles_off">Off</string>
+    <string name="feature_live_tv_subtitles_tag">Subtitles: %1$s</string>
+    <string name="feature_live_tv_no_tracks">No other audio track or subtitles on this channel</string>
+    <string name="feature_live_tv_key_zap">Previous / next channel</string>
+    <string name="feature_live_tv_key_list">Channel list</string>
+    <string name="feature_live_tv_key_number">Number</string>
+    <string name="feature_live_tv_key_menu_name">Menu</string>
+    <string name="feature_live_tv_key_menu">Audio, subtitles</string>
+    <string name="feature_live_tv_key_back_name">Back</string>
+    <string name="feature_live_tv_leave_player">Leave the player</string>
+    <string name="feature_live_tv_failure_title_named">%1$s is not answering</string>
 </resources>

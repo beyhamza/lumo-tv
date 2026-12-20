@@ -756,45 +756,49 @@ focus sur l'entrée après `BACK`, et sur *Déconnecter* après *Annuler*.
 
 ---
 
-## Lecteur de chaîne (`PlayerTvScreen`)
+## Lecteur de chaîne (`PlayerTvScreen`) — refait en S19-04
 
-**Focus à l'arrivée : la surface vidéo elle-même.**
+**Focus à l'arrivée : la surface vidéo elle-même, et rien d'autre à focaliser.**
 
-C'est le piège classique du lecteur TV : **les contrôles s'effacent, et la D-pad
-doit les rappeler.** Un lecteur plein écran sans cible focalisable pendant que les
-contrôles sont masqués est un écran où seul `BACK` répond — le cas que la règle 1
-interdit. La surface est donc `focusable()` bien qu'elle ne soit pas un contrôle :
-elle ne fait rien d'autre que donner à la télécommande un endroit où être, pour que
-`OK` arrive quelque part.
+La surface est `focusable()` bien qu'elle ne soit pas un contrôle : elle donne à la
+télécommande un endroit où être. Depuis S19-04 le lecteur suit le prototype
+(`tv/live.js`, « Lecteur direct ») : **les touches agissent sur l'image**, la barre
+d'information n'a plus de boutons. Les pastilles Pause, Sous-titres, Qualité et Guide
+sont parties — les trois dernières étaient des maquettes (`[mock]`).
 
-Au repos, **rien n'est dessiné sur l'image** : ni barre, ni dégradé, ni logo. C'est
-l'écran devant lequel on reste une heure, et tout ce qui est posé sur l'image est
-posé sur ce pour quoi on est venu.
+| Depuis | UP / DOWN | LEFT | RIGHT / OK | 0-9 | Menu | BACK |
+|---|---|---|---|---|---|---|
+| L'image | **chaîne précédente / suivante** (▲ = numéro inférieur), en boucle | **liste des chaînes** | affiche ou masque la barre | numéro de chaîne | audio, sous-titres, qualité | **quitte le lecteur** |
+| Liste des chaînes (couche) | chaîne au-dessus / en dessous | — | ▶ ferme ; OK **change de chaîne** et ferme | — | — | ferme sans rien changer |
+| Panneau d'échec | **change de chaîne** | bouton précédent | bouton suivant ; OK l'active | numéro de chaîne | — | quitte le lecteur |
 
-| Depuis | UP/DOWN/LEFT/RIGHT | OK | BACK |
-|---|---|---|---|
-| La surface, au repos | — (rien à atteindre) | ouvre la barre d'information | retour aux chaînes |
-| La surface, barre visible | — | relance les cinq secondes | retour aux chaînes |
-| Bouton *Réessayer* (échec) | — (seule cible) | relance la lecture | retour aux chaînes |
+**▲ ▼ suivent l'ordre de la source**, celui de « Toutes les chaînes » : le lecteur ne
+sait pas de quelle catégorie on vient. La barre nomme la nouvelle chaîne tout de suite ;
+le flux n'est demandé qu'une fois les appuis arrêtés (**0,65 s**) — dix chaînes
+traversées ne sont pas dix flux ouverts chez le fournisseur ni dix « Récentes ».
 
-Le rail est masqué sur cette destination, comme sur l'activation et pour une raison
-de plus : c'est une cible focalisable qui disputerait la D-pad à l'image, sur un
-écran qui ne doit écouter que `OK` et `BACK`.
+**La liste (◀)** s'ouvre sur la chaîne en cours, marquée d'un bord cyan ; la vidéo
+continue derrière. Chaque ligne : numéro, logo, nom, programme en cours.
 
-**Cinq secondes d'inactivité, pas cinq secondes.** Chaque appui relance le
-compte à rebours, pour que quelqu'un qui lit lentement le nom de la chaîne ne se le
-fasse pas retirer en cours de phrase.
+**Le numéro** : trois chiffres, ou 1,5 s après le dernier, en haut à droite ; un
+numéro absent le dit (« Aucune chaîne 999 »). C'est le numéro du fournisseur, pas la
+position dans la liste.
 
-**`BACK` ramène la grille positionnée sur la chaîne qu'on regardait** (US-10). Le
-lecteur écrit son `channelId` dans le `SavedStateHandle` de l'entrée du dessous
-avant de dépiler ; la grille le lit, y place le focus et l'efface. Sans cela, le
-retour repart en haut d'un catalogue de quinze mille lignes, et la chaîne qu'on
-vient de quitter est la plus difficile à retrouver de toutes.
+**La barre** paraît 5 s à l'ouverture, 4 s après un changement de chaîne, 6 s sur OK.
+**Menu** sans rien à choisir le dit dans la barre au lieu d'ouvrir un panneau vide.
+La touche lecture/pause de la télécommande met en pause (« En pause » dans la barre) ;
+ce n'est pas du différé.
 
-Deux choses qui se vérifient à la télécommande et nulle part ailleurs : que la barre
-part bien **cinq secondes après le dernier appui** et non après le premier, et que le
-retour tombe sur la bonne carte quand la chaîne regardée était en bas d'une grille
-qu'il a fallu faire défiler.
+**Échec** : *Réessayer* seulement quand un nouvel essai peut réussir (jamais pour un
+flux remplacé par une page web, S16B-10), *Chaîne suivante*, *Quitter le lecteur* ; le
+focus va sur le premier. ▲ ▼ et les chiffres changent de chaîne sans quitter.
+
+**`BACK` quitte le lecteur directement**, comme dans le prototype (la barre ne
+s'intercale plus), et ramène la liste sur la chaîne qu'on regardait (US-10) — celle
+d'après le zapping. Le lecteur écrit son `channelId` dans le `SavedStateHandle` de
+l'entrée du dessous avant de dépiler.
+
+Le rail et les touches de la coquille sont masqués sur cette destination.
 
 ---
 

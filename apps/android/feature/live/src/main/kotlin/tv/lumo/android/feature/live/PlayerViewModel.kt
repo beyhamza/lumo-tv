@@ -6,13 +6,26 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import tv.lumo.android.core.data.repository.FavoriteRepository
 import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.NowAndNext
@@ -82,6 +95,7 @@ class PlayerViewModel @Inject constructor(
     clock: Clock,
     private val preferences: PlaybackPreferencesRepository,
     private val networkGuard: PlaybackNetworkGuard,
+    favorites: FavoriteRepository,
     /** Exposed for the video surface, which needs the instance rather than its state. */
     val player: LumoPlayer,
 ) : ViewModel() {
@@ -112,6 +126,9 @@ class PlayerViewModel @Inject constructor(
 
     private val guide = OnAirTracker(epg, clock, viewModelScope)
 
+    /** What is on for the rows of the channel list (S19-04), apart from the bar's own guide. */
+    private val listGuide = OnAirTracker(epg, clock, viewModelScope)
+
     private val _failure = MutableStateFlow<PlayerFailure?>(null)
     private val _target = MutableStateFlow<PlaybackTarget?>(null)
     private val _channel = MutableStateFlow<Channel?>(null)
@@ -134,6 +151,8 @@ class PlayerViewModel @Inject constructor(
             // The guide of the channel on screen, which after "next channel" is
             // not the one the route named.
             state.copy(programmes = state.channel?.id?.let { programmes[it] }.orEmpty())
+        }.combine(favorites.favoritedChannelIds()) { state, favorited ->
+            state.copy(favorite = state.channel?.id in favorited)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -153,6 +172,76 @@ class PlayerViewModel @Inject constructor(
     val audioTracks: StateFlow<List<AudioTrack>> = player.audioTracks
 
     fun selectAudioTrack(id: String) = player.selectAudioTrack(id)
+    // ---- zapping (S19-04) ---------------------------------------------------
+
+    /**
+     * Every channel of the source being played, in its order: the list ◀ opens
+     * over the picture. The source's order, as ▲ ▼ use it — the player is not
+     * told which category the viewer came from.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val channelList: Flow<PagingData<Channel>> = _channel
+        .map { it?.sourceId }
+        .distinctUntilChanged()
+        .flatMapLatest { sourceId -> sourceId?.let { catalogue.channels(it) } ?: emptyFlow() }
+        .cachedIn(viewModelScope)
+
+    /** What is on now for the rows of [channelList] the list has shown. */
+    val listOnAir: StateFlow<Map<String, EpgProgramme>> = listGuide.onAir
+
+    /** The rows the channel list shows: one request for those not asked yet. */
+    fun onListVisible(channelIds: List<String>) {
+        val sourceId = _channel.value?.sourceId ?: return
+        if (channelIds.isNotEmpty()) listGuide.show(sourceId, channelIds)
+    }
+
+    /** Where the channel on screen sits in [channelList], for the list to open on it. */
+    suspend fun currentIndex(): Int? = channelId?.let { catalogue.channelIndex(it) }
+
+    /** The channel a viewer typed, in the source being played. */
+    suspend fun findByNumber(number: Int): Channel? =
+        _channel.value?.sourceId?.let { catalogue.channelByNumber(it, number) }
+
+    private val zapping = Mutex()
+    private var tuning: Job? = null
+
+    /**
+     * ▲ ▼ (S19-04): the channel [step] places away, wrapping round. The bar
+     * names the new channel at once; the stream is asked for only once the
+     * presses stop ([ZAP_SETTLE_MILLIS]) — ten channels crossed are not ten
+     * streams opened at the provider, nor ten entries in « Récentes ».
+     */
+    fun zap(step: Int) {
+        viewModelScope.launch {
+            zapping.withLock {
+                val from = channelId ?: return@withLock
+                val to = catalogue.neighbourChannel(from, step) ?: return@withLock
+                switchTo(to, settle = true)
+            }
+        }
+    }
+
+    /** A channel picked in the list or typed: played at once. */
+    fun tuneTo(channel: Channel) {
+        viewModelScope.launch { zapping.withLock { switchTo(channel, settle = false) } }
+    }
+
+    private fun switchTo(channel: Channel, settle: Boolean) {
+        if (channel.id == channelId && _target.value != null && _failure.value == null) return
+        channelId = channel.id
+        _channel.value = channel
+        _failure.value = null
+        // The previous picture goes at once: the bar already names another channel.
+        player.stop()
+        _target.value = null
+        guide.show(channel.sourceId, listOf(channel.id))
+        tuning?.cancel()
+        tuning = viewModelScope.launch {
+            if (settle) delay(ZAP_SETTLE_MILLIS)
+            open(channel.id)
+        }
+    }
+
     fun start(channelId: String) {
         if (this.channelId == channelId) return
         this.channelId = channelId
@@ -234,7 +323,7 @@ class PlayerViewModel @Inject constructor(
         val channelId = channelId ?: return
         viewModelScope.launch {
             val next = catalogue.nextChannel(channelId) ?: return@launch
-            start(next.id)
+            zapping.withLock { switchTo(next, settle = false) }
         }
     }
 
@@ -271,7 +360,11 @@ class PlayerViewModel @Inject constructor(
             // Wi-Fi only (S13-05): a channel is a video launch like any other.
             if (!networkGuard.admit()) return@launch
 
-            when (val result = playback.playbackTarget(channelId)) {
+            val result = playback.playbackTarget(channelId)
+            // Zapped away while the server answered (S19-04): this stream is
+            // nobody's any more, and playing it would undo the press.
+            if (this@PlayerViewModel.channelId != channelId) return@launch
+            when (result) {
                 is LumoResult.Success -> {
                     val target = result.value
                     _target.value = target
@@ -322,6 +415,8 @@ class PlayerViewModel @Inject constructor(
         background.reset()
         player.stop()
         guide.clear()
+        listGuide.clear()
+        tuning?.cancel()
         _target.value = null
         _channel.value = null
         channelId = null
@@ -329,6 +424,9 @@ class PlayerViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
+
+        /** The prototype's 0,65 s: how long ▲ ▼ must rest before a stream is asked for. */
+        const val ZAP_SETTLE_MILLIS = 650L
     }
 }
 
@@ -345,6 +443,8 @@ data class PlayerUiState(
      * are one empty list here, and the bar draws nothing for it (S7-03).
      */
     val programmes: List<EpgProgramme> = emptyList(),
+    /** The channel on screen is a favourite: ★ on the bar (S19-04). */
+    val favorite: Boolean = false,
 ) {
 
     /**

@@ -140,6 +140,16 @@ une surface par chaîne figeait la liste jusqu'à une seconde (essai du 19/12/20
 à gauche (8 sp, encre à 70 %), pour qu'une image muette ne passe pas pour une image
 figée ; « Aperçu indisponible » quand le flux ne démarre pas.
 
+**Lecteur direct (S19-04).** Barre en bas de l'image sur un dégradé d'encre : logo
+60 dp, numéro en mono 13 sp, nom, ★ violet, étiquette « ● DIRECT » (`danger` à
+16 %) ; titre 22 sp ; créneau en mono 10 sp autour d'une barre de marque de 380 dp ;
+« Ensuite » 11 sp ; à droite les étiquettes en pastille fine (qualité, audio,
+sous-titres, « En pause ») ; dessous les touches (9,5 sp). Liste des chaînes : 330 dp
+sur un voile qui s'efface vers la droite, lignes de 42 dp (`#16141D` à 90 %), bord
+cyan de 2 dp sur la chaîne en cours. Numéro tapé : mono 36 sp sur encre à 75 %, en
+haut à droite. Échec : voile d'encre à 82 %, pastille « ! » `danger`, titre
+« X ne répond pas » 17,5 sp, boutons en ligne.
+
 **Guide des programmes (S19-03).** Barre de pastilles (`.gday`, 27 dp, 10,5 sp) :
 jours et « Maintenant » à gauche, le jour ouvert teinté de cyan à 12 % ; pastille de
 catégorie « Toutes les chaînes ▾ » à droite, qui ouvre une couche « Catégorie »

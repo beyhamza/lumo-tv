@@ -306,6 +306,35 @@ class CatalogueRepository @Inject internal constructor(
         channelDao.nextAfter(current.sourceId, current.position, current.name)?.asChannel()
     }
 
+    /**
+     * The channel [step] places away from [id] in its source's order, wrapping
+     * round at both ends (S19-04): ▲ ▼ on the player never hit a wall, as in the
+     * prototype. Null only for an id the cache no longer holds.
+     */
+    suspend fun neighbourChannel(id: String, step: Int): Channel? = withContext(io) {
+        var current = channelDao.byId(id) ?: return@withContext null
+        repeat(kotlin.math.abs(step)) {
+            current = if (step > 0) {
+                channelDao.nextAfter(current.sourceId, current.position, current.name)
+                    ?: channelDao.firstOfSource(current.sourceId)
+            } else {
+                channelDao.previousBefore(current.sourceId, current.position, current.name)
+                    ?: channelDao.lastOfSource(current.sourceId)
+            } ?: return@withContext null
+        }
+        current.asChannel()
+    }
+
+    /** Where [id] sits in [channels] of its whole source, or null for an id the cache no longer holds. */
+    suspend fun channelIndex(id: String): Int? = withContext(io) {
+        val current = channelDao.byId(id) ?: return@withContext null
+        channelDao.countBefore(current.sourceId, current.position, current.name)
+    }
+
+    /** The channel numbered [number] in a source, or null when none is (S19-04, 0-9 on the player). */
+    suspend fun channelByNumber(sourceId: String, number: Int): Channel? =
+        withContext(io) { channelDao.byNumber(sourceId, number)?.asChannel() }
+
     /** Drops one source's cache, for a source the user just deleted. */
     suspend fun forget(sourceId: String) = withContext(io) {
         syncs.delete(sourceId, ContentType.LIVE.value)

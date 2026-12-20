@@ -612,7 +612,7 @@ internal fun ChannelLogo(channel: Channel, size: Dp) {
 
 /** The progress of a programme: the brand gradient over a track. */
 @Composable
-private fun ProgrammeBar(
+internal fun ProgrammeBar(
     fraction: Float,
     modifier: Modifier = Modifier,
     track: Color = LumoColors.SurfaceRaised,
@@ -632,7 +632,7 @@ private fun ProgrammeBar(
     }
 }
 
-private fun fractionOf(programme: EpgProgramme, now: Instant): Float {
+internal fun fractionOf(programme: EpgProgramme, now: Instant): Float {
     val total = Duration.between(programme.startsAt, programme.endsAt).toMillis()
     if (total <= 0L) return 0f
     return Duration.between(programme.startsAt, now).toMillis().toFloat() / total

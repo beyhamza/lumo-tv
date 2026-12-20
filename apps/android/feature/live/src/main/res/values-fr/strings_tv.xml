@@ -1,17 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_live_tv_on_air">%1$s · Fin à %2$s</string>
-    <string name="feature_live_tv_next_program">Ensuite : %1$s</string>
 
     <string name="feature_live_tv_live_badge">DIRECT</string>
-    <string name="feature_live_tv_pause">Pause</string>
-    <string name="feature_live_tv_resume">Lecture</string>
-    <string name="feature_live_tv_subtitles">Sous-titres</string>
-    <string name="feature_live_tv_quality">Qualité</string>
-    <string name="feature_live_tv_guide">Guide</string>
-    <string name="feature_live_tv_player_hints">HAUT : piste audio · RETOUR : chaînes</string>
 
     <string name="feature_live_tv_failure_title">Flux interrompu</string>
     <string name="feature_live_tv_failure_body">La chaîne ne répond plus. Les autres restent disponibles.</string>
     <string name="feature_live_tv_next_channel">Chaîne suivante</string>
+
+
+    <!-- S19-04 — the live player as the prototype draws it. -->
+    <string name="feature_live_tv_no_channel_number">Aucune chaîne %1$d</string>
+    <string name="feature_live_tv_next_label">Ensuite</string>
+    <string name="feature_live_tv_paused_tag">En pause</string>
+    <string name="feature_live_tv_audio_tag">Audio : %1$s</string>
+    <string name="feature_live_tv_subtitles_off">Désactivés</string>
+    <string name="feature_live_tv_subtitles_tag">Sous-titres : %1$s</string>
+    <string name="feature_live_tv_no_tracks">Pas d\'autre piste audio ni de sous-titres sur cette chaîne</string>
+    <string name="feature_live_tv_key_zap">Chaîne précédente / suivante</string>
+    <string name="feature_live_tv_key_list">Liste des chaînes</string>
+    <string name="feature_live_tv_key_number">Numéro</string>
+    <string name="feature_live_tv_key_menu_name">Menu</string>
+    <string name="feature_live_tv_key_menu">Audio, sous-titres</string>
+    <string name="feature_live_tv_key_back_name">Retour</string>
+    <string name="feature_live_tv_leave_player">Quitter le lecteur</string>
+    <string name="feature_live_tv_failure_title_named">%1$s ne répond pas</string>
 </resources>
