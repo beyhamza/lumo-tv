@@ -71,7 +71,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   réponse de flux arrivée après un zapping est ignorée. Cache : chaîne précédente, première et dernière, rang et
   numéro (`ChannelDao`). Tests des touches, lint et build verts. Vu sur émulateur (20/12/2026) : barre, zapping et
   boucle 001 ↔ 100, liste, numéro tapé et absent, Menu sans pistes, échec, Retour ; puis **avec l'image du banc**
-  (API relancée avec `LUMO_INGEST_ALLOW_PRIVATE_HOSTS`, accord de Hamza, et `adb reverse` du port du banc) : barre
+  (le flux pointe sur `127.0.0.1:18081` : il faut `adb reverse tcp:18081 tcp:18081` en plus du port de l'API) : barre
   lisible sur la vidéo, « Sous-titres : désactivés », zapping qui lit la nouvelle chaîne, liste par-dessus la vidéo
   qui continue.
   Reste : étiquettes audio et qualité non vues (le flux du banc n'annonce ni langue ni qualité) ; zapping dans la catégorie d'où l'on vient (le lecteur ne la connaît
