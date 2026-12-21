@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import tv.lumo.android.core.database.foldForSearch
 
 /**
  * A cached series (US-15).
@@ -41,6 +42,10 @@ data class SeriesEntity(
 
     @ColumnInfo(name = "name")
     val name: String,
+
+    /** [name] folded by [foldForSearch], what the offline search compares (S21-00). */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    val searchName: String = foldForSearch(name),
 
     /**
      * The poster the user's own source advertises. Lumo ships no bundled artwork

@@ -27,13 +27,14 @@ règles techniques.
 | [S17](sprint-17.md) | Qualification 0.4.0 | Prévu, 0 % |
 | [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 75 % — cadrage fait ; S18-01 à S18-04 livrés, en recette ; accueil (S18-05) livré à 60 % ; Retour et « Quitter » (S18-06) livré, en recette |
 | [S19](sprint-19.md) | TV : Direct et lecteur direct (0.5.0) | Ouvert le 19/12/2026, ≈ 81 % — les cinq tickets livrés sur `dev`, en recette |
-| [S20](sprint-20.md) | TV : films, séries et lecteur film (0.5.0) | Ouvert le 20/12/2026, ≈ 88 % — contrat vérifié (S20-00), grilles Films et Séries (S20-01), fiche film (S20-02) et fiche série (S20-03) en recette ; lecteurs film et épisode (S20-04, 85 %, en relecture) |
+| [S20](sprint-20.md) | TV : films, séries et lecteur film (0.5.0) | Ouvert le 20/12/2026, ≈ 88 % — contrat vérifié (S20-00), grilles Films et Séries (S20-01), fiche film (S20-02), fiche série (S20-03) et lecteurs film et épisode (S20-04) livrés, en recette |
+| [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages et finitions (0.5.0) | Ouvert le 21/12/2026, ≈ 13 % — recherche insensible aux accents (S21-00, 90 %, en relecture) ; « À l'antenne » devient US-030 |
 
 ### Sprints prévus
 
 | Sprint | Objet | Version |
 |---|---|---|
-| [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages, finitions | 0.5.0 |
+| — | Aucun : S21 est le dernier sprint écrit de la 0.5.0 | — |
 
 Ce qui attend une décision ou une action de Hamza est regroupé dans S16-bis (S16B-00,
 S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0).
@@ -42,7 +43,7 @@ S16B-03, S16B-05, S16B-06, S16B-08) et S17-00 (0.3.0 seule ou dans la 0.4.0).
 
 - [`DECISIONS-PRODUIT.md`](DECISIONS-PRODUIT.md) — une ligne datée par arbitrage.
 - [`dette.md`](dette.md) — ce qui devra être fait et n'a pas de date. Relu à chaque ouverture de sprint.
-- [`stories/`](stories/) — les user stories `US-017` → `US-029` (les précédentes vivent dans les sprints 1 à 7).
+- [`stories/`](stories/) — les user stories `US-017` → `US-030` (les précédentes vivent dans les sprints 1 à 7).
 - [Roadmap 0.4.0](../roadmap/0.4.0/README.md) — la version en cours.
 - [Roadmap 0.5.0](../roadmap/0.5.0/README.md) — la suivante, proposée : la TV au rendu du prototype.
 
@@ -67,14 +68,14 @@ Un identifiant ne se réutilise jamais, même pour un ticket annulé.
 
 | Type | Format | Exemple | Où il vit |
 |---|---|---|---|
-| Story (besoin utilisateur) | `US-NNN` — prochaine : **`US-030`** | `US-029` | `stories/US-NNN-slug.md` |
+| Story (besoin utilisateur) | `US-NNN` — prochaine : **`US-031`** | `US-030` | `stories/US-NNN-slug.md` |
 | Tâche de sprint | `S<sprint>-<nn>` — `S<sprint>-00` = cadrage/décisions | `S16-03` | ligne de la checklist du sprint |
 | Bug | `BUG-<tâche ou sprint>-<nn>` | `BUG-S11-06-09` | ligne de la checklist du sprint qui le corrige, ou section « Bugs » de [`dette.md`](dette.md) s'il attend |
 | Dette | `DETTE-n` | `DETTE-1` | [`dette.md`](dette.md) |
 
 **Pas de nouveaux sprints « -bis ».** Un sprint inséré prend le numéro suivant libre ;
-l'ordre de passage est donné par la roadmap, pas par le numéro. Le prochain sprint
-ouvert est **S20** (20/12/2026) ; S21 est déjà écrit, le prochain numéro libre est **S22**.
+l'ordre de passage est donné par la roadmap, pas par le numéro. Le dernier sprint
+ouvert est **S21** (21/12/2026) ; le prochain numéro libre est **S22**.
 
 ---
 

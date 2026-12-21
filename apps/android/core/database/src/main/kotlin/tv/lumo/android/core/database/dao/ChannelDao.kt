@@ -49,7 +49,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT * FROM channel
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         """,
     )
@@ -66,7 +66,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT * FROM channel
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         LIMIT :size OFFSET :offset
         """,
@@ -81,7 +81,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT count(*) FROM channel
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         """,
     )
     suspend fun searchCount(sourceId: String, query: String): Int

@@ -46,9 +46,10 @@ class LumoDatabaseMigrationTest {
         MIGRATION_5_6,
         MIGRATION_6_7,
         MIGRATION_7_8,
+        MIGRATION_8_9,
     )
 
-    /** Each test starts from no file: a version 8 left by the previous one would be reopened, not created. */
+    /** Each test starts from no file: a version 9 left by the previous one would be reopened, not created. */
     @Before
     fun noDatabaseYet() {
         instrumentation.targetContext.deleteDatabase(TEST_DB)
@@ -86,6 +87,12 @@ class LumoDatabaseMigrationTest {
             assertTrue(row.isNull(1))
             assertTrue(row.isNull(2))
         }
+        // 8 → 9 backfills the folded name, so the offline search finds the
+        // channel without its accent from the first launch after the update.
+        migrated.prepare("SELECT COUNT(*) FROM channel WHERE search_name LIKE '%chaine%'").use { row ->
+            row.step()
+            assertEquals(1L, row.getLong(0))
+        }
         migrated.prepare("SELECT COUNT(*) FROM category").use { row ->
             row.step()
             assertEquals(1L, row.getLong(0))
@@ -101,7 +108,7 @@ class LumoDatabaseMigrationTest {
     }
 
     /**
-     * A version 9 exported without its migration in [migrations] fails here:
+     * A version 10 exported without its migration in [migrations] fails here:
      * the newest schema shipped to the test APK is the version the list must reach.
      */
     @Test
@@ -122,6 +129,6 @@ class LumoDatabaseMigrationTest {
         const val TEST_DB = "migration-test.db"
 
         /** `@Database(version = …)` of [LumoDatabase]. */
-        const val LATEST_VERSION = 8
+        const val LATEST_VERSION = 9
     }
 }

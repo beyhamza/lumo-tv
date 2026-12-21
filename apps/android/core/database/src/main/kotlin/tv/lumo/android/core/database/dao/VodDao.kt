@@ -46,7 +46,7 @@ interface VodDao {
     @Query(
         """
         SELECT * FROM vod_item
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         """,
     )
@@ -56,7 +56,7 @@ interface VodDao {
     @Query(
         """
         SELECT * FROM vod_item
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         LIMIT :size OFFSET :offset
         """,
@@ -71,7 +71,7 @@ interface VodDao {
     @Query(
         """
         SELECT count(*) FROM vod_item
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         """,
     )
     suspend fun searchCount(sourceId: String, query: String): Int

@@ -19,25 +19,26 @@ import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.internal.ApiCaller
 import tv.lumo.android.core.data.map
-import tv.lumo.android.core.data.model.CatalogueLoadProgress
 import tv.lumo.android.core.data.model.Cached
+import tv.lumo.android.core.data.model.CatalogueLoadProgress
 import tv.lumo.android.core.data.model.Category
+import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.DataOrigin
-import tv.lumo.android.core.data.model.SearchPage
 import tv.lumo.android.core.data.model.Episode
-import tv.lumo.android.core.data.model.Season
-import tv.lumo.android.core.data.model.Series
 import tv.lumo.android.core.data.model.EpisodeProgress
 import tv.lumo.android.core.data.model.ResumableSeries
+import tv.lumo.android.core.data.model.SearchPage
+import tv.lumo.android.core.data.model.Season
+import tv.lumo.android.core.data.model.Series
 import tv.lumo.android.core.data.model.SeriesTree
-import tv.lumo.android.core.data.model.episodeAfter
-import tv.lumo.android.core.data.model.seriesPickOf
-import tv.lumo.android.core.data.model.seriesGoneRow
-import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.UnavailableKind
+import tv.lumo.android.core.data.model.episodeAfter
+import tv.lumo.android.core.data.model.seriesGoneRow
+import tv.lumo.android.core.data.model.seriesPickOf
 import tv.lumo.android.core.database.dao.CatalogueSyncDao
 import tv.lumo.android.core.database.dao.CategoryDao
 import tv.lumo.android.core.database.dao.SeriesDao
+import tv.lumo.android.core.database.foldForSearch
 import tv.lumo.android.core.database.model.CatalogueSyncEntity
 import tv.lumo.android.core.database.model.CategoryEntity
 import tv.lumo.android.core.database.model.EpisodeEntity
@@ -45,10 +46,10 @@ import tv.lumo.android.core.database.model.SeasonEntity
 import tv.lumo.android.core.database.model.SeriesEntity
 import tv.lumo.android.core.database.paging.SeriesPager
 import tv.lumo.android.network.generated.api.CatalogApi
-import tv.lumo.android.network.generated.model.ContentType
 import tv.lumo.android.network.generated.model.Category as ApiCategory
-import tv.lumo.android.network.generated.model.SeriesDetail as ApiSeriesDetail
+import tv.lumo.android.network.generated.model.ContentType
 import tv.lumo.android.network.generated.model.Series as ApiSeries
+import tv.lumo.android.network.generated.model.SeriesDetail as ApiSeriesDetail
 
 /**
  * The series catalogue, offline first (US-15).
@@ -150,9 +151,9 @@ class SeriesRepository @Inject internal constructor(
         size: Int,
     ): SearchPage<Series> = withContext(io) {
         SearchPage(
-            items = seriesDao.searchPage(sourceId, query, size, page * size)
+            items = seriesDao.searchPage(sourceId, foldForSearch(query), size, page * size)
                 .map(SeriesEntity::asSeries),
-            totalElements = seriesDao.searchCount(sourceId, query).toLong(),
+            totalElements = seriesDao.searchCount(sourceId, foldForSearch(query)).toLong(),
             fromCache = true,
         )
     }

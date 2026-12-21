@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import tv.lumo.android.core.database.foldForSearch
 
 /**
  * A cached film (US-13, "Hors ligne" — the same requirement as US-08's channels).
@@ -54,6 +55,10 @@ data class VodItemEntity(
 
     @ColumnInfo(name = "name")
     val name: String,
+
+    /** [name] folded by [foldForSearch], what the offline search compares (S21-00). */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    val searchName: String = foldForSearch(name),
 
     /**
      * The poster the user's own source advertises. Lumo ships no bundled artwork

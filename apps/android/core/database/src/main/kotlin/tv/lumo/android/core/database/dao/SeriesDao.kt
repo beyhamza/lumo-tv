@@ -44,7 +44,7 @@ interface SeriesDao {
     @Query(
         """
         SELECT * FROM series
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         """,
     )
@@ -54,7 +54,7 @@ interface SeriesDao {
     @Query(
         """
         SELECT * FROM series
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         ORDER BY position, name
         LIMIT :size OFFSET :offset
         """,
@@ -69,7 +69,7 @@ interface SeriesDao {
     @Query(
         """
         SELECT count(*) FROM series
-        WHERE source_id = :sourceId AND name LIKE '%' || :query || '%'
+        WHERE source_id = :sourceId AND search_name LIKE '%' || :query || '%'
         """,
     )
     suspend fun searchCount(sourceId: String, query: String): Int

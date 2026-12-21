@@ -26,14 +26,15 @@ import tv.lumo.android.core.data.model.SearchPage
 import tv.lumo.android.core.database.dao.CatalogueSyncDao
 import tv.lumo.android.core.database.dao.CategoryDao
 import tv.lumo.android.core.database.dao.ChannelDao
+import tv.lumo.android.core.database.foldForSearch
 import tv.lumo.android.core.database.model.CatalogueSyncEntity
 import tv.lumo.android.core.database.model.CategoryEntity
 import tv.lumo.android.core.database.model.ChannelEntity
 import tv.lumo.android.core.database.paging.CataloguePager
 import tv.lumo.android.network.generated.api.CatalogApi
-import tv.lumo.android.network.generated.model.ContentType
 import tv.lumo.android.network.generated.model.Category as ApiCategory
 import tv.lumo.android.network.generated.model.Channel as ApiChannel
+import tv.lumo.android.network.generated.model.ContentType
 
 /**
  * The catalogue, offline first.
@@ -174,9 +175,9 @@ class CatalogueRepository @Inject internal constructor(
         size: Int,
     ): SearchPage<Channel> = withContext(io) {
         SearchPage(
-            items = channelDao.searchPage(sourceId, query, size, page * size)
+            items = channelDao.searchPage(sourceId, foldForSearch(query), size, page * size)
                 .map(ChannelEntity::asChannel),
-            totalElements = channelDao.searchCount(sourceId, query).toLong(),
+            totalElements = channelDao.searchCount(sourceId, foldForSearch(query)).toLong(),
             fromCache = true,
         )
     }

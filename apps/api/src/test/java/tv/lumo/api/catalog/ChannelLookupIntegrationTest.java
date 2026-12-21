@@ -120,6 +120,17 @@ class ChannelLookupIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    @DisplayName("the channel search ignores accents and case (S21-00)")
+    void theSearchIgnoresAccents() {
+        // The stored names are « Chaine 0N »; an accented, upper-case query still
+        // finds them, because both sides are folded the same way.
+        assertThat(catalog.findChannels(sourceId, user.id(), null, "CHAÎNE 02", null, 0, 50))
+                .extracting(Channel::getId)
+                .containsExactly(second);
+        assertThat(catalog.countChannels(sourceId, user.id(), null, "chaîne", null)).isEqualTo(3);
+    }
+
+    @Test
     @DisplayName("no ids at all leaves the catalogue whole")
     void noFilterReturnsEverything() {
         // Null and empty both mean "no filter". The alternative — an empty list

@@ -116,9 +116,19 @@ class VodCatalogIntegrationTest extends PostgresIntegrationTest {
     void filtersCompose() {
         assertThat(catalog.findVod(sourceId, user.id(), actionId, "travers", null, 0, 50))
                 .extracting(VodItem::getId).containsExactly(second);
-        // Accent-insensitive it is not, and does not claim to be: ILIKE on a
-        // substring, exactly what the channel search does.
         assertThat(catalog.findVod(sourceId, user.id(), null, "voyage", null, 0, 50))
+                .extracting(VodItem::getId).containsExactly(first);
+    }
+
+    @Test
+    @DisplayName("the search ignores accents and case, both ways (S21-00)")
+    void theSearchIgnoresAccents() {
+        // The television keyboard has no accented keys: « traversee » must find
+        // « La Traversée », and a typed accent must not hide an unaccented title.
+        assertThat(catalog.findVod(sourceId, user.id(), null, "TRAVERSEE", null, 0, 50))
+                .extracting(VodItem::getId).containsExactly(second);
+        assertThat(catalog.countVod(sourceId, user.id(), null, "traversee", null)).isEqualTo(1);
+        assertThat(catalog.findVod(sourceId, user.id(), null, "vôyage", null, 0, 50))
                 .extracting(VodItem::getId).containsExactly(first);
     }
 

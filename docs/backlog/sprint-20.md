@@ -35,7 +35,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   « Lire S2 · É1 », changement de saison, Retour sur la grille. Reste : le fond et les cartes avec une vraie affiche (le
   banc n'en a pas) ; une saison longue qui défile ; le retour du lecteur sur la fiche (la vidéo du banc se fige) ;
   aucun appareil réel
-- [ ] S20-04 — lecteur film et épisode : contrôles complets — 85 %, en relecture : une barre commune aux deux
+- [ ] S20-04 — lecteur film et épisode : contrôles complets — 85 %, livré sur `dev` (#113), en recette : une barre commune aux deux
   lecteurs (`TvVodControls`, `core:player`), comme le prototype. En haut, « Film » ou « série · S1 · É2 » et le titre ;
   en bas, une barre de progression focalisable (◀ ▶ avancent ou reculent, le pas passe de 10 s à 5 min si les appuis
   s'enchaînent, bulle « +30 s »), la position, « Fin à 20:00 » et le temps restant, puis *Lecture/Pause*, *Audio et
@@ -50,7 +50,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   5 s est vu juste) ; aucun appareil réel. Constaté sur la fiche film (S20-02) : sous une minute restante, la ligne
   de progression affiche « left » sans durée
 
-**Avancement global ≈ 88 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %), fiche série (S20-03, 85 %), lecteurs film et épisode (S20-04, 85 %).
+**Avancement global ≈ 88 %** : contrat vérifié (S20-00), grilles Films et Séries (S20-01, 85 %), fiche film (S20-02, 85 %), fiche série (S20-03, 85 %), lecteurs film et épisode (S20-04, 85 %, en recette).
 
 ## Ce que dit le contrat (S20-00, 20/12/2026)
 
