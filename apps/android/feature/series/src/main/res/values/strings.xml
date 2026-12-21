@@ -75,7 +75,6 @@
     <string name="feature_series_audio_track">Audio track</string>
     <string name="feature_series_audio_track_number">Track %1$d</string>
     <string name="feature_series_audio_unsupported">This device cannot decode this track</string>
-    <string name="feature_series_audio_track_hint">Press UP for audio, subtitles and quality.</string>
     <string name="feature_series_up_next_resume_at">Resumes at %1$s</string>
 
     <!--
@@ -123,4 +122,7 @@
     <string name="feature_series_tv_mark_seen_failed">Not saved everywhere. Try again.</string>
     <string name="feature_series_tv_hint_lower">Further down</string>
     <string name="feature_series_tv_hint_close_sheet">Close the sheet</string>
+    <string name="feature_series_tv_up_next">Next episode</string>
+    <string name="feature_series_tv_up_next_in">Next episode · in %1$d s</string>
+    <string name="feature_series_tv_play_now">▶ Play now</string>
 </resources>

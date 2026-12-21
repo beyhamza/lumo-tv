@@ -22,7 +22,7 @@ internal fun upNextDetail(offer: UpNext): String {
     return listOfNotNull(number, resume).joinToString(" · ")
 }
 
-private fun Long.asResumeClock(): String {
+internal fun Long.asResumeClock(): String {
     val total = (this / 1_000L).coerceAtLeast(0L)
     val hours = total / 3_600L
     val minutes = (total / 60L) % 60L

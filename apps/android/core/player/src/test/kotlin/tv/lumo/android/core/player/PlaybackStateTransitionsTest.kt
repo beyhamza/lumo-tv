@@ -62,4 +62,32 @@ class PlaybackStateTransitionsTest {
         assertThat(PlaybackState.Playing("x").afterExoPlayerState(Player.STATE_ENDED, playWhenReady = true, title = "x"))
             .isEqualTo(PlaybackState.Ended)
     }
+
+    @Test
+    fun `the end stays the end when playback stops afterwards`() {
+        // ExoPlayer's order: STATE_ENDED, then isPlaying = false.
+        val ended = PlaybackState.Playing("x").afterExoPlayerState(Player.STATE_ENDED, playWhenReady = true, title = "x")
+        assertThat(ended.afterIsPlaying(isPlaying = false, playbackState = Player.STATE_ENDED, title = "x"))
+            .isEqualTo(PlaybackState.Ended)
+    }
+
+    @Test
+    fun `a buffer is not a pause`() {
+        assertThat(PlaybackState.Playing("x").afterIsPlaying(isPlaying = false, playbackState = Player.STATE_BUFFERING, title = "x"))
+            .isEqualTo(PlaybackState.Buffering)
+    }
+
+    @Test
+    fun `a pause on a ready stream is a pause, and playing is playing`() {
+        assertThat(PlaybackState.Playing("x").afterIsPlaying(isPlaying = false, playbackState = Player.STATE_READY, title = "x"))
+            .isEqualTo(PlaybackState.Paused)
+        assertThat(PlaybackState.Paused.afterIsPlaying(isPlaying = true, playbackState = Player.STATE_READY, title = "x"))
+            .isEqualTo(PlaybackState.Playing("x"))
+    }
+
+    @Test
+    fun `stopping on an idle player keeps what the state callback said`() {
+        assertThat(PlaybackState.Idle.afterIsPlaying(isPlaying = false, playbackState = Player.STATE_IDLE, title = "x"))
+            .isEqualTo(PlaybackState.Idle)
+    }
 }

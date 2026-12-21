@@ -644,7 +644,15 @@ internal class Media3LumoPlayer @Inject constructor(
             // closes its interval whatever the screen is told (CW-05).
             watched.onPlaying(isPlaying)
             if (_state.value is PlaybackState.Failed) return
-            _state.value = if (isPlaying) PlaybackState.Playing(currentTitle) else PlaybackState.Paused
+            // Not "not playing = paused": the end and a buffer stop playback too.
+            // See [afterIsPlaying].
+            _state.update { current ->
+                current.afterIsPlaying(
+                    isPlaying = isPlaying,
+                    playbackState = exoPlayer.playbackState,
+                    title = currentTitle,
+                )
+            }
         }
 
         /**

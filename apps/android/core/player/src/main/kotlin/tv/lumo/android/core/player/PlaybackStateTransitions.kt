@@ -37,3 +37,29 @@ internal fun PlaybackState.afterExoPlayerState(
     // outranks a player that has merely gone quiet.
     else -> if (this is PlaybackState.Failed) this else PlaybackState.Idle
 }
+
+/**
+ * The [PlaybackState] that follows `onIsPlayingChanged`, given ExoPlayer's own
+ * state at that moment (S20-04).
+ *
+ * ExoPlayer stops "playing" for three reasons, and only one of them is a pause:
+ * a buffer that ran dry, the end of the file, and a pause. It reports the end in
+ * this order: `onPlaybackStateChanged(STATE_ENDED)`, then `onIsPlayingChanged(false)`.
+ * Mapped as "not playing = paused", the second callback overwrote [PlaybackState.Ended]
+ * before anybody collected it, and the episode player never saw an episode end:
+ * no next-episode card, no return to the series after the last one. A buffer read
+ * as a pause too, and the TV bar offered *Play* while the picture was loading.
+ */
+internal fun PlaybackState.afterIsPlaying(
+    isPlaying: Boolean,
+    playbackState: Int,
+    title: String?,
+): PlaybackState = when {
+    isPlaying -> PlaybackState.Playing(title)
+    playbackState == Player.STATE_BUFFERING -> PlaybackState.Buffering
+    playbackState == Player.STATE_ENDED -> PlaybackState.Ended
+    playbackState == Player.STATE_READY -> PlaybackState.Paused
+    // STATE_IDLE: stopped or failed, and `onPlaybackStateChanged` has said which.
+    else -> this
+}
+

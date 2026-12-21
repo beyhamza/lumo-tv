@@ -155,6 +155,8 @@ class EpisodePlayerViewModel @Inject constructor(
                 episode = playing.episode,
                 upNext = playing.upNext,
                 seriesBack = playing.seriesBack,
+                seriesName = playing.seriesName,
+                seriesPosterUrl = playing.seriesPosterUrl,
                 // Ended with nothing to follow. The screen leaves; there is no
                 // card to draw and a picture frozen on the last frame of a series
                 // is an application that has stopped answering.
@@ -315,7 +317,10 @@ class EpisodePlayerViewModel @Inject constructor(
             // From the cache, and before the stream: the label this screen shows
             // is known long before the panel answers, and it costs no request.
             val episode = series.episodesByIds(listOf(episodeId)).firstOrNull()
-            _playing.update { it.copy(episode = episode) }
+            // The series' name and poster, for the line above the title and the
+            // next-episode card (S20-04). From the cache as well.
+            val show = episode?.let { series.seriesByIds(listOf(it.seriesId)).firstOrNull() }
+            _playing.update { it.copy(episode = episode, seriesName = show?.name, seriesPosterUrl = show?.posterUrl) }
 
             // An evening of episodes is hours without a word to the API — the
             // streams come from the user's own server — so "does this source
@@ -568,6 +573,8 @@ private data class Playing(
     val upNext: UpNext? = null,
     val nextChecked: Boolean = false,
     val seriesBack: String? = null,
+    val seriesName: String? = null,
+    val seriesPosterUrl: String? = null,
 )
 
 /**
@@ -598,6 +605,10 @@ data class EpisodePlayerUiState(
     val seriesBack: String? = null,
     /** The last episode of the series has ended. The screen leaves. */
     val finished: Boolean = false,
+    /** The series, from the cache: the line above the title on television (S20-04). */
+    val seriesName: String? = null,
+    /** Its poster: the picture of the next-episode card, episodes having none (S20-00). */
+    val seriesPosterUrl: String? = null,
 )
 
 /**
