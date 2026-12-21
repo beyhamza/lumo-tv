@@ -16,6 +16,7 @@ import tv.lumo.android.core.database.MIGRATION_4_5
 import tv.lumo.android.core.database.MIGRATION_5_6
 import tv.lumo.android.core.database.MIGRATION_6_7
 import tv.lumo.android.core.database.MIGRATION_7_8
+import tv.lumo.android.core.database.MIGRATION_8_9
 import tv.lumo.android.core.database.dao.CatalogueSyncDao
 import tv.lumo.android.core.database.dao.CategoryDao
 import tv.lumo.android.core.database.dao.ChannelDao
@@ -48,6 +49,7 @@ object DatabaseModule {
                             MIGRATION_5_6,
                             MIGRATION_6_7,
                             MIGRATION_7_8,
+                            MIGRATION_8_9,
                         )
             .build()
 

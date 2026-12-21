@@ -1,6 +1,6 @@
 # Sprint 21 — TV : recherche, bibliothèque, réglages et finitions
 
-Statut : **prévu**, version **0.5.0**. Taille relative : M. Dépend de [S18](sprint-18.md) (échelle,
+Statut : **ouvert le 21/12/2026**, version **0.5.0**. Taille relative : M. Dépend de [S18](sprint-18.md) (échelle,
 focus, menu, aide des touches).
 Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 [US-028](stories/US-028-tv-prototype-rendering.md), prototype
@@ -8,13 +8,23 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
+- [ ] S21-00 — recherche insensible aux accents (contrat, API, cache hors ligne) — 90 % : contrat (`q` des trois
+  listes), API (migration `0025`, `unaccent` et `lumo_fold` indexé, requêtes repliées, tests « ete » trouve « Été »)
+  et cache Android (colonne `search_name` remplie par `foldForSearch`, migration Room 8 → 9 avec remplissage des
+  lignes déjà en cache) faits. Vérifié : 422 tests de l'API, vérification Android complète, tests de migration Room
+  sur l'émulateur. Reste : la PR et sa revue, la recherche hors ligne vue à l'écran
 - [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 0 %
 - [ ] S21-02 — Ma bibliothèque en trois onglets — 0 %
 - [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 0 %**.
+**Avancement global ≈ 13 %**.
+
+**Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
+était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre
+« À l'antenne » de S21-01 sort du sprint : le contrat ne sait pas chercher dans le guide (`/sources/{id}/epg` lit
+100 chaînes au plus). Il devient la story [US-030](stories/US-030-on-air-search.md) (contrat, API), comme le tri (US-029).
 
 ## Objectif
 
@@ -25,7 +35,8 @@ sans clavier système, sur des écrans du même dessin.
 
 | ID | Travail | Surfaces / dépendance |
 |---|---|---|
-| S21-01 | Recherche : champ en tête, clavier à l'écran en ordre alphabétique sur 7 colonnes (chiffres, espace, effacer ; pas de touches accentuées, la recherche ignore les accents), Dicter, Tout effacer ; filtres Tout / Chaînes / Films / Séries / À l'antenne ; résultats en rangées qui se remplissent pendant la saisie ; recherches récentes, enregistrées sur la TV quand on ouvre un résultat. La rangée « Les films les mieux notés » du prototype attend un tri du contrat (voir S20-00) : sans lui, elle n'est pas faite. Embarquer `BUG-S10-05-02` (onglet Séries affiché hors ligne pour une source sans séries, [`dette.md`](dette.md)) : un filtre sans objet pour la source n'apparaît pas | Android TV |
+| S21-00 | La recherche ignore les accents (le clavier de S21-01 n'en a pas) : `q` des trois listes du contrat insensible à la casse et aux accents ; API par `unaccent` et un index trigramme sur le nom replié ; cache hors ligne Android par une colonne repliée (migration Room 8 → 9). Changement de contrat, annoncé dans la PR (AGENTS.md §3) | Contrat, API, Android |
+| S21-01 | Recherche : champ en tête, clavier à l'écran en ordre alphabétique sur 7 colonnes (chiffres, espace, effacer ; pas de touches accentuées, la recherche ignore les accents), Dicter, Tout effacer ; filtres Tout / Chaînes / Films / Séries (« À l'antenne » : story [US-030](stories/US-030-on-air-search.md), le contrat ne cherche pas dans le guide) ; résultats en rangées qui se remplissent pendant la saisie ; recherches récentes, enregistrées sur la TV quand on ouvre un résultat. La rangée « Les films les mieux notés » du prototype attend un tri du contrat (voir S20-00) : sans lui, elle n'est pas faite. Embarquer `BUG-S10-05-02` (onglet Séries affiché hors ligne pour une source sans séries, [`dette.md`](dette.md)) : un filtre sans objet pour la source n'apparaît pas | Android TV |
 | S21-02 | Ma bibliothèque : trois onglets, Ma liste (filtres Tout / Films / Séries, grille d'affiches), Chaînes favorites (avec leur réorganisation actuelle), Historique. « Ma liste » n'a plus d'entrée de menu (S18-03). Vérifier avant de commencer que `/me/progress` fournit l'historique ; sinon l'onglet attend une tâche de contrat. États vides du prototype | Android TV ; contrat à vérifier |
 | S21-03 | Réglages en deux colonnes restylés : sections à gauche (la section suit le focus), contenu à droite, valeur actuelle toujours écrite à droite. Deux réglages ajoutés dans Lecture (décision S18-00, d'après le prototype) : **Taille des sous-titres** — Petite, Moyenne, Grande, Très grande, Moyenne par défaut, visible seulement quand les sous-titres sont activés, avec un aperçu dans le choix, appliquée par les trois lecteurs ; **Aperçu vidéo dans le Direct** — « La chaîne sous le focus se lance, son coupé, après un court instant. », activé par défaut, lu par S19-02. Les deux restent sur l'appareil, comme les réglages de lecture actuels (`PlaybackPreferencesRepository`, jamais synchronisés : aucun changement de contrat) ; la taille des sous-titres est propre au compte, l'aperçu à l'installation, parce qu'il dépend de ce que la box sait décoder. Les autres réglages qui n'existent pas sur la TV ne sont pas ajoutés | Android TV ; après S19-02 pour l'aperçu |
 | S21-04 | Activation (code, QR, adresse), écrans « aucune source », première importation, source injoignable, hors ligne, sur le dessin du prototype et du [parcours d'activation](../design/prototypes/parcours/activation.html). Aucun comportement ne change | Android TV |

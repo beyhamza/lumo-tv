@@ -110,9 +110,9 @@ class SeriesCatalogIntegrationTest extends PostgresIntegrationTest {
         assertThat(catalog.findSeries(sourceId, user.id(), comedy, "falaises", null, 0, 50))
                 .extracting(Series::getName).containsExactly("Les Falaises du Nord");
 
-        // Accent-insensitive it is not, and does not claim to be: ILIKE on a
-        // substring, exactly what the channel search does.
-        assertThat(catalog.findSeries(sourceId, user.id(), null, "Falaises", null, 0, 50))
+        // Accent-insensitive too (S21-00): the television keyboard has no
+        // accented keys, and a typed accent does not hide an unaccented title.
+        assertThat(catalog.findSeries(sourceId, user.id(), null, "Falaisés", null, 0, 50))
                 .extracting(Series::getName)
                 .containsExactlyInAnyOrder("Les Falaises", "Les Falaises du Nord");
     }

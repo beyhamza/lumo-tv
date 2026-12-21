@@ -19,8 +19,8 @@ import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.internal.ApiCaller
 import tv.lumo.android.core.data.map
-import tv.lumo.android.core.data.model.CatalogueLoadProgress
 import tv.lumo.android.core.data.model.Cached
+import tv.lumo.android.core.data.model.CatalogueLoadProgress
 import tv.lumo.android.core.data.model.Category
 import tv.lumo.android.core.data.model.DataOrigin
 import tv.lumo.android.core.data.model.SearchPage
@@ -28,13 +28,14 @@ import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.database.dao.CatalogueSyncDao
 import tv.lumo.android.core.database.dao.CategoryDao
 import tv.lumo.android.core.database.dao.VodDao
+import tv.lumo.android.core.database.foldForSearch
 import tv.lumo.android.core.database.model.CatalogueSyncEntity
 import tv.lumo.android.core.database.model.CategoryEntity
 import tv.lumo.android.core.database.model.VodItemEntity
 import tv.lumo.android.core.database.paging.VodPager
 import tv.lumo.android.network.generated.api.CatalogApi
-import tv.lumo.android.network.generated.model.ContentType
 import tv.lumo.android.network.generated.model.Category as ApiCategory
+import tv.lumo.android.network.generated.model.ContentType
 import tv.lumo.android.network.generated.model.VodItem as ApiVodItem
 
 /**
@@ -138,9 +139,9 @@ class VodRepository @Inject internal constructor(
         size: Int,
     ): SearchPage<VodItem> = withContext(io) {
         SearchPage(
-            items = vodDao.searchPage(sourceId, query, size, page * size)
+            items = vodDao.searchPage(sourceId, foldForSearch(query), size, page * size)
                 .map(VodItemEntity::asVodItem),
-            totalElements = vodDao.searchCount(sourceId, query).toLong(),
+            totalElements = vodDao.searchCount(sourceId, foldForSearch(query)).toLong(),
             fromCache = true,
         )
     }

@@ -55,7 +55,7 @@ import tv.lumo.android.core.database.model.VodItemEntity
         EpgImportStatusEntity::class,
         CatalogueSyncEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class LumoDatabase : RoomDatabase() {
@@ -399,5 +399,41 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
             )
             """.trimIndent(),
         )
+    }
+}
+
+/**
+ * 8 → 9: the folded name the offline search compares (S21-00).
+ *
+ * The server's search became accent-insensitive (migration `0025` of the API),
+ * and the television keyboard has no accented keys, so the cache must answer
+ * « ete » with « Été » too. SQLite cannot fold accents itself, so each searched
+ * table gets a `search_name` column, written by [foldForSearch] on every insert.
+ *
+ * **Backfilled here, not left to the next synchronisation.** An empty column
+ * would make the offline search find nothing at all until then — worse than
+ * the accent-sensitive search it replaces. Room runs this inside a transaction.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(connection: SQLiteConnection) {
+        for (table in listOf("channel", "vod_item", "series")) {
+            connection.execSQL(
+                "ALTER TABLE `$table` ADD COLUMN `search_name` TEXT NOT NULL DEFAULT ''",
+            )
+            val rows = buildList {
+                connection.prepare("SELECT `id`, `name` FROM `$table`").use { select ->
+                    while (select.step()) add(select.getText(0) to select.getText(1))
+                }
+            }
+            connection.prepare("UPDATE `$table` SET `search_name` = ? WHERE `id` = ?").use { update ->
+                for ((id, name) in rows) {
+                    update.bindText(1, foldForSearch(name))
+                    update.bindText(2, id)
+                    update.step()
+                    update.reset()
+                    update.clearBindings()
+                }
+            }
+        }
     }
 }

@@ -7,6 +7,7 @@ import androidx.paging.PagingSource
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import tv.lumo.android.core.database.dao.SeriesDao
+import tv.lumo.android.core.database.foldForSearch
 import tv.lumo.android.core.database.model.SeriesEntity
 
 /**
@@ -41,7 +42,7 @@ class SeriesPager @Inject constructor(
         pager { seriesDao.pagedBySource(sourceId) }
 
     fun search(sourceId: String, query: String): Flow<PagingData<SeriesEntity>> =
-        pager { seriesDao.pagedBySearch(sourceId, query) }
+        pager { seriesDao.pagedBySearch(sourceId, foldForSearch(query)) }
 
     private fun pager(
         source: () -> PagingSource<Int, SeriesEntity>,

@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import tv.lumo.android.core.database.foldForSearch
 
 /**
  * A cached channel (US-08, "Hors ligne").
@@ -45,6 +46,10 @@ data class ChannelEntity(
 
     @ColumnInfo(name = "name")
     val name: String,
+
+    /** [name] folded by [foldForSearch], what the offline search compares (S21-00). */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    val searchName: String = foldForSearch(name),
 
     /**
      * `tvg-logo` from the user's own playlist. Lumo ships no bundled artwork and

@@ -7,6 +7,7 @@ import androidx.paging.PagingSource
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import tv.lumo.android.core.database.dao.VodDao
+import tv.lumo.android.core.database.foldForSearch
 import tv.lumo.android.core.database.model.VodItemEntity
 
 /**
@@ -45,7 +46,7 @@ class VodPager @Inject constructor(
         pager { vodDao.pagedBySource(sourceId) }
 
     fun search(sourceId: String, query: String): Flow<PagingData<VodItemEntity>> =
-        pager { vodDao.pagedBySearch(sourceId, query) }
+        pager { vodDao.pagedBySearch(sourceId, foldForSearch(query)) }
 
     private fun pager(
         source: () -> PagingSource<Int, VodItemEntity>,
