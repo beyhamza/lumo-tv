@@ -98,7 +98,7 @@ public class CatalogReadRepository {
                  WHERE ch.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR ch.category_id = :categoryId)
-                   AND (:search::text IS NULL OR ch.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(ch.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR ch.id = ANY(string_to_array(:ids, ',')::uuid[]))
                  ORDER BY ch.category_id NULLS LAST, ch.position, ch.name
                  LIMIT :size OFFSET :offset
@@ -123,7 +123,7 @@ public class CatalogReadRepository {
                  WHERE ch.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR ch.category_id = :categoryId)
-                   AND (:search::text IS NULL OR ch.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(ch.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR ch.id = ANY(string_to_array(:ids, ',')::uuid[]))
                 """)
                 .param("sourceId", sourceId)
@@ -380,7 +380,7 @@ public class CatalogReadRepository {
                  WHERE v.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR v.category_id = :categoryId)
-                   AND (:search::text IS NULL OR v.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(v.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR v.id = ANY(string_to_array(:ids, ',')::uuid[]))
                  ORDER BY v.category_id NULLS LAST, v.position, v.name
                  LIMIT :size OFFSET :offset
@@ -405,7 +405,7 @@ public class CatalogReadRepository {
                  WHERE v.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR v.category_id = :categoryId)
-                   AND (:search::text IS NULL OR v.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(v.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR v.id = ANY(string_to_array(:ids, ',')::uuid[]))
                 """)
                 .param("sourceId", sourceId)
@@ -524,7 +524,7 @@ public class CatalogReadRepository {
                  WHERE sr.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR sr.category_id = :categoryId)
-                   AND (:search::text IS NULL OR sr.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(sr.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR sr.id = ANY(string_to_array(:ids, ',')::uuid[]))
                  ORDER BY sr.category_id NULLS LAST, sr.position, sr.name
                  LIMIT :size OFFSET :offset
@@ -549,7 +549,7 @@ public class CatalogReadRepository {
                  WHERE sr.source_id = :sourceId
                    AND s.user_id = :userId
                    AND (:categoryId::uuid IS NULL OR sr.category_id = :categoryId)
-                   AND (:search::text IS NULL OR sr.name ILIKE '%' || :search || '%')
+                   AND (:search::text IS NULL OR lumo_fold(sr.name) LIKE '%' || lumo_fold(:search) || '%')
                    AND (:ids::text IS NULL OR sr.id = ANY(string_to_array(:ids, ',')::uuid[]))
                 """)
                 .param("sourceId", sourceId)

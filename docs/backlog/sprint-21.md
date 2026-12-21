@@ -1,6 +1,6 @@
 # Sprint 21 — TV : recherche, bibliothèque, réglages et finitions
 
-Statut : **prévu**, version **0.5.0**. Taille relative : M. Dépend de [S18](sprint-18.md) (échelle,
+Statut : **ouvert le 21/12/2026**, version **0.5.0**. Taille relative : M. Dépend de [S18](sprint-18.md) (échelle,
 focus, menu, aide des touches).
 Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 [US-028](stories/US-028-tv-prototype-rendering.md), prototype
@@ -8,13 +8,22 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
+- [ ] S21-00 — recherche insensible aux accents (contrat, API, cache hors ligne) — 40 % : contrat (`q` des trois
+  listes) et API faits (migration `0025`, `unaccent` et `lumo_fold` indexé, requêtes repliées), non testés. Reste : les
+  tests de l'API (dont « ete » trouve « Été »), la recherche du cache Android (colonne repliée, migration Room 8 → 9),
+  la PR
 - [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 0 %
 - [ ] S21-02 — Ma bibliothèque en trois onglets — 0 %
 - [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 0 %**.
+**Avancement global ≈ 3 %**.
+
+**Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
+était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre
+« À l'antenne » de S21-01 sort du sprint : le contrat ne sait pas chercher dans le guide (`/sources/{id}/epg` lit
+100 chaînes au plus). Il attend une story à écrire (contrat, API), comme le tri (US-029).
 
 ## Objectif
 
