@@ -216,6 +216,20 @@ Au centre, un disque de 75 dp montre ▶ ou ❚❚ pendant 0,7 s. La carte « É
 suivant » fait 380 dp en bas à droite (encre à 96 %, rayon 15 dp). Elle porte l'affiche
 de la série au rapport 250 / 141, sur 125 dp, et le décompte en cyan.
 
+**Recherche (S21-01).** Deux colonnes. À gauche (296 dp), le champ, qui n'est qu'un
+affichage (42 dp, rayon 11 dp, texte 16 sp Medium et un curseur cyan ; sans texte, une
+aide qui suit le filtre), puis le clavier : sept colonnes de touches de 38 dp espacées
+de 5 dp, rayon 8 dp, a–z, `'`, `-`, 1–9, 0, puis « Espace » et ⌫ sur deux colonnes.
+Une touche au focus prend le fond clair et grandit de 10 %. Dessous, « 🎤 Dicter »
+(seulement si la box a un reconnaisseur vocal) et « Tout effacer », puis la ligne
+« Dans <source> · les accents ne comptent pas » (10 sp). Pas de touche accentuée : la
+recherche ignore les accents (S21-00). À droite, les filtres en pastilles avec leur
+compte en chiffres à chasse fixe ; un compte à zéro grise la pastille à 45 % sans la
+déplacer. Vue Tout : une rangée par type (titre 12 sp et total), jusqu'à douze cartes,
+puis une carte « Tout voir » en pointillés. Un seul type : une grille. Champ vide : les
+recherches récentes en pastilles « ↺ texte ». La rangée « Les films les mieux notés » du
+prototype attend le tri (US-029), et le filtre « À l'antenne » attend la story US-030.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

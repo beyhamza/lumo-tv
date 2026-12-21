@@ -15,7 +15,6 @@
     <!-- The television's explicit way from the field to the first result (Q9):
          the D-pad activates it, and it keeps the focus while a request is in
          flight rather than moving somebody mid-keystroke. -->
-    <string name="feature_search_see_results">See results</string>
     <!--
       The query is longer than the contract's q allows. The text is refused, never
       shortened silently (Q9, SR-05); this says so next to the field.
@@ -42,4 +41,32 @@
     <string name="feature_search_stale">Saved results — they may be out of date.</string>
     <!-- No cache could answer either: the search could not run. -->
     <string name="feature_search_offline">Offline: the search cannot be refreshed. Try again later.</string>
+
+    <!-- The television search of S21-01 (prototype tv/lib.js). -->
+    <string name="feature_search_tv_filter_all">All</string>
+    <string name="feature_search_tv_placeholder_all">Title or channel…</string>
+    <string name="feature_search_tv_placeholder_channels">Channel name…</string>
+    <string name="feature_search_tv_placeholder_films">Film title…</string>
+    <string name="feature_search_tv_placeholder_series">Series title…</string>
+    <string name="feature_search_tv_space">Space</string>
+    <string name="feature_search_tv_delete_glyph" translatable="false">⌫</string>
+    <string name="feature_search_tv_delete">Delete the last letter</string>
+    <string name="feature_search_tv_dictate">🎤 Dictate</string>
+    <string name="feature_search_tv_clear_all">Clear all</string>
+    <string name="feature_search_tv_scope">In %1$s · accents don’t matter</string>
+    <string name="feature_search_tv_scope_unknown">Accents don’t matter</string>
+    <string name="feature_search_tv_recent">Recent searches</string>
+    <string name="feature_search_tv_see_all">See all</string>
+    <string name="feature_search_tv_see_all_total">%1$d results</string>
+    <string name="feature_search_tv_no_result_title">No result for “%1$s”</string>
+    <string name="feature_search_tv_no_result_body">Nothing in %1$s has that name. Try fewer letters, or another spelling.</string>
+    <string name="feature_search_tv_no_result_body_unknown">Nothing has that name. Try fewer letters, or another spelling.</string>
+    <string name="feature_search_tv_hint_type">Type</string>
+    <string name="feature_search_tv_hint_results">Results</string>
+    <string name="feature_search_tv_hint_rail">Side menu</string>
+    <string name="feature_search_tv_hint_validate">Confirm</string>
+    <string name="feature_search_tv_hint_filter">Filter</string>
+    <string name="feature_search_tv_hint_keyboard">Keyboard</string>
+    <string name="feature_search_tv_hint_rerun">Search again</string>
+    <string name="feature_search_tv_hint_see_all">See all results</string>
 </resources>

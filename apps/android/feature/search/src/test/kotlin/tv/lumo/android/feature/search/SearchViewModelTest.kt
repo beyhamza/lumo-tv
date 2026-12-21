@@ -32,6 +32,7 @@ import tv.lumo.android.core.data.model.SearchResults
 import tv.lumo.android.core.data.model.Series
 import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
+import tv.lumo.android.core.data.repository.InMemoryRecentSearchesRepository
 import tv.lumo.android.core.data.repository.SearchRepository
 import tv.lumo.android.network.generated.model.Source
 import tv.lumo.android.network.generated.model.SourceKind
@@ -245,6 +246,41 @@ class SearchViewModelTest {
 
         assertThat(viewModel.state.value.tooLong).isFalse()
         assertThat(search.calls.map { it.query }).containsExactly(accepted)
+    }
+
+    // ---- S21-01: the television's rows and recent searches -------------------
+
+    @Test
+    fun `the television asks longer rows and searches again with them`() = runTest(main) {
+        val search = FakeSearch()
+        val viewModel = viewModel(search)
+
+        viewModel.onQueryChanged("falaise", composing = false)
+        advanceTimeBy(SearchViewModel.DEBOUNCE_MILLIS)
+        runCurrent()
+        viewModel.usePreviewSize(12)
+        runCurrent()
+
+        assertThat(search.calls.map { it.size }).containsExactly(SearchViewModel.PREVIEW_SIZE, 12).inOrder()
+    }
+
+    @Test
+    fun `opening a result remembers the search, and a chip searches it at once`() = runTest(main) {
+        val search = FakeSearch()
+        val viewModel = viewModel(search)
+
+        viewModel.onQueryChanged("Falaise", composing = false)
+        viewModel.onResultOpened()
+        runCurrent()
+
+        assertThat(viewModel.state.value.recent).containsExactly("falaise")
+
+        viewModel.onQueryChanged("", composing = false)
+        viewModel.onRecentChosen("falaise")
+        runCurrent()
+
+        assertThat(viewModel.state.value.query).isEqualTo("falaise")
+        assertThat(search.calls.last().query).isEqualTo("falaise")
     }
 
     // ---- SR-06 / SR-07: four and twenty are distinct requests ----------------
@@ -658,7 +694,7 @@ class SearchViewModelTest {
         search: SearchRepository,
         active: FakeActiveSource = FakeActiveSource(),
     ): SearchViewModel {
-        val viewModel = SearchViewModel(search, active)
+        val viewModel = SearchViewModel(search, active, InMemoryRecentSearchesRepository())
         // Lets the identity collector read the first state before a test acts.
         runCurrent()
         return viewModel

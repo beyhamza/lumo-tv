@@ -34,6 +34,7 @@ import tv.lumo.android.core.data.model.SearchFilter
 import tv.lumo.android.core.data.model.SearchPage
 import tv.lumo.android.core.data.model.SearchResults
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
+import tv.lumo.android.core.data.repository.InMemoryRecentSearchesRepository
 import tv.lumo.android.core.data.repository.SearchRepository
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvTheme
@@ -113,7 +114,7 @@ class SearchTvReturnFocusTest {
 
     /** Runs the real screen over an engine whose channel section holds two rows. */
     private fun launch() {
-        val engine = SearchViewModel(TwoChannelRepository(), FakeActiveSource())
+        val engine = SearchViewModel(TwoChannelRepository(), FakeActiveSource(), InMemoryRecentSearchesRepository())
         viewModel = engine
         compose.setContent {
             LumoTvTheme {
