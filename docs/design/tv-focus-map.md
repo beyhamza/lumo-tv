@@ -711,6 +711,31 @@ carte est toujours là avec `OK` qui fonctionne.
 
 ---
 
+## Recherche (`SearchTvScreen`) — clavier à l'écran depuis S21-01
+
+Deux colonnes, comme le prototype (`tv/lib.js`). Le champ n'est pas focalisable :
+c'est un affichage, le clavier est la saisie.
+
+| Élément | `UP` | `DOWN` | `LEFT` | `RIGHT` | `OK` | `BACK` |
+|---|---|---|---|---|---|---|
+| Touche du clavier | touche au-dessus | touche en dessous, puis Dicter / Tout effacer | touche à gauche ; 1re colonne : rail | touche à droite ; **dernière colonne : résultats** | tape la lettre (Espace, ⌫) | ouvre le rail |
+| Dicter, Tout effacer | ⌫ / dernière rangée | — | voisin | voisin, puis résultats | dictée ; vide la saisie | ouvre le rail |
+| Pastille de filtre | — | résultats | pastille voisine ; la 1re : clavier | pastille voisine | filtre | **dernière touche utilisée** |
+| Carte de résultat, « Tout voir » | rangée au-dessus, puis filtres | rangée en dessous | carte voisine ; la 1re : clavier | carte voisine, puis « Tout voir » | ouvre (chaîne : lecture ; film, série : fiche) ; « Tout voir » ouvre le filtre | **dernière touche utilisée** |
+| Recherche récente | filtres | — | clavier | pastille voisine | relance la recherche | **dernière touche utilisée** |
+
+- **Arrivée sur `a`**, une fois ; une réponse qui arrive ne déplace jamais le focus.
+- Un clavier physique tape aussi, tant que le focus est dans la colonne de gauche.
+- **Ouvrir un résultat retient la recherche** (minuscules, deux caractères au moins,
+  six au plus, par compte et par source, sur l'appareil seulement).
+- **Retour d'une fiche ou d'un lecteur : le focus revient sur la carte quittée.**
+  La restauration n'a lieu qu'au retour : la carte est retenue au moment du clic,
+  écran encore affiché, et une restauration immédiate la consommerait.
+- Une recherche récente et « Tout voir » disparaissent dès qu'on les valide : le focus
+  passe à la pastille du filtre (Tout pour une recherche récente), qui reste.
+- Hors ligne, les filtres viennent du cache : un type absent du cache de la source
+  n'a pas de pastille (`BUG-S10-05-02`, corrigé en S21-01).
+
 ## Mes sources (`SourceTvScreen`) — S8-05
 
 Remplace la carte unique d'avant : la TV **choisit** et **actualise** ses sources,

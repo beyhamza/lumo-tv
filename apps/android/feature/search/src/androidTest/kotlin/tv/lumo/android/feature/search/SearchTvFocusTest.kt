@@ -1,13 +1,14 @@
 package tv.lumo.android.feature.search
 
+import android.view.KeyEvent
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,26 +29,19 @@ import tv.lumo.android.core.data.model.SearchFilter
 import tv.lumo.android.core.data.model.SearchPage
 import tv.lumo.android.core.data.model.SearchResults
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
+import tv.lumo.android.core.data.repository.InMemoryRecentSearchesRepository
 import tv.lumo.android.core.data.repository.SearchRepository
 import tv.lumo.android.core.designsystem.theme.LumoTvTheme
 import tv.lumo.android.feature.search.R as FeatureSearchR
 
 /**
- * S10-05, SR-13, on a television: inside the search, the field must not be a
- * D-pad dead end.
+ * The television search's D-pad journey, on a television (S10-05, SR-13, S21-01).
  *
- * <p>A `BasicTextField` keeps UP and DOWN for its own cursor and never lets the
- * focus walk out. QA measured it on the 1080p panel: with the keyboard closed,
- * no direction left the field, so the filter tabs, *See results* and the *Clear
- * the search* button of the no-result state were unreachable with a remote (only
- * TAB worked). This test drives the real [SearchTvScreen] over a real
- * [SearchViewModel] whose repository answers "nothing matched", and pins the
- * journey: DOWN reaches the first filter, DOWN again reaches *Clear the search*,
- * UP comes back, and OK on *Clear the search* empties the query and returns the
- * focus to the field.
- *
- * <p>Only the D-pad is exercised here: a JVM test cannot observe where the focus
- * system seats a key press.
+ * <p>Since S21-01 the field is a display and the on-screen keyboard is the input,
+ * as the prototype draws it. This test drives the real [SearchTvScreen] over a
+ * real [SearchViewModel] whose repository answers "nothing matched", and pins
+ * the journey: arrival on `a`, OK types, ▶ from the last column reaches the
+ * filters, BACK comes back to the last key, « Tout effacer » empties the text.
  */
 @RunWith(AndroidJUnit4::class)
 class SearchTvFocusTest {
@@ -56,99 +51,74 @@ class SearchTvFocusTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private val hint = context.getString(FeatureSearchR.string.feature_search_hint)
-    private val allFilter = context.getString(FeatureSearchR.string.feature_search_filter_all)
-    private val clear = context.getString(FeatureSearchR.string.feature_search_clear)
+    private val allFilter = context.getString(FeatureSearchR.string.feature_search_tv_filter_all)
+    private val clearAll = context.getString(FeatureSearchR.string.feature_search_tv_clear_all)
     private val invitation = context.getString(FeatureSearchR.string.feature_search_invitation)
 
     /** The screen's engine, kept so a test can submit or observe it. */
     private lateinit var viewModel: SearchViewModel
 
-    /** Arrival seats the focus on the field and nothing else (SR-13). */
+    /** Arrival seats the focus on the first key and nothing else (SR-13). */
     @Test
-    fun onArrivalOnlyTheFieldHasTheFocus() {
+    fun onArrivalTheFirstKeyHasTheFocus() {
         launch()
 
-        compose.onNodeWithContentDescription(hint).assertIsFocused()
+        compose.waitUntil(timeoutMillis = 5_000) { focused("a") }
+        compose.onNodeWithText("a").assertIsFocused()
     }
 
-    /**
-     * The red of the fix: DOWN used to be swallowed by the field. It must now
-     * reach the first filter tab.
-     */
+    /** OK on a key types its letter. */
     @Test
-    fun downFromTheFieldReachesTheFirstFilterTab() {
+    fun okOnAKeyTypesItsLetter() {
         launch()
-        typeNoResult()
+        compose.waitUntil(timeoutMillis = 5_000) { focused("a") }
 
-        compose.onNodeWithContentDescription(hint).assertIsFocused()
-        compose.onNodeWithContentDescription(hint).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText("a").performKeyInput { pressKey(Key.DirectionCenter) }
         compose.waitForIdle()
 
-        compose.onNodeWithText(allFilter).assertIsFocused()
+        compose.runOnIdle { assertEquals("a", viewModel.state.value.query) }
     }
 
-    /**
-     * From the first filter, DOWN reaches *Clear the search* — the one control of
-     * the no-result state, which a remote previously could not reach at all.
-     */
+    /** ▶ from the last column of the keyboard reaches the filters, BACK comes back. */
     @Test
-    fun downFromTheFirstFilterReachesClearTheSearch() {
+    fun rightFromTheLastColumnReachesTheFiltersAndBackReturnsToTheKey() {
         launch()
-        typeNoResult()
+        compose.waitUntil(timeoutMillis = 5_000) { focused("a") }
 
-        compose.onNodeWithContentDescription(hint).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.waitForIdle()
-        compose.onNodeWithText(allFilter).assertIsFocused()
+        repeat(LAST_COLUMN) {
+            compose.onNodeWithText(ROW[it].toString()).performKeyInput { pressKey(Key.DirectionRight) }
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText(ROW[LAST_COLUMN].toString()).assertIsFocused()
 
-        compose.onNodeWithText(allFilter).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.waitForIdle()
-
-        compose.onNodeWithText(clear).assertIsFocused()
-    }
-
-    /** UP from the first filter comes back to the field. */
-    @Test
-    fun upFromTheFirstFilterReturnsToTheField() {
-        launch()
-        typeNoResult()
-
-        compose.onNodeWithContentDescription(hint).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText(ROW[LAST_COLUMN].toString()).performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
         compose.onNodeWithText(allFilter).assertIsFocused()
 
-        compose.onNodeWithText(allFilter).performKeyInput { pressKey(Key.DirectionUp) }
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.waitForIdle()
-
-        compose.onNodeWithContentDescription(hint).assertIsFocused()
+        compose.onNodeWithText(ROW[LAST_COLUMN].toString()).assertIsFocused()
     }
 
-    /**
-     * OK on *Clear the search* empties the query and puts the focus back on the
-     * field, so the D-pad can type again without a detour.
-     */
+    /** « Tout effacer » empties the text, and the empty field invites again. */
     @Test
-    fun okOnClearEmptiesTheQueryAndReturnsToTheField() {
+    fun clearAllEmptiesTheQuery() {
         launch()
         typeNoResult()
 
-        compose.onNodeWithContentDescription(hint).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.waitForIdle()
-        compose.onNodeWithText(allFilter).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.waitForIdle()
-        compose.onNodeWithText(clear).assertIsFocused()
-
-        compose.onNodeWithText(clear).performKeyInput { pressKey(Key.DirectionCenter) }
+        compose.onNodeWithText(clearAll).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription(hint).assertIsFocused()
+        compose.runOnIdle { assertEquals("", viewModel.state.value.query) }
         compose.onNodeWithText(invitation).assertIsDisplayed()
-        compose.onAllNodesWithText(clear).assertCountEquals(0)
     }
+
+    private fun focused(text: String): Boolean =
+        compose.onAllNodes(hasText(text) and isFocused()).fetchSemanticsNodes().isNotEmpty()
 
     /** Runs the real screen over a view model whose three sections answer empty. */
     private fun launch() {
-        val engine = SearchViewModel(EmptySearchRepository(), FakeActiveSource())
+        val engine = SearchViewModel(EmptySearchRepository(), FakeActiveSource(), InMemoryRecentSearchesRepository())
         viewModel = engine
         compose.setContent {
             LumoTvTheme {
@@ -177,9 +147,12 @@ class SearchTvFocusTest {
             viewModel.onSearchSubmitted()
         }
         compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(clear).fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.waitUntil(timeoutMillis = 5_000) { viewModel.state.value.noResults }
+    }
+
+    private companion object {
+        const val ROW = "abcdefg"
+        const val LAST_COLUMN = 6
     }
 
     /** Every requested section says "nothing matched" — the global no-result state. */

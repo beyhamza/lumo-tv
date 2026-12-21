@@ -24,6 +24,7 @@ import tv.lumo.android.core.data.model.SearchResults
 import tv.lumo.android.core.data.model.Series
 import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
+import tv.lumo.android.core.data.repository.RecentSearchesRepository
 import tv.lumo.android.core.data.repository.SearchRepository
 import tv.lumo.android.core.data.selectedSourceId
 
@@ -84,8 +85,8 @@ sealed interface SearchSection<out T> {
  * Everything the search screen draws (US-021, S10-01).
  *
  * The text and the filter are what the person set; the three sections are what the
- * last request answered. Nothing here is a history: a new session starts from
- * [SearchState] empty, and Q9 forbids persisting a search.
+ * last request answered. The one history is [recent], the searches whose result
+ * was opened (S21-01, 0.5.0); the text itself starts empty in a new session.
  */
 data class SearchState(
     /** The raw text in the field. Not trimmed: that is what the person is typing. */
@@ -111,7 +112,25 @@ data class SearchState(
      * filters that mean something here. Fail-open while the probe is unknown.
      */
     val presence: CataloguePresence = CataloguePresence.all,
+    /**
+     * The searches recently opened on this device, newest first (S21-01). Kept
+     * by [RecentSearchesRepository] when a result is opened — the one history
+     * the search keeps, decided with the 0.5.0 roadmap.
+     */
+    val recent: List<String> = emptyList(),
 ) {
+
+    /**
+     * How many hits one filter has, when an answer gave the total, else null
+     * (S21-01: the counts of the filter pills). All is the sum of what is known.
+     */
+    fun count(filter: SearchFilter): Long? = when (filter) {
+        SearchFilter.All -> listOf(channels, films, series)
+            .mapNotNull { (it as? SearchSection.Loaded)?.totalElements }
+            .takeIf { it.isNotEmpty() }
+            ?.sum()
+        else -> (section(filter) as? SearchSection.Loaded)?.totalElements
+    }
 
     /**
      * The empty field's invitation, and only that.
@@ -221,7 +240,7 @@ data class SearchState(
  *
  * <h2>What it deliberately does not do</h2>
  *
- * It keeps no history (Q9), ranks nothing — the order is the server's — and it never
+ * It keeps no history but the recent searches of S21-01, ranks nothing — the order is the server's — and it never
  * falls back to the local Room search. That fallback is S10-04's, and mixing it in
  * here would make the tested path differ from the shipped one.
  */
@@ -229,6 +248,7 @@ data class SearchState(
 class SearchViewModel @Inject constructor(
     private val search: SearchRepository,
     private val activeSource: ActiveSourceRepository,
+    private val recentSearches: RecentSearchesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchState())
@@ -253,6 +273,13 @@ class SearchViewModel @Inject constructor(
      */
     private var presence: CataloguePresence? = null
     private var presenceJob: Job? = null
+    private var recentJob: Job? = null
+
+    /**
+     * The grouped view's row length. [PREVIEW_SIZE] by default; the television
+     * draws longer rows, as the prototype does, and says so once (S21-01).
+     */
+    private var previewSize = PREVIEW_SIZE
 
     /**
      * A search is waiting for the presence probe to answer.
@@ -362,6 +389,34 @@ class SearchViewModel @Inject constructor(
         searchNow()
     }
 
+    /**
+     * The grouped view's rows hold [size] hits rather than [PREVIEW_SIZE] (S21-01).
+     * A search already on screen with the old length is run again.
+     */
+    fun usePreviewSize(size: Int) {
+        if (size == previewSize || size < 1) return
+        previewSize = size
+        if (_state.value.filter == SearchFilter.All && canSearch()) searchNow()
+    }
+
+    /**
+     * A result of the current search was opened: the text is remembered among
+     * the recent searches of this source (S21-01). Not at every letter — what is
+     * kept is what led somewhere.
+     */
+    fun onResultOpened() {
+        val source = sourceId ?: return
+        val query = _state.value.query
+        val account = accountId
+        viewModelScope.launch { recentSearches.remember(account, source, query) }
+    }
+
+    /** A recent-search chip: the text comes back, and is searched at once. */
+    fun onRecentChosen(query: String) {
+        onQueryChanged(query, composing = false)
+        onSearchSubmitted()
+    }
+
     /** The "Afficher plus" of one type: the page after the last one, appended. */
     fun onLoadMore(filter: SearchFilter) {
         val loaded = _state.value.section(filter) as? SearchSection.Loaded ?: return
@@ -428,11 +483,23 @@ class SearchViewModel @Inject constructor(
         presenceJob?.cancel()
         presenceJob = null
         presence = null
+        recentJob?.cancel()
+        recentJob = null
         _state.update {
-            it.copy(filter = SearchFilter.All, presence = CataloguePresence.all, sourceLabel = label)
+            it.copy(
+                filter = SearchFilter.All,
+                presence = CataloguePresence.all,
+                sourceLabel = label,
+                recent = emptyList(),
+            )
         }
 
         if (source == null) return
+        recentJob = viewModelScope.launch {
+            recentSearches.recent(account, source).collect { list ->
+                _state.update { it.copy(recent = list) }
+            }
+        }
         // A change of identity keeps the text and searches it again, but only once
         // the probe has answered (see [searchNow]); the answer runs that search.
         searchWanted = canSearch()
@@ -545,9 +612,9 @@ class SearchViewModel @Inject constructor(
         return sourceId != null && current.query.trim().isNotEmpty() && !current.tooLong
     }
 
-    /** Four for the grouped view, twenty for a list. Never computed from the other. */
+    /** [previewSize] for the grouped view, twenty for a list. Never computed from the other. */
     private fun sizeFor(filter: SearchFilter): Int =
-        if (filter == SearchFilter.All) PREVIEW_SIZE else PAGE_SIZE
+        if (filter == SearchFilter.All) previewSize else PAGE_SIZE
 
     /**
      * The identity of one request: Q9's (account, source, text, type, page, size).

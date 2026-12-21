@@ -149,6 +149,35 @@ class SearchSectionsTest {
         assertThat(presence.series).isTrue()
     }
 
+    @Test
+    fun `offline, the cache decides which types there are`() = runTest {
+        val offline = LumoResult.Failure(LumoError.Offline(IOException("no network")))
+
+        // BUG-S10-05-02: a source with channels and films, none of series.
+        val presence = cataloguePresenceOf(
+            channels = { offline },
+            films = { offline },
+            series = { offline },
+            cache = { CataloguePresence(channels = true, films = true, series = false) },
+        )
+
+        assertThat(presence).isEqualTo(CataloguePresence(channels = true, films = true, series = false))
+    }
+
+    @Test
+    fun `offline with nothing cached keeps every filter`() = runTest {
+        val offline = LumoResult.Failure(LumoError.Offline(IOException("no network")))
+
+        val presence = cataloguePresenceOf(
+            channels = { offline },
+            films = { offline },
+            series = { offline },
+            cache = { CataloguePresence(channels = false, films = false, series = false) },
+        )
+
+        assertThat(presence).isEqualTo(CataloguePresence.all)
+    }
+
     // ---- S10-04: the offline fallback, and only it --------------------------
 
     @Test

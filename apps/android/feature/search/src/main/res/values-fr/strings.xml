@@ -4,7 +4,6 @@
     <string name="feature_search_invitation">Recherchez parmi vos chaînes, vos films et vos séries.</string>
     <string name="feature_search_hint">Chaînes, films, séries</string>
     <string name="feature_search_clear">Effacer la recherche</string>
-    <string name="feature_search_see_results">Voir les résultats</string>
     <string name="feature_search_too_long">La recherche est limitée à 100 caractères.</string>
 
     <string name="feature_search_filter_all">Tous</string>
@@ -22,4 +21,31 @@
     <string name="feature_search_no_result">Aucun résultat pour « %1$s » dans %2$s.</string>
     <string name="feature_search_stale">Résultats enregistrés — ils peuvent être anciens.</string>
     <string name="feature_search_offline">Hors ligne : la recherche ne peut pas être actualisée. Réessayez plus tard.</string>
+
+    <!-- The television search of S21-01 (prototype tv/lib.js). -->
+    <string name="feature_search_tv_filter_all">Tout</string>
+    <string name="feature_search_tv_placeholder_all">Titre ou chaîne…</string>
+    <string name="feature_search_tv_placeholder_channels">Nom de chaîne…</string>
+    <string name="feature_search_tv_placeholder_films">Titre de film…</string>
+    <string name="feature_search_tv_placeholder_series">Titre de série…</string>
+    <string name="feature_search_tv_space">Espace</string>
+    <string name="feature_search_tv_delete">Effacer la dernière lettre</string>
+    <string name="feature_search_tv_dictate">🎤 Dicter</string>
+    <string name="feature_search_tv_clear_all">Tout effacer</string>
+    <string name="feature_search_tv_scope">Dans %1$s · les accents ne comptent pas</string>
+    <string name="feature_search_tv_scope_unknown">Les accents ne comptent pas</string>
+    <string name="feature_search_tv_recent">Recherches récentes</string>
+    <string name="feature_search_tv_see_all">Tout voir</string>
+    <string name="feature_search_tv_see_all_total">%1$d résultats</string>
+    <string name="feature_search_tv_no_result_title">Aucun résultat pour « %1$s »</string>
+    <string name="feature_search_tv_no_result_body">Rien dans %1$s ne porte ce nom. Essayez moins de lettres, ou une autre orthographe.</string>
+    <string name="feature_search_tv_no_result_body_unknown">Rien ne porte ce nom. Essayez moins de lettres, ou une autre orthographe.</string>
+    <string name="feature_search_tv_hint_type">Taper</string>
+    <string name="feature_search_tv_hint_results">Résultats</string>
+    <string name="feature_search_tv_hint_rail">Menu latéral</string>
+    <string name="feature_search_tv_hint_validate">Valider</string>
+    <string name="feature_search_tv_hint_filter">Filtrer</string>
+    <string name="feature_search_tv_hint_keyboard">Clavier</string>
+    <string name="feature_search_tv_hint_rerun">Relancer cette recherche</string>
+    <string name="feature_search_tv_hint_see_all">Voir tous les résultats</string>
 </resources>

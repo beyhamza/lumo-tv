@@ -112,6 +112,13 @@ internal class DefaultSearchRepository @Inject constructor(
             channels = { channels.hasItems(sourceId) },
             films = { films.hasItems(sourceId) },
             series = { series.hasItems(sourceId) },
+            cache = {
+                CataloguePresence(
+                    channels = channels.hasCachedCatalogue(sourceId),
+                    films = films.hasCachedCatalogue(sourceId),
+                    series = series.hasCachedCatalogue(sourceId),
+                )
+            },
         )
     }
 }
@@ -247,25 +254,35 @@ internal suspend fun cataloguePresenceOf(
     channels: suspend () -> LumoResult<Boolean>,
     films: suspend () -> LumoResult<Boolean>,
     series: suspend () -> LumoResult<Boolean>,
+    cache: (suspend () -> CataloguePresence)? = null,
 ): CataloguePresence = coroutineScope {
     val channelProbe = async { channels() }
     val filmProbe = async { films() }
     val seriesProbe = async { series() }
+    val answers = listOf(channelProbe.await(), filmProbe.await(), seriesProbe.await())
+
+    // BUG-S10-05-02: offline, every probe fails, and fail-open offered a Séries
+    // filter for a source that has none. When the server cannot be reached and
+    // this device holds a cache of the source, the cache says which types there
+    // are — the only types an offline search can answer anyway. With no cache
+    // at all the screen keeps every filter and says it is offline (SR-11).
+    val offline = answers.any { it is LumoResult.Failure && it.error is LumoError.Offline }
+    val cached = if (offline && cache != null) cache().takeIf { it.carries(SearchFilter.All) } else null
 
     CataloguePresence(
-        channels = channelProbe.await().presentOrFailOpen(),
-        films = filmProbe.await().presentOrFailOpen(),
-        series = seriesProbe.await().presentOrFailOpen(),
+        channels = answers[0].presentOr(cached?.channels),
+        films = answers[1].presentOr(cached?.films),
+        series = answers[2].presentOr(cached?.series),
     )
 }
 
 /**
  * A probe's answer as a presence.
  *
- * A failure is "present": an outage must never shorten the list of filters
- * (US-021, SR-11). See [CataloguePresence].
+ * A failure is "present" (US-021, SR-11): an outage must never shorten the list
+ * of filters — unless the failure is offline and [cached] knows better.
  */
-private fun LumoResult<Boolean>.presentOrFailOpen(): Boolean = when (this) {
+private fun LumoResult<Boolean>.presentOr(cached: Boolean?): Boolean = when (this) {
     is LumoResult.Success -> value
-    is LumoResult.Failure -> true
+    is LumoResult.Failure -> if (error is LumoError.Offline && cached != null) cached else true
 }

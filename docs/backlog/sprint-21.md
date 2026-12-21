@@ -8,18 +8,25 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 ## Avancement
 
-- [ ] S21-00 — recherche insensible aux accents (contrat, API, cache hors ligne) — 90 % : contrat (`q` des trois
-  listes), API (migration `0025`, `unaccent` et `lumo_fold` indexé, requêtes repliées, tests « ete » trouve « Été »)
-  et cache Android (colonne `search_name` remplie par `foldForSearch`, migration Room 8 → 9 avec remplissage des
-  lignes déjà en cache) faits. Vérifié : 422 tests de l'API, vérification Android complète, tests de migration Room
-  sur l'émulateur. Reste : la PR et sa revue, la recherche hors ligne vue à l'écran
-- [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 0 %
+- [ ] S21-00 — recherche insensible aux accents (contrat, API, cache hors ligne) — 90 %, livré sur `dev` (#114), en
+  recette. Reste : la recherche hors ligne avec accents vue à l'écran
+- [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 85 %, en relecture : deux colonnes comme le
+  prototype ; champ en affichage seul ; clavier alphabétique sur 7 colonnes (chiffres, `'`, `-`, Espace, ⌫), aussi au
+  clavier physique ; « Dicter » par le reconnaisseur vocal de la box quand il y en a un ; « Tout effacer » ; ligne de
+  portée ; pastilles de filtre avec leur compte (grisées à zéro, sans bouger) ; vue Tout en rangées de 12 avec
+  « Tout voir », grille pour un seul type ; recherches récentes (retenues à l'ouverture d'un résultat, 6 au plus, sur
+  l'appareil, par compte et par source) ; `BUG-S10-05-02` corrigé (hors ligne, les filtres viennent du cache).
+  Vérifié : tests unitaires (recherches récentes, présence hors ligne, rangées de la TV), 5 tests de focus sur
+  l'émulateur, parcours à l'écran (saisie, compteurs, ▶ vers les résultats, BACK vers la dernière touche, recherche
+  récente gardée après redémarrage, retour sur la carte quittée, deux fois). Reste : les comptes des autres filtres
+  quand on tape dans un filtre seul (ils ne sont connus que depuis Tout) ; la dictée sur une vraie box ; un catalogue
+  réel ; aucun appareil réel
 - [ ] S21-02 — Ma bibliothèque en trois onglets — 0 %
 - [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 13 %**.
+**Avancement global ≈ 29 %**.
 
 **Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
 était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre
