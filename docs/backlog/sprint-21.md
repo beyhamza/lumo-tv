@@ -51,7 +51,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   - [ ] pas vu à l'écran : la taille dans le lecteur d'épisode ; aucun appareil réel
   - [ ] défaut mineur : dans les panneaux de choix, l'horloge touche l'en-tête et l'aide dit « Ouvrir » au lieu de
     « Choisir » (panneau partagé)
-- [ ] S21-04 — activation, états vides et erreurs — 85 %, code écrit, à relire
+- [ ] S21-04 — activation, états vides et erreurs — 85 %, livré sur `dev` (#118), en recette
   - [x] activation : trois étapes numérotées, code en huit grandes cases, code QR à droite, « Nouveau code » quand il
     s'est renouvelé ; refus et serveur injoignable centrés
   - [x] un seul écran « Il ne manque qu'une source » sur Accueil, Direct, Films, Séries et Mes sources, avec le code QR
@@ -71,9 +71,22 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   - [ ] pas fait, car le comportement changerait : l'activation ne réessaie pas seule après une panne (il faut relancer
     l'application) ; la recherche automatique de la source toutes les 10 s ; « Bonjour » et « source prête » du
     prototype ; BACK sur Mes sources, écran de départ d'un compte sans source, quitte sans demander
-- [ ] S21-05 — documentation et prototype à jour — 0 %
+- [ ] S21-05 — documentation et prototype à jour — 95 %, écrit, à relire
+  - [x] prototype TV et parcours d'activation : les propositions livrées ont perdu leur marquage (Rechercher en tête,
+    OK = fiche, taille des sous-titres, aperçu du Direct, filtres et « Tout voir » de la recherche, « Nouveau code »)
+  - [x] l'inverse aussi : une vingtaine d'éléments non livrés s'affichaient sans le dire (tris, « À l'antenne », rangées
+    du catalogue, « Effacer l'historique »…). Ils sont derrière la case « Montrer ce qui n'est pas livré », avec un badge ;
+    décochée, le prototype montre l'application livrée
+  - [x] liste de ce qui reste proposé, avec la raison, dans le README des prototypes
+  - [x] textes repris de l'application (recherche, catégories, accueil, activation)
+  - [x] `design-system.md` déjà à jour ticket par ticket ; dans `tv-focus-map.md`, la règle du focus décrivait encore
+    l'avant S18-02
+  - [x] vérifié dans le navigateur : les deux états de la case sur chaque écran, la case décochée pendant qu'un élément
+    proposé a le focus, la réinitialisation, l'activation jusqu'à la source ; console sans erreur
+  - [ ] formes encore différentes, signalées en annotation seulement : favoris en groupes, options d'une chaîne, options
+    d'une source dans les Réglages, accueil d'un compte neuf
 
-**Avancement global ≈ 73 %**.
+**Avancement global ≈ 88 %**.
 
 **Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
 était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre

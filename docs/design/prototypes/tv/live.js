@@ -510,8 +510,8 @@
       <div class="list" data-zone="plopts" data-axis="y">
         <div class="item" data-f data-kind="option" data-act="plpick:audio"><span class="ic">♪</span>Audio<span class="sub">${pl.audio}</span></div>
         <div class="item" data-f data-kind="option" data-act="plpick:subs"><span class="ic">▭</span>Sous-titres<span class="sub">${pl.subs}</span></div>
-        <div class="item" data-f data-kind="option" data-act="plpick:ratio"><span class="ic">⤢</span>Format de l'image<span class="sub">${pl.ratio}</span></div>
-        <div class="item" data-f data-kind="option" data-act="plfav"><span class="ic">${fav ? '−' : '★'}</span>${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}</div>
+        ${S.proposals ? `<div class="item" data-f data-kind="option" data-act="plpick:ratio"><span class="ic">⤢</span>Format de l'image ${T.NB}<span class="sub">${pl.ratio}</span></div>
+        <div class="item" data-f data-kind="option" data-act="plfav"><span class="ic">${fav ? '−' : '★'}</span>${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} ${T.NB}</div>` : ''}
         <div class="item" data-f data-kind="option" data-act="plsched"><span class="ic">≡</span>Programme de la chaîne</div>
       </div></div>`);
   }
@@ -554,6 +554,7 @@
   };
 
   const A_ = T.ACTS;
+  A_.openguide = () => { live.view = 'guide'; resetWindow(); T.nav('live'); };
   A_.liveview = (v) => { if (live.view === v) return; live.view = v; if (v === 'guide') resetWindow(); T.render(`tab:${v}`); };
   A_.play = (id, el, ctx) => {
     if (pl.open) { jumpTo(T.byId[id]); while (T.layers.length && !T.layers[T.layers.length - 1].el.classList.contains('is-player')) T.closeLayer(false); FOCUS.set(pl.el.querySelector('.pl-surface')); return; }
@@ -691,7 +692,7 @@
     'g-day': { title: 'Jour du guide', keys: { 'OK': 'affiche ce jour (à partir de 20 h, aujourd\'hui à partir de maintenant)', '◀ ▶': 'jour voisin', '▼': 'grille' } },
     'g-now': { title: 'Maintenant', keys: { 'OK': 'revient à aujourd\'hui, à l\'heure actuelle' } },
     'g-cat': { title: 'Catégorie du guide', keys: { 'OK': 'choisir la catégorie' }, notes: ['Même catégorie que la vue Chaînes.'] },
-    player: { title: 'Image du lecteur', keys: { '▲ ▼': 'chaîne précédente / suivante de la liste d\'où l\'on vient', '◀': 'liste des chaînes en surimpression', 'OK / ▶': 'affiche ou masque le bandeau d\'infos', '0-9': 'numéro de chaîne (3 chiffres ou 1,5 s)', 'Menu': 'audio, sous-titres, format, favoris, programme', 'Retour': 'quitte le lecteur' }, notes: ['▲ = numéro inférieur, comme dans la liste qui s\'ouvre à gauche : le geste et l\'image disent la même chose.'] },
+    player: { title: 'Image du lecteur', keys: { '▲ ▼': 'chaîne précédente / suivante de la liste d\'où l\'on vient', '◀': 'liste des chaînes en surimpression', 'OK / ▶': 'affiche ou masque le bandeau d\'infos', '0-9': 'numéro de chaîne (3 chiffres ou 1,5 s)', 'Menu': 'audio, sous-titres, programme de la chaîne', 'Retour': 'quitte le lecteur' }, notes: [T.NEW('format de l\'image et favoris dans les options.'), '▲ = numéro inférieur, comme dans la liste qui s\'ouvre à gauche : le geste et l\'image disent la même chose.'] },
     'pl-btn': { title: 'Action sur une erreur de lecture', keys: { 'OK': 'valide', '▲ ▼': 'change de chaîne sans quitter' }, notes: ['« Réessayer » n\'est proposé que quand un nouvel essai peut réussir : pas pour un flux remplacé par une page web.'] },
     'pl-li': { title: 'Chaîne de la liste du lecteur', keys: { 'OK': 'change de chaîne', '▶ / Retour': 'ferme' } },
     sched: { title: 'Programme de la chaîne', keys: { 'OK': 'en cours : regarder ; sinon : fiche' } },

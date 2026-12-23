@@ -25,9 +25,11 @@ sont rappelées ici parce que c'est le document qu'on lit en concevant un écran
    touche qui fait quelque chose, et l'utilisateur est piégé. La seule exception est
    un écran sans aucun contrôle — l'activation — et elle est justifiée ligne à ligne
    plus bas.
-2. **La signature de focus est échelle + bordure + élévation, ensemble.** Jamais une
-   simple variation de couleur : elle disparaît sur une dalle mal calibrée et pour un
-   daltonien. `Modifier.lumoTvFocus` est le seul endroit où elle est écrite.
+2. **Le focus a deux formes, et deux seulement (S18-02).** Une carte grandit et prend
+   le contour cyan (`Modifier.lumoTvFocus`) ; un contrôle — bouton, onglet, entrée du
+   menu, ligne — se remplit de clair, encre sombre, et grandit
+   (`Modifier.lumoTvControlFocus`). Jamais une simple variation de teinte : elle
+   disparaît sur une dalle mal calibrée et pour un daltonien.
 3. **Focus ≠ sélection.** Le focus est où se trouve la télécommande ; la sélection
    est ce qui est ouvert. Les confondre donne l'impression que l'application a
    navigué alors qu'on ne fait que parcourir.
@@ -144,8 +146,8 @@ Favoris, Direct** (Ma liste depuis S18-05). Une rangée sans contenu n'existe pa
 entière pour Direct, Films et Séries (arbitrage du 19 septembre 2026).
 
 Focus à l'arrivée : première carte de Continuer ; à défaut, première carte de la
-première rangée affichée ; état vierge, *Direct* ; sans source, *Vérifier à
-nouveau* ; indisponible, *Réessayer*. Au retour d'un lecteur ou d'une fiche, **la
+première rangée affichée ; état vierge, *Direct* ; sans source, *Vérifier
+maintenant* ; indisponible, *Réessayer*. Au retour d'un lecteur ou d'une fiche, **la
 carte qui l'a lancé**. Le focus n'est jamais repris une fois que le spectateur a
 bougé.
 

@@ -13,7 +13,6 @@
   const T = window.TV;
   const { S, $, esc } = T;
 
-  const NEW = (t) => `<b style="color:var(--violet)">Proposition :</b> ${t}`;
   const SUB_LANGS = ['Français', 'Anglais', 'Espagnol', 'Allemand', 'Italien', 'Portugais', 'Néerlandais', 'Arabe', 'Turc', 'Polonais', 'Russe', 'Chinois'];
 
   // Preferences read by the players (vod.js, live.js).
@@ -89,9 +88,9 @@
         ${row({ key: 'pb:audio', act: 'stchoose:audio', label: 'Langue audio préférée', sub: 'Utilisée quand le titre la propose.', val: p.audio, chev: true })}
         ${row({ key: 'pb:subs', act: 'sttoggle:subsOn', label: 'Sous-titres', sub: p.subsOn ? 'Affichés quand le titre en propose dans la langue choisie.' : 'Désactivés par défaut.', tog: p.subsOn })}
         ${p.subsOn ? row({ key: 'pb:subl', act: 'stchoose:subsLang', label: 'Langue des sous-titres', val: p.subsLang, chev: true }) : ''}
-        ${p.subsOn ? row({ key: 'pb:size', act: 'stchoose:subSize', kind: 'st-new', label: 'Taille des sous-titres', val: p.subSize, chev: true }) : ''}
+        ${p.subsOn ? row({ key: 'pb:size', act: 'stchoose:subSize', label: 'Taille des sous-titres', val: p.subSize, chev: true }) : ''}
         ${row({ key: 'pb:next', act: 'sttoggle:autoNext', label: 'Épisode suivant automatique', sub: p.autoNext ? 'L\'épisode suivant démarre après un décompte pendant le générique.' : 'Une carte propose l\'épisode suivant, sans le lancer.', tog: p.autoNext })}
-        ${row({ key: 'pb:prev', act: 'sttoggle:preview', kind: 'st-new', label: 'Aperçu vidéo dans le Direct', sub: 'La chaîne sous le focus se lance, son coupé, après un court instant.', tog: p.preview })}
+        ${row({ key: 'pb:prev', act: 'sttoggle:preview', label: 'Aperçu vidéo dans le Direct', sub: 'La chaîne sous le focus se lance, son coupé, après un court instant.', tog: p.preview })}
         ${row({ static: true, label: 'Qualité vidéo', sub: 'Choisie par la source ; si elle en propose plusieurs, le choix se fait dans le lecteur pour le titre en cours.' })}
       </div>`;
   }
@@ -156,7 +155,7 @@
       const notes = {
         account: ['L\'adresse e-mail est affichée, pas modifiable ici.', 'Les autres appareils sont listés avec leur dernière activité. Les déconnecter se fait sur le téléphone ou le web (décision 0.2.0) : la ligne l\'explique et affiche un code à scanner au lieu d\'un bouton qui ne mène nulle part.', 'Se déconnecter et Supprimer le compte demandent confirmation, « Annuler » sous le focus.', 'Aucun écran d\'abonnement : Premium est hors du périmètre actuel.'],
         sources: ['L\'état de chaque source est lisible sans l\'ouvrir : à jour, actualisation en cours, ne répond plus.', 'OK sur une source : l\'utiliser, l\'actualiser, et en cas d\'erreur la cause en clair.', 'Ajouter et modifier une source se fait sur le téléphone ou le web (décision US-024) : un code à scanner y mène directement.'],
-        playback: ['Mêmes réglages qu\'aujourd\'hui : langue audio, sous-titres et leur langue, épisode suivant automatique.', NEW('taille des sous-titres, avec un aperçu.'), NEW('l\'aperçu vidéo du Direct (étape 2) se désactive ici.'), 'La qualité se choisit dans le lecteur, pour le titre en cours.'],
+        playback: ['Langue audio, sous-titres et leur langue, épisode suivant automatique.', 'Taille des sous-titres : quatre tailles, avec un aperçu ; visible quand les sous-titres sont activés.', 'L\'aperçu vidéo du Direct se désactive ici.', 'La qualité se choisit dans le lecteur, pour le titre en cours.'],
         app: ['Langue de l\'interface : français ou anglais.'],
         help: ['Les adresses sont affichées en clair et en code à scanner ; pas de navigateur sur le téléviseur.', 'Pas de contrôle parental en v1 (hors périmètre, docs/backlog/dette.md).'],
       };
@@ -333,7 +332,6 @@
   Object.assign(T.HINTS, {
     'st-cat': [['▲▼', 'Section'], ['▶', 'Contenu'], ['Retour', 'Menu latéral']],
     'st-row': [['OK', 'Modifier'], ['Retour', 'Sections']],
-    'st-new': [['OK', 'Modifier'], ['Retour', 'Sections']],
     'st-src': [['OK', 'Options de la source'], ['Retour', 'Sections']],
     'st-dev': [['OK', 'Détails'], ['Retour', 'Sections']],
     'st-opt': [['OK', 'Choisir'], ['Retour', 'Fermer']],
@@ -342,8 +340,7 @@
   Object.assign(T.SPECS, {
     'st-cat': { title: 'Section des réglages', keys: { '▲ ▼': 'section voisine, le contenu suit', '▶': 'entre dans le contenu', 'Retour': 'menu latéral' } },
     'st-row': { title: 'Réglage', keys: { 'OK': 'interrupteur : bascule ; liste : ouvre le choix à droite', 'Retour': 'revient à la section' }, notes: ['La valeur actuelle est toujours écrite à droite, pas seulement visible une fois ouvert.'] },
-    'st-new': { title: 'Réglage proposé', keys: { 'OK': 'modifie' }, notes: [NEW('ce réglage n\'existe pas encore dans l\'application TV.')] },
-    'st-src': { title: 'Source', keys: { 'OK': 'utiliser, actualiser, voir l\'erreur en clair' }, notes: ['Une actualisation par minute et par source au plus (limite du serveur) : le délai restant est affiché au lieu d\'un échec.'] },
+    'st-src': { title: 'Source', keys: { 'OK': 'utiliser, actualiser, voir l\'erreur en clair' }, notes: [T.NEW('agir sur la source depuis ce panneau. Dans l\'application, OK ouvre l\'écran Mes sources, où se trouvent ces actions.'), 'Une actualisation par minute et par source au plus (limite du serveur) : le délai restant est affiché au lieu d\'un échec.'] },
     'st-dev': { title: 'Appareil', keys: { 'OK': 'explique où le déconnecter, avec un code à scanner' } },
     'st-opt': { title: 'Choix', keys: { 'OK': 'choisit et ferme', 'Retour': 'ferme sans changer' } },
     'st-pw': { title: 'Mot de passe', keys: { 'OK': 'saisie (simulée dans le prototype)' } },
