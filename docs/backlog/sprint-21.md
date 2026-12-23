@@ -71,7 +71,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   - [ ] pas fait, car le comportement changerait : l'activation ne réessaie pas seule après une panne (il faut relancer
     l'application) ; la recherche automatique de la source toutes les 10 s ; « Bonjour » et « source prête » du
     prototype ; BACK sur Mes sources, écran de départ d'un compte sans source, quitte sans demander
-- [ ] S21-05 — documentation et prototype à jour — 95 %, écrit, à relire
+- [ ] S21-05 — documentation et prototype à jour — 95 %, livré sur `dev` (#119), en recette
   - [x] prototype TV et parcours d'activation : les propositions livrées ont perdu leur marquage (Rechercher en tête,
     OK = fiche, taille des sous-titres, aperçu du Direct, filtres et « Tout voir » de la recherche, « Nouveau code »)
   - [x] l'inverse aussi : une vingtaine d'éléments non livrés s'affichaient sans le dire (tris, « À l'antenne », rangées

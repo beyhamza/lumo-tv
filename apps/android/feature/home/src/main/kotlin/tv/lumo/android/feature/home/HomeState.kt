@@ -11,6 +11,8 @@ import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.FavoriteChannel
 import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.data.model.HOME_RAIL_SIZE
+import tv.lumo.android.core.data.model.Series
+import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.model.WatchlistEntry
 import tv.lumo.android.core.data.notice
 
@@ -130,8 +132,14 @@ sealed interface HomeSection {
      */
     data class Watchlist(val entries: List<WatchlistEntry>) : HomeSection
 
-    /** Recently watched channels. Comes with "All channels", the way into the catalogue. */
-    data class Live(val channels: List<Channel>) : HomeSection
+    /**
+     * Recently watched channels. Comes with "All channels", the way into the catalogue.
+     *
+     * On the television they are followed by other channels of the source with a
+     * programme on air (S18-05): [onNow] says so, and the rail is then called
+     * "Live now".
+     */
+    data class Live(val channels: List<Channel>, val onNow: Boolean = false) : HomeSection
 
     /**
      * The two explicit ways into Direct — *Toutes les chaînes* and *Guide TV* —
@@ -142,6 +150,12 @@ sealed interface HomeSection {
      * account has anything to show ([HomeState.blank]).
      */
     data object LiveEntries : HomeSection
+
+    /** The source's first films, in its own order (S18-05). Television only; closed by "All films". */
+    data class Films(val films: List<VodItem>) : HomeSection
+
+    /** The source's first series, in its own order (S18-05). Television only; closed by "All series". */
+    data class SeriesCatalogue(val series: List<Series>) : HomeSection
 }
 
 /**
@@ -194,12 +208,25 @@ data class HomeState(
      * card then draws no line for it — no placeholder, no "unavailable".
      */
     val onAir: Map<String, EpgProgramme> = emptyMap(),
+    /**
+     * Whether this surface draws the catalogue under the account's own rails
+     * (S18-05). The television asks for it ([HomeViewModel.onShown]); the phone
+     * never does, and the four fields below stay empty there.
+     */
+    val withCatalogue: Boolean = false,
+    /** The first channels of [sourceId]: those with a programme on air close the Live rail. */
+    val channels: List<Channel> = emptyList(),
+    val films: List<VodItem> = emptyList(),
+    val series: List<Series> = emptyList(),
+    /** The three catalogue reads have answered for [sourceId], or failed to. */
+    val catalogueLoaded: Boolean = false,
 ) {
 
     /**
      * The rails, in the order of the TV prototype — **Continue, My list,
      * Favourites, Live** (S18-05; the first layout, validated on 19 September
-     * 2026, had no My list) — and only those with something in them.
+     * 2026, had no My list) — then the catalogue, **Films, Series**, on the
+     * television; and only those with something in them.
      *
      * No title over an empty row and no reserved space: a heading over nothing on
      * a first visit is a promise about a feature nobody has used yet.
@@ -216,9 +243,10 @@ data class HomeState(
             val starred = aggregatedFavorites(groups, favorites, sourceId).take(HOME_RAIL_SIZE)
             if (starred.isNotEmpty()) add(HomeSection.Favorites(starred))
 
-            val watched = recent.channelsOfSource(sourceId).take(HOME_RAIL_SIZE)
-            if (watched.isNotEmpty()) {
-                add(HomeSection.Live(watched))
+            val watched = watchedChannels
+            val onNow = onNowChannels(watched)
+            if (watched.isNotEmpty() || onNow.isNotEmpty()) {
+                add(HomeSection.Live(watched + onNow, onNow = onNow.isNotEmpty()))
             } else if (settled) {
                 // The two explicit ways into Direct do not depend on the rail
                 // (S9-04-04): a fresh account, or one with favourites and nothing
@@ -227,16 +255,43 @@ data class HomeState(
                 // doors over a spinner.
                 add(HomeSection.LiveEntries)
             }
+
+            if (films.isNotEmpty()) add(HomeSection.Films(films))
+            if (series.isNotEmpty()) add(HomeSection.SeriesCatalogue(series))
         }
 
-    /** The channel ids of the Live rail, in rail order — what the guide is asked for. */
+    private val watchedChannels: List<Channel>
+        get() = recent.channelsOfSource(sourceId).take(HOME_RAIL_SIZE)
+
+    /**
+     * What the Live rail offers beyond the channels already watched (S18-05): the
+     * source's channels with a programme on air, in the source's order, without
+     * those [watched] and without the favourites, which have their own rail.
+     *
+     * A source without a guide has none: "Live now" over channels nobody can say
+     * anything about would be the channel grid, begun a second time.
+     */
+    private fun onNowChannels(watched: List<Channel>): List<Channel> {
+        if (channels.isEmpty() || onAir.isEmpty()) return emptyList()
+        val shown = watched.mapTo(HashSet()) { it.id }
+        aggregatedFavorites(groups, favorites, sourceId).mapTo(shown) { it.channel.id }
+        return channels
+            .filter { it.id !in shown && it.id in onAir }
+            .take(LIVE_RAIL_SIZE - watched.size)
+    }
+
+    /** The channels already watched, in rail order — the first the guide is asked for. */
     val liveChannelIds: List<String>
-        get() = sections.filterIsInstance<HomeSection.Live>().firstOrNull()
-            ?.channels?.map { it.id }.orEmpty()
+        get() = if (step == HomeStep.Browsing) watchedChannels.map { it.id } else emptyList()
+
+    /** The channels that may join the Live rail: a request of their own, once per source. */
+    val candidateChannelIds: List<String>
+        get() = if (step == HomeStep.Browsing) channels.map { it.id } else emptyList()
 
     /** Every read has answered for the source on screen. */
     val settled: Boolean
-        get() = continueLoaded && favoritesLoaded && recentLoaded && watchlistLoaded
+        get() = continueLoaded && favoritesLoaded && recentLoaded && watchlistLoaded &&
+            (!withCatalogue || catalogueLoaded)
 
     /**
      * A source, and nothing in any of the three sections.
@@ -287,6 +342,35 @@ data class HomeState(
         }
 
     /**
+     * The catalogue's answers for [asked] (S18-05). As for My list, a failure keeps
+     * what was there, and an answer for another source changes nothing.
+     *
+     * **What the source flags as adult is left out**: these rails are drawn for
+     * whoever turns the television on, and nobody asked for them. The catalogue
+     * itself is not filtered.
+     */
+    fun withChannels(asked: String, result: LumoResult<List<Channel>>): HomeState =
+        if (asked != sourceId || result !is LumoResult.Success) {
+            this
+        } else {
+            copy(channels = result.value.filterNot { it.isAdult }.distinctBy { it.id })
+        }
+
+    fun withFilms(asked: String, result: LumoResult<List<VodItem>>): HomeState =
+        if (asked != sourceId || result !is LumoResult.Success) {
+            this
+        } else {
+            copy(films = result.value.filterNot { it.isAdult }.distinctBy { it.id }.take(CATALOGUE_RAIL_SIZE))
+        }
+
+    fun withSeries(asked: String, result: LumoResult<List<Series>>): HomeState =
+        if (asked != sourceId || result !is LumoResult.Success) {
+            this
+        } else {
+            copy(series = result.value.filterNot { it.isAdult }.distinctBy { it.id }.take(CATALOGUE_RAIL_SIZE))
+        }
+
+    /**
      * The server's answer to removing the card [key] for [asked] (S12-04).
      *
      * Confirmed: the card goes now, before the re-read that follows confirms it —
@@ -334,6 +418,25 @@ data class HomeState(
                 // The old source's guide under the new source's cards would be
                 // the GD-03 failure; the tracker answers again for the new one.
                 onAir = emptyMap(),
+                channels = emptyList(),
+                films = emptyList(),
+                series = emptyList(),
+                catalogueLoaded = false,
             )
         }
 }
+
+/** Posters in a catalogue rail before its "All films" tile (the TV prototype's sixteen). */
+internal const val CATALOGUE_RAIL_SIZE = 16
+
+/** The Live rail once other channels join the twelve watched at most: four are always new. */
+internal const val LIVE_RAIL_SIZE = 16
+
+/**
+ * How many channels are looked at for something on air: one page of the contract,
+ * which is also the most one guide request takes.
+ */
+internal const val LIVE_CANDIDATES = 100
+
+/** Asked for a catalogue rail: a margin over [CATALOGUE_RAIL_SIZE] for what is left out. */
+internal const val CATALOGUE_PAGE_SIZE = 40

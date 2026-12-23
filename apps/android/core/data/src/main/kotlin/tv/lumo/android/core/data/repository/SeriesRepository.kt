@@ -158,6 +158,19 @@ class SeriesRepository @Inject internal constructor(
         )
     }
 
+    /** The first [size] series of the source, in its own order (S18-05). See [CatalogueRepository.firstOf]. */
+    suspend fun firstOf(sourceId: String, size: Int): LumoResult<List<Series>> = withContext(io) {
+        val listed = calls.call { api.listSeries(UUID.fromString(sourceId), page = 0, size = size) }
+            .map { body -> body.items.map { it.asSeries() } }
+        if (listed is LumoResult.Success) return@withContext listed
+
+        // A few rows a sheet or a resume rail wrote are not the catalogue.
+        if (!syncs.isSynchronised(sourceId, ContentType.SERIES.value)) return@withContext listed
+        // An empty query matches every row: the listing, in the listing's order.
+        val held = seriesDao.searchPage(sourceId, "", size, 0).map(SeriesEntity::asSeries)
+        if (held.isEmpty()) listed else LumoResult.Success(held)
+    }
+
     /** Whether this source's series are cached at all (S10-04). */
     suspend fun hasCachedCatalogue(sourceId: String): Boolean = withContext(io) {
         seriesDao.countForSource(sourceId) > 0

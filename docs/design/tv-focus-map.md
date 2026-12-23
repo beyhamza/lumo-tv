@@ -140,25 +140,32 @@ elle décrit la dernière carte focalisée. Elle n'est jamais une cible et ne ch
 rien aux déplacements ; quand le focus passe sur une tuile, un bouton ou le rail,
 elle garde la dernière carte.
 
-Quatre rangées pour la source active, dans cet ordre : **Continuer, Ma liste,
-Favoris, Direct** (Ma liste depuis S18-05). Une rangée sans contenu n'existe pas — ni titre, ni arrêt. C'est le seul
+Six rangées pour la source active, dans cet ordre : **Continuer, Ma liste,
+Favoris, En direct maintenant, Films, Séries** (« Direct » quand le guide ne dit rien
+de plus que les chaînes regardées). Une rangée sans contenu n'existe pas — ni titre, ni arrêt. C'est le seul
 écran TV à rangées : la règle de `S2-13`/`S4-08` qui les écarte des grilles reste
 entière pour Direct, Films et Séries (arbitrage du 19 septembre 2026).
 
 Focus à l'arrivée : première carte de Continuer ; à défaut, première carte de la
-première rangée affichée ; état vierge, *Direct* ; sans source, *Vérifier
+première rangée affichée ; aucune carte (hors ligne sur un appareil neuf), *Toutes les
+chaînes* ; état vierge, *Direct* ; sans source, *Vérifier
 maintenant* ; indisponible, *Réessayer*. Au retour d'un lecteur ou d'une fiche, **la
 carte qui l'a lancé**. Le focus n'est jamais repris une fois que le spectateur a
 bougé.
+
+`RIGHT` depuis le rail ouvert : la carte **ou la tuile** quittée, sinon la première
+carte. L'écran s'en charge lui-même : le rail ouvert recouvre une affiche entière, et
+la recherche spatiale l'aurait sautée.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | OK long | BACK |
 |---|---|---|---|---|---|---|---|
 | Carte Continuer, 1re | bouton du bandeau d'erreur, sinon bord | carte la plus proche de la rangée suivante | **rail** | carte suivante | **ouvre la fiche**, dont le bouton principal reprend (OK OK reprend) ; contenu retiré : l'explication | options (Fiche, Retirer, Annuler), comme **Menu** | quitte l'application |
 | Carte Continuer, autre | idem | idem | carte précédente | carte suivante, ou bord | fiche | options | quitte |
 | Carte Ma liste | rangée du dessus | rangée du dessous | carte précédente, ou **rail** | carte suivante, puis *Voir tout* | ouvre la fiche du film ou de la série ; titre retiré du catalogue : Ma liste | — | quitte |
+| Carte Films ou Séries | rangée du dessus | rangée du dessous, ou bord | carte précédente, ou **rail** | carte suivante, puis *Tous les films* / *Toutes les séries* | ouvre la fiche | — | quitte |
 | Carte Favoris ou Direct, 1re | rangée du dessus, ou bandeau | rangée du dessous, ou bord | **rail** | carte suivante | lance le direct | — | quitte |
 | Carte Favoris ou Direct, autre | idem | idem | carte précédente | carte suivante, puis tuile de fin | lance le direct | — | quitte |
-| Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma bibliothèque sur l'onglet Ma liste / Chaînes favorites, ou Direct | — | quitte |
+| Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes* / *Guide TV* / *Tous les films* / *Toutes les séries*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma bibliothèque sur l'onglet Ma liste / Chaînes favorites, Direct (Chaînes ou Guide), Films ou Séries | — | quitte |
 | Bouton *Mes sources* du bandeau d'erreur | bord | première rangée, ou boutons de l'état vierge | **rail** | bord | ouvre la destination Source | — | quitte |
 | État vierge : *Direct*, *Films*, *Séries* | bandeau, ou bord | bord | bouton précédent, ou rail | bouton suivant | ouvre l'entrée | — | quitte |
 | *Vérifier maintenant* / *Réessayer* | bord | bord | **rail** | bord | relit la liste des sources | — | quitte |

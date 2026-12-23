@@ -45,14 +45,14 @@ ce qui est une proposition).
 
 ### Android TV : ce qui reste proposé après la 0.5.0 (S21-05)
 
-Livré et sans marquage : menu, accueil avec aperçu, OK = fiche, clavier de recherche et
+Livré et sans marquage : menu, accueil avec aperçu et ses rangées (direct, films, séries), OK = fiche, clavier de recherche et
 filtres, bibliothèque à onglets, taille des sous-titres, aperçu du Direct, « Nouveau code ».
 
 | Proposition | Pourquoi elle n'est pas livrée | Où la voir |
 |---|---|---|
 | Ordre des grilles, « Films ajoutés récemment », « Les mieux notés » | [US-029](../../backlog/stories/US-029-vod-sorting.md) : pas de tri dans le contrat | case |
 | Filtre « À l'antenne » | [US-030](../../backlog/stories/US-030-on-air-search.md) : le contrat ne cherche pas dans le guide | case |
-| Accueil : « En direct maintenant », rangée Séries | reste de S18-05 | case |
+| Accueil : rangées en attente pendant le premier téléchargement, cartes « Pour commencer » du compte neuf | l'application dit l'import dans le bandeau, et montre le catalogue ou trois boutons | case |
 | « Effacer l'historique » | H1, [`api-gaps.md`](../api-gaps.md) | case |
 | « Marquer comme non vu », langues audio et sous-titres sur la fiche, « Vu » sur les affiches | absents du contrat ou de la liste (S20-00) | case |
 | Recherche par genre et par numéro ; « Tout voir » sur le premier titre pas affiché | pas de ticket | case |
@@ -60,7 +60,7 @@ filtres, bibliothèque à onglets, taille des sous-titres, aperçu du Direct, «
 | Options d'une carte : reprendre, lire, marquer comme vu | pas de ticket | case |
 | Activation : « Bonjour », vérification toutes les 10 s, « source prête », reprise après une panne | S21-04 ne changeait pas le comportement | case, dans `parcours/activation.html` |
 | Films et Séries masqués sans VOD | décision à prendre (S18-03) | annotation |
-| Favoris en une seule liste, options d'une chaîne en un seul panneau, options d'une source dans les Réglages, cartes du compte neuf | l'application a une autre forme : groupes de favoris, Menu et OK maintenu, écran Mes sources, trois boutons | annotation : l'écran dessiné est la proposition |
+| Favoris en une seule liste, options d'une chaîne en un seul panneau, options d'une source dans les Réglages | l'application a une autre forme : groupes de favoris, Menu et OK maintenu, écran Mes sources | annotation : l'écran dessiné est la proposition |
 
 ## Aucun contenu réel
 
