@@ -64,7 +64,9 @@ import tv.lumo.android.core.data.wording
 import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvButton
+import tv.lumo.android.core.designsystem.component.LumoTvNoSourceMessage
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
+import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
@@ -155,29 +157,25 @@ fun HomeTvScreen(
             // says where one is added, in the words the source screen uses. The
             // one thing it *can* do is look again, so that is its button — a
             // screen with no target leaves BACK as the only key that works.
-            HomeStep.NoSource -> Message(
-                title = stringResource(DataR.string.core_data_source_tv_none_title),
-                body = stringResource(DataR.string.core_data_source_tv_none_body),
-                action = stringResource(R.string.feature_home_check_again),
-                onAction = viewModel::refreshSource,
-            )
+            HomeStep.NoSource -> LumoTvNoSourceMessage(onCheckAgain = viewModel::refreshSource, takesFocus = true)
 
             // The shell's chooser is already open over this screen, and it is a
             // dialog: the focus is inside it and cannot reach here. A button
             // behind it would be a control nobody can press.
-            HomeStep.NeedsChoice -> Message(
+            HomeStep.NeedsChoice -> LumoTvStateMessage(
                 title = stringResource(R.string.feature_home_needs_choice_title),
                 body = stringResource(R.string.feature_home_needs_choice_body),
             )
 
             // The two ways on US-024 names for an outage, "try again" taking the
             // focus and "change source" one `RIGHT` away.
-            HomeStep.Unavailable -> Message(
+            HomeStep.Unavailable -> LumoTvStateMessage(
+                takesFocus = true,
                 title = stringResource(R.string.feature_home_unavailable_title),
                 body = stringResource(R.string.feature_home_unavailable_body),
-                action = stringResource(R.string.feature_home_retry),
+                actionLabel = stringResource(R.string.feature_home_retry),
                 onAction = viewModel::refreshSource,
-                secondaryAction = stringResource(DataR.string.core_data_notice_change_source),
+                secondaryActionLabel = stringResource(DataR.string.core_data_notice_change_source),
                 onSecondaryAction = actions.onOpenSources,
             )
 
@@ -303,6 +301,14 @@ private fun Browsing(
         // the card the remote is on, wherever that card is (S18-05).
         HomePreviewZone(preview = preview)
 
+        // Above the rails and not in them (S21-04, the prototype's `.banner`): the focus
+        // arriving on the first card used to scroll it out of sight.
+        state.notice?.let { notice ->
+            Box(modifier = Modifier.padding(horizontal = LumoTvSpacing.lg).padding(bottom = LumoTvSpacing.sm)) {
+                Notice(notice = notice, onOpenSources = actions.onOpenSources, onRetry = onRetry)
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -314,10 +320,6 @@ private fun Browsing(
                 .padding(horizontal = LumoTvSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
-            state.notice?.let { notice ->
-                Notice(notice = notice, onOpenSources = actions.onOpenSources, onRetry = onRetry)
-            }
-
             // A removal the server did not confirm (CW-26): the card is still there.
             if (state.removeFailed) {
                 Text(
@@ -1066,60 +1068,6 @@ private fun Blank(actions: HomeActions) {
                 text = stringResource(R.string.feature_home_explore_series),
                 onClick = actions.onOpenSeriesCatalogue,
             )
-        }
-    }
-}
-
-/**
- * A full-screen message, with its one action when it has one.
- *
- * The action takes the focus on arrival: it is the only thing on the screen that
- * answers a key. A second one, when there is one, sits to its right — `RIGHT`
- * reaches it, and it never takes the focus first.
- */
-@Composable
-private fun Message(
-    title: String,
-    body: String,
-    action: String? = null,
-    onAction: () -> Unit = {},
-    secondaryAction: String? = null,
-    onSecondaryAction: () -> Unit = {},
-) {
-    val button = remember { FocusRequester() }
-    LaunchedEffect(action) { if (action != null) runCatching { button.requestFocus() } }
-
-    Column(
-        modifier = Modifier
-            .padding(LumoTvSpacing.xxl)
-            .widthIn(max = MESSAGE_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.displayMedium,
-            color = LumoColors.OnDark,
-        )
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = LumoColors.OnDarkMuted,
-        )
-        if (action != null) {
-            Row(
-                modifier = Modifier.padding(top = LumoTvSpacing.sm, start = LumoTvSpacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-            ) {
-                LumoTvButton(
-                    text = action,
-                    onClick = onAction,
-                    primary = true,
-                    focusRequester = button,
-                )
-                if (secondaryAction != null) {
-                    LumoTvButton(text = secondaryAction, onClick = onSecondaryAction)
-                }
-            }
         }
     }
 }

@@ -196,5 +196,8 @@ fun LumoTvConfirmDialog(
     }
 }
 
-/** Wide enough for a question at three metres, narrow enough to read as a layer. */
-private val DIALOG_WIDTH = 320.dp
+/**
+ * `.dialog { width: 860px }`, halved: wide enough for both answers side by side in French: at 320 dp « Se déconnecter de
+ * ce téléviseur » left « Annuler » one letter per line (S21-04).
+ */
+private val DIALOG_WIDTH = 430.dp

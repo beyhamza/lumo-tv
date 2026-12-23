@@ -35,7 +35,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   l'écran : la réorganisation des favoris dans le nouveau cadre, un titre indisponible, « Charger plus » et une longue
   liste, les états vides de Chaînes favorites et d'Historique, les affichages hors ligne et en erreur, un film en cours
   avec sa barre ; aucun appareil réel
-- [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 85 %, code écrit, à relire
+- [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 90 %, livré sur `dev` (#117), en recette
   - [x] deux colonnes : Compte et appareils, Mes sources, Lecture, Application, Aide et informations ; la section suit
     le focus, la valeur actuelle est écrite à droite de chaque ligne
   - [x] Taille des sous-titres : quatre tailles, aperçu dans le choix, par compte, visible seulement sous-titres activés
@@ -47,14 +47,33 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   - [x] vérifié : tests unitaires, 6 tests de focus sur l'émulateur, parcours à l'écran en français et en anglais, taille
     vue dans le lecteur film et le lecteur direct (Petite, Très grande), aperçu coupé puis remis, dialogues de
     déconnexion et de suppression du compte
-  - [ ] pas vu à l'écran : la taille dans le lecteur d'épisode, la liste des appareils en erreur, le code de l'écran d'activation (composant déplacé) ;
-    aucun appareil réel
+  - [x] vus pendant S21-04 : la liste des appareils en erreur, le code QR de l'écran d'activation
+  - [ ] pas vu à l'écran : la taille dans le lecteur d'épisode ; aucun appareil réel
   - [ ] défaut mineur : dans les panneaux de choix, l'horloge touche l'en-tête et l'aide dit « Ouvrir » au lieu de
     « Choisir » (panneau partagé)
-- [ ] S21-04 — activation, états vides et erreurs — 0 %
+- [ ] S21-04 — activation, états vides et erreurs — 85 %, code écrit, à relire
+  - [x] activation : trois étapes numérotées, code en huit grandes cases, code QR à droite, « Nouveau code » quand il
+    s'est renouvelé ; refus et serveur injoignable centrés
+  - [x] un seul écran « Il ne manque qu'une source » sur Accueil, Direct, Films, Séries et Mes sources, avec le code QR
+    vers l'ajout de source et « Vérifier maintenant ». Direct, Films et Séries n'avaient aucun bouton (▶ sans effet)
+  - [x] première importation (indicateur animé), importation échouée, Lumo injoignable, rubrique non chargée, grille
+    vide : même composant `LumoTvStateMessage`, aligné à gauche
+  - [x] bandeau de source au dessin du prototype ; à l'accueil il ne défile plus avec les rangées (il disparaissait
+    dès l'arrivée du focus)
+  - [x] texte corrigé : l'écran sans source promettait que la source « apparaîtra automatiquement », rien ne la relit
+  - [x] focus : « Vérifier maintenant » le prend à l'arrivée sur Mes sources, comme la carte de focus le disait ; ▶
+    depuis le menu ouvert arrive sur le bouton principal
+  - [x] dialogue de confirmation élargi (430 dp) : en français, « Annuler » s'affichait une lettre par ligne
+  - [x] vérifié : tests unitaires, 32 tests sur l'émulateur dont 2 nouveaux, parcours à l'écran avec un compte sans
+    source, une source en échec, une importation simulée et l'API coupée
+  - [ ] pas vu à l'écran : activation refusée, rubrique non chargée, grille vide ; l'anglais de l'écran sans source ;
+    aucun appareil réel
+  - [ ] pas fait, car le comportement changerait : l'activation ne réessaie pas seule après une panne (il faut relancer
+    l'application) ; la recherche automatique de la source toutes les 10 s ; « Bonjour » et « source prête » du
+    prototype ; BACK sur Mes sources, écran de départ d'un compte sans source, quitte sans demander
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 58 %**.
+**Avancement global ≈ 73 %**.
 
 **Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
 était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre

@@ -28,7 +28,7 @@ règles techniques.
 | [S18](sprint-18.md) | TV : fondations et coque (0.5.0) | Ouvert le 17/12/2026, ≈ 75 % — cadrage fait ; S18-01 à S18-04 livrés, en recette ; accueil (S18-05) livré à 60 % ; Retour et « Quitter » (S18-06) livré, en recette |
 | [S19](sprint-19.md) | TV : Direct et lecteur direct (0.5.0) | Ouvert le 19/12/2026, ≈ 81 % — les cinq tickets livrés sur `dev`, en recette |
 | [S20](sprint-20.md) | TV : films, séries et lecteur film (0.5.0) | Ouvert le 20/12/2026, ≈ 88 % — contrat vérifié (S20-00), grilles Films et Séries (S20-01), fiche film (S20-02), fiche série (S20-03) et lecteurs film et épisode (S20-04) livrés, en recette |
-| [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages et finitions (0.5.0) | Ouvert le 21/12/2026, ≈ 58 % — recherche insensible aux accents (S21-00), recherche TV au clavier à l'écran (S21-01) et Ma bibliothèque en trois onglets (S21-02) en recette ; réglages restylés (S21-03, 85 %, à relire) ; « À l'antenne » devient US-030 |
+| [S21](sprint-21.md) | TV : recherche, bibliothèque, réglages et finitions (0.5.0) | Ouvert le 21/12/2026, ≈ 73 % — recherche insensible aux accents (S21-00), recherche TV au clavier à l'écran (S21-01), Ma bibliothèque en trois onglets (S21-02) et réglages restylés (S21-03) en recette ; activation, états vides et erreurs (S21-04, 85 %, à relire) ; « À l'antenne » devient US-030 |
 
 ### Sprints prévus
 

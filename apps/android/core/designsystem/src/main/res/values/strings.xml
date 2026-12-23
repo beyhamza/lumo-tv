@@ -45,4 +45,9 @@
     <string name="lumo_watchlist_remove">Remove from my list</string>
     <string name="lumo_tv_grid_menu_title">Options</string>
     <string name="lumo_tv_grid_seen">Seen</string>
+    <!-- No source yet, on every television screen that needs one (S21-04). -->
+    <string name="lumo_tv_no_source_title">All that is missing is a source</string>
+    <string name="lumo_tv_no_source_body">Lumo plays the IPTV subscription you already have: it provides no channels. Add it from your phone or on the website, then choose \u201cCheck now\u201d.</string>
+    <string name="lumo_tv_no_source_scan">Scan to add a source</string>
+    <string name="lumo_tv_no_source_check">Check now</string>
 </resources>

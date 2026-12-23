@@ -19,7 +19,6 @@
     <string name="feature_home_no_source_title">Ajoutez votre première source</string>
     <string name="feature_home_no_source_body">Une playlist M3U ou des identifiants Xtream Codes. Lumo ne fournit aucun contenu : vous apportez le vôtre.</string>
     <string name="feature_home_add_source">Ajouter une source</string>
-    <string name="feature_home_check_again">Vérifier à nouveau</string>
 
     <string name="feature_home_needs_choice_title">Choisissez une source</string>
     <string name="feature_home_needs_choice_body">Vous avez plusieurs sources. Choisissez celle à parcourir sur cet appareil ; vous pourrez en changer à tout moment.</string>

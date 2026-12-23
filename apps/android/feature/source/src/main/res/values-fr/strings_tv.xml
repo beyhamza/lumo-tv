@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_source_tv_loading">Lecture de vos sources…</string>
-    <string name="feature_source_tv_check_again">Vérifier à nouveau</string>
 
     <string name="feature_source_tv_error_hint">Corrigez-la depuis l\'application mobile ou lumo-tv.com.</string>
 

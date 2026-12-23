@@ -184,12 +184,13 @@ internal fun VodGridTv(
                         onAction = viewModel::refresh,
                     )
 
-                films.itemCount == 0 && state.refreshing -> TvMessage(
+                films.itemCount == 0 && state.refreshing -> LumoTvStateMessage(
+                    busy = true,
                     title = stringResource(R.string.feature_vod_loading_title),
                     body = loadingBody(state.loadProgress),
                 )
 
-                films.itemCount == 0 -> TvMessage(
+                films.itemCount == 0 -> LumoTvStateMessage(
                     title = stringResource(R.string.feature_vod_empty_title),
                     body = stringResource(R.string.feature_vod_empty_body),
                 )
