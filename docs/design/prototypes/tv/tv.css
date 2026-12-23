@@ -208,6 +208,10 @@
 .dialog .list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 
 /* ---- Placeholder screens (later steps) ------------------------------------------- */
+/* What the application does not do: shown with the « propositions » state only. */
+.tv-new { display: inline-block; margin-left: .5em; padding: .1em .5em; border-radius: .4em; background: rgba(167, 139, 250, .18); color: var(--violet); font-size: 18px; font-weight: 500; letter-spacing: 0; text-transform: none; vertical-align: middle; }
+.is-focus .tv-new { background: var(--violet); color: var(--on-accent); }
+
 .todo { position: absolute; left: var(--content-x); top: 150px; right: var(--safe-x); }
 .todo .kicker { color: var(--cyan); }
 .todo h1 { font-size: 56px; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 20px; }

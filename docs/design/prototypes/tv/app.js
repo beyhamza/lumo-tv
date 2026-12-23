@@ -76,6 +76,9 @@
       </div>`;
   }
 
+  // What the application does not do is behind the « propositions » state, and badged.
+  const NB = '<span class="tv-new">proposition</span>';
+
   // ---- Home: which rows, in which order ------------------------------------------
   function homeRows() {
     const rows = [];
@@ -94,17 +97,24 @@
       const list = [...app.myList].map((id) => byId[id]).filter((i) => i && vod);
       if (list.length) {
         rows.push({ id: 'list', title: 'Ma liste', count: list.length, cards: list.map((i) => ({ type: 'poster', item: i }))
-          .concat([{ type: 'tile', act: 'libtab:list', t: 'Toute ma liste' }]) });
+          .concat([{ type: 'tile', act: 'libtab:list', t: 'Voir tout' }]) });
       }
       // Favourites keep the order the account gave them (Ma bibliothèque → Chaînes favorites).
       const favs = [...app.favorites].map((id) => byId[id]).filter((c) => c && channels.includes(c));
       if (favs.length) {
-        rows.push({ id: 'fav', title: 'Chaînes favorites', count: favs.length, cards: favs.map((c) => ({ type: 'channel', item: c }))
-          .concat([{ type: 'tile', wide: true, act: 'libtab:fav', t: 'Gérer mes favoris' }]) });
+        rows.push({ id: 'fav', title: 'Favoris', count: favs.length, cards: favs.map((c) => ({ type: 'channel', item: c }))
+          .concat([{ type: 'tile', wide: true, act: 'libtab:fav', t: 'Voir tout' }]) });
       }
     }
+    if (!S.proposals) {
+      // Delivered: the channels watched recently, then the two ways into Direct.
+      const recent = (window.TV.liveState && !S.newAccount ? window.TV.liveState.recent : []).map((id) => byId[id]).filter((c) => c && channels.includes(c));
+      rows.push({ id: 'live', title: 'Direct', cards: recent.map((c) => ({ type: 'channel', item: c })).concat([
+        { type: 'tile', wide: true, act: 'nav:live', t: 'Toutes les chaînes' }, { type: 'tile', wide: true, act: 'openguide', t: 'Guide TV' }]) });
+      return rows;
+    }
     const live = channels.filter((c) => c.hasGuide && !app.favorites.has(c.id)).slice(0, 14);
-    rows.push({ id: 'live', title: 'En direct maintenant', cards: live.map((c) => ({ type: 'channel', item: c }))
+    rows.push({ id: 'live', title: `En direct maintenant ${NB}`, cards: live.map((c) => ({ type: 'channel', item: c }))
       .concat([{ type: 'tile', wide: true, act: 'nav:live', t: 'Toutes les chaînes' }]) });
     if (vod) {
       if (S.syncing) {
@@ -112,13 +122,13 @@
         rows.push({ id: 'sync-series', title: 'Séries', note: 'téléchargement en cours', skeleton: 8 });
       } else {
         const recent = D.films.slice().sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 16);
-        rows.push({ id: 'new', title: 'Films ajoutés récemment', cards: recent.map((i) => ({ type: 'poster', item: i }))
+        rows.push({ id: 'new', title: `Films ajoutés récemment ${NB}`, cards: recent.map((i) => ({ type: 'poster', item: i }))
           .concat([{ type: 'tile', act: 'nav:films', t: 'Tous les films' }]) });
         const ser = D.series.slice().sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 16);
-        rows.push({ id: 'series', title: 'Séries', cards: ser.map((i) => ({ type: 'poster', item: i }))
+        rows.push({ id: 'series', title: `Séries ${NB}`, cards: ser.map((i) => ({ type: 'poster', item: i }))
           .concat([{ type: 'tile', act: 'nav:series', t: 'Toutes les séries' }]) });
         const top = D.films.slice().sort((a, b) => b.rating - a.rating).slice(0, 16);
-        rows.push({ id: 'top', title: 'Les mieux notés', cards: top.map((i) => ({ type: 'poster', item: i })) });
+        rows.push({ id: 'top', title: `Les mieux notés ${NB}`, cards: top.map((i) => ({ type: 'poster', item: i })) });
       }
     }
     return rows;
@@ -357,9 +367,9 @@
     const it = byId[id];
     if (kind === 'cw') {
       return { kicker: 'Continuer', title: it.title, items: [
-        ['▶', 'Reprendre la lecture', `resume:${id}`],
+        ...(S.proposals ? [['▶', `Reprendre la lecture ${NB}`, `resume:${id}`]] : []),
         ['i', 'Voir la fiche', `open:${id}`],
-        ['✓', 'Marquer comme vu', `seen:${id}`],
+        ...(S.proposals ? [['✓', `Marquer comme vu ${NB}`, `seen:${id}`]] : []),
         ['−', 'Retirer de Continuer', `uncw:${id}`, 'sur tous vos appareils'],
       ] };
     }
@@ -367,7 +377,7 @@
       const inList = app.myList.has(id);
       return { kicker: it.kind === 'film' ? 'Film' : 'Série', title: it.title, items: [
         ['i', 'Voir la fiche', `open:${id}`],
-        ['▶', it.kind === 'film' ? 'Lecture' : 'Lire le premier épisode', `playvod:${id}`],
+        ...(S.proposals ? [['▶', `${it.kind === 'film' ? 'Lecture' : 'Lire le premier épisode'} ${NB}`, `playvod:${id}`]] : []),
         [inList ? '−' : '+', inList ? 'Retirer de Ma liste' : 'Ajouter à Ma liste', `list:${id}`],
       ] };
     }
@@ -540,20 +550,20 @@
   }
 
   // ---- Annotations ---------------------------------------------------------------------
-  const NEW = (t) => `<b style="color:var(--violet)">Changement :</b> ${t}`;
+  const NEW = (t) => `<b style="color:var(--violet)">Proposition :</b> ${t}`;
   function spec(el) {
     const k = el.dataset.kind;
     const specs = {
       rail: { title: 'Entrée du menu latéral', keys: { '▲ ▼': 'entrée précédente / suivante — le contenu ne change pas (focus ≠ sélection)', 'OK': 'ouvre la destination et entre dans son contenu', '▶': 'revient au contenu, sur la dernière carte quittée', 'Retour': 'hors Accueil : ouvre l\'Accueil ; sur l\'Accueil : propose de quitter' },
-        notes: ['Replié en icônes, il s\'ouvre avec ses libellés dès qu\'il a le focus ; le contenu s\'assombrit.', NEW('Rechercher entre dans le menu, en tête : elle n\'était accessible que depuis l\'accueil.'), 'Films et Séries disparaissent du menu si la source active n\'en a pas (essayer « Plusieurs sources » puis la playlist de secours).'] },
-      cw: { title: 'Carte Continuer', keys: { 'OK': 'ouvre la fiche, avec « Reprendre » déjà sous le focus (OK une seconde fois = lecture)', 'Menu / OK long': 'options : reprendre, fiche, marquer comme vu, retirer de Continuer', '◀ ▶': 'carte voisine ; en début de rangée ◀ ouvre le menu latéral', '▲ ▼': 'rangée voisine, carte la plus proche', 'Retour': 'menu latéral' },
-        notes: [NEW('OK ouvrait directement la lecture et la fiche demandait un appui long, invisible. Désormais chaque carte se comporte pareil : OK = fiche, Menu = options.'), 'La zone d\'aperçu en haut décrit la carte : épisode, position, temps restant.', '« Retirer de Continuer » vaut pour tous les appareils du compte (ADR 0012).'] },
-      poster: { title: 'Affiche de film ou de série', keys: { 'OK': 'ouvre la fiche', 'Menu / OK long': 'options : fiche, lecture, ajouter ou retirer de Ma liste', '◀ ▶': 'affiche voisine', '▲ ▼': 'rangée voisine', 'Retour': 'menu latéral' },
-        notes: ['Un ✓ en coin signale un titre déjà dans Ma liste.', 'L\'aperçu affiche note, genres, durée ou nombre de saisons et le synopsis.'] },
+        notes: ['Replié en icônes, il s\'ouvre avec ses libellés dès qu\'il a le focus ; le contenu s\'assombrit.', 'Rechercher est en tête du menu.', NEW('Films et Séries disparaissent du menu si la source active n\'en a pas (essayer « Plusieurs sources » puis la playlist de secours). L\'application les garde : décision à prendre.')] },
+      cw: { title: 'Carte Continuer', keys: { 'OK': 'ouvre la fiche, avec « Reprendre » déjà sous le focus (OK une seconde fois = lecture)', 'Menu / OK long': 'options : fiche, retirer de Continuer', '◀ ▶': 'carte voisine ; en début de rangée ◀ ouvre le menu latéral', '▲ ▼': 'rangée voisine, carte la plus proche', 'Retour': 'menu latéral' },
+        notes: ['Chaque carte se comporte pareil : OK = fiche, Menu = options.', NEW('« Reprendre la lecture » et « Marquer comme vu » dans les options.'), 'La zone d\'aperçu en haut décrit la carte : épisode, position, temps restant.', '« Retirer de Continuer » vaut pour tous les appareils du compte (ADR 0012).'] },
+      poster: { title: 'Affiche de film ou de série', keys: { 'OK': 'ouvre la fiche', 'Menu / OK long': 'options : fiche, ajouter ou retirer de Ma liste', '◀ ▶': 'affiche voisine', '▲ ▼': 'rangée voisine', 'Retour': 'menu latéral' },
+        notes: ['Un ✓ en coin signale un titre déjà dans Ma liste.', 'L\'aperçu affiche note, genres, durée ou nombre de saisons et le synopsis.', NEW('lancer la lecture depuis les options, sans passer par la fiche.')] },
       channel: { title: 'Carte de chaîne', keys: { 'OK': 'lance le direct', 'Menu / OK long': 'options : regarder, programme de la chaîne, favoris', '◀ ▶': 'chaîne voisine', 'Retour': 'menu latéral' },
-        notes: ['La carte montre le programme en cours et sa progression ; l\'aperçu ajoute l\'horaire et le programme suivant.', 'Hors ligne, les chaînes sont grisées et OK l\'explique au lieu d\'ouvrir un lecteur noir.'] },
+        notes: [NEW('un seul panneau d\'options. Dans l\'application, sur une chaîne du Direct, Menu ouvre le programme de la chaîne et OK maintenu les groupes de favoris ; les cartes de l\'accueil n\'ont pas d\'options.'), 'La carte montre le programme en cours et sa progression ; l\'aperçu ajoute l\'horaire et le programme suivant.', 'Hors ligne, les chaînes sont grisées et OK l\'explique au lieu d\'ouvrir un lecteur noir.'] },
       tile: { title: 'Tuile de fin de rangée', keys: { 'OK': 'ouvre la destination correspondante', '◀': 'dernière carte' }, notes: ['En fin de rangée plutôt qu\'en bouton d\'en-tête : pas de ligne de focus supplémentaire entre deux rangées.'] },
-      start: { title: 'Raccourci de départ (compte neuf)', keys: { 'OK': 'ouvre la destination' }, notes: ['Remplace Continuer, Ma liste et les favoris tant qu\'il n\'y a rien à y mettre : un accueil vide ne doit jamais être une impasse.'] },
+      start: { title: 'Raccourci de départ (compte neuf)', keys: { 'OK': 'ouvre la destination' }, notes: [NEW('des cartes avec le nombre de chaînes et de titres, et Rechercher. L\'application affiche « Rien ici pour l\'instant » et trois boutons : Direct, Films, Séries.'), 'Remplace Continuer, Ma liste et les favoris tant qu\'il n\'y a rien à y mettre : un accueil vide ne doit jamais être une impasse.'] },
       banner: { title: 'Action du bandeau', keys: { 'OK': 'ouvre Mes sources' }, notes: ['Seul cas où le bandeau est un arrêt : quand il propose une action. Un bandeau d\'information n\'est jamais focalisable.'] },
       switcher: { title: 'Source active', keys: { 'OK': 'ouvre le choix de la source' }, notes: ['Avec une seule source, c\'est un texte, pas un arrêt.', 'Changer de source revient à l\'accueil de la nouvelle source.'] },
       option: { title: 'Option du panneau', keys: { '▲ ▼': 'option voisine', 'OK': 'exécute et ferme', 'Retour': 'ferme, le focus revient sur la carte' } },
@@ -572,7 +582,8 @@
     return { title: 'Accueil', notes: [
       'La zone d\'aperçu, en haut, décrit en permanence la carte sous le focus : on sait ce qu\'on va ouvrir avant d\'appuyer.',
       'La rangée qui a le focus remonte toujours au même endroit, juste sous l\'aperçu ; la suivante dépasse pour montrer qu\'il y a une suite.',
-      'Ordre : Continuer, Ma liste, Chaînes favorites, En direct maintenant, puis le catalogue. Une rangée vide n\'existe pas.',
+      'Ordre : Continuer, Ma liste, Favoris, puis Direct (les chaînes regardées récemment). Une rangée vide n\'existe pas.',
+      NEW('« En direct maintenant » et les rangées du catalogue (S18-05, et US-029 pour les tris) : cocher « Montrer ce qui n\'est pas livré » dans les états simulés.'),
       'Retour depuis le contenu ouvre le menu latéral ; depuis le menu, il propose de quitter.',
     ] };
   }
@@ -608,7 +619,7 @@
   }
 
   window.TV = {
-    app, byId, S, $, esc, hm, dur, count, icon, hasVod, source,
+    app, byId, NB, NEW, S, $, esc, hm, dur, count, icon, hasVod, source,
     SCREENS, ACTS, SPECS, HINTS, STATE_HOOKS,
     openLayer, closeLayer, layers, toast, render, nav, focusContent, optionsFor,
   };
@@ -618,6 +629,7 @@
     PROTO.init({
       width: 1920, height: 1080, title: 'Android TV — application complète (étapes 1-5 : toute l\'application)',
       states: [
+        { id: 'proposals', label: 'Montrer ce qui n\'est pas livré', group: 'Propositions', help: 'Tris, « À l\'antenne », rangées du catalogue, « Effacer l\'historique »… Décoché : l\'application telle qu\'elle est' },
         ...(window.TV_EXTRA_STATES || []),
         { id: 'newAccount', label: 'Compte neuf (rien regardé, rien enregistré)', group: 'Compte' },
         { id: 'multiSource', label: 'Plusieurs sources sur le compte', group: 'Compte' },

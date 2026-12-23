@@ -13,6 +13,7 @@
 
   const S = window.PROTO.state;
   const NEW = (t) => `<b style="color:var(--violet)">Proposition :</b> ${t}`;
+  const NB = '<span class="tv-new">proposition</span>';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const fmt = (c) => `${c.slice(0, 4)}-${c.slice(4)}`;
@@ -41,15 +42,16 @@
           <div class="act-logo"><div class="mark">L</div><span>Lumo</span></div>
           <h1>Activez Lumo sur ce téléviseur</h1>
           <ol class="act-steps">
-            <li><span><b>Scannez le code</b> avec l'appareil photo de votre téléphone, ou ouvrez <span class="url">lumo-tv.com/activate</span></span></li>
-            <li><span><b>Connectez-vous</b>, ou créez votre compte : deux minutes, sur le téléphone</span></li>
-            <li><span><b>Vérifiez le code</b> affiché ici, puis validez</span></li>
+            <li><span><b>Scannez le code</b> avec votre téléphone, ou ouvrez <span class="url">lumo-tv.com/activate</span></span></li>
+            <li><span><b>Connectez-vous</b>, ou créez votre compte sur le téléphone</span></li>
+            <li><span><b>Vérifiez</b> que le code est celui affiché ici, puis validez</span></li>
           </ol>
           <div class="act-code">${cells(tv.code.slice(0, 4))}<span class="gap"></span>${cells(tv.code.slice(4))}</div>
-          <div class="act-exp mono">Code valable encore <span class="cd">${mmss(remaining())}</span>${tv.renewed ? '<span class="renew">Nouveau code</span>' : ''}</div>
+          <div class="act-exp mono">Code valable encore <span class="cd">${mmss(remaining())}</span> — il se renouvelle tout seul${tv.renewed ? '<span class="renew">Nouveau code</span>' : ''}</div>
         </div>
         <div class="act-right">${window.QR.html(tv.code.charCodeAt(0) * 31 + tv.code.charCodeAt(7))}<p>Scannez pour ouvrir la page d'activation avec ce code déjà rempli</p></div>
-        ${S.tvOffline ? '<div class="act-off"><div class="spin"></div><h2>Lumo ne joint pas son service</h2><p>Vérifiez que le téléviseur est connecté à internet. Le code s\'affichera dès que la connexion revient.</p></div>' : ''}
+        ${!S.tvOffline ? '' : S.proposals ? `<div class="act-off"><div class="spin"></div><h2>Lumo ne joint pas son service</h2><p>Vérifiez que le téléviseur est connecté à internet. Le code s'affichera dès que la connexion revient.</p>${NB}</div>`
+          : '<div class="act-off"><h2>Lumo est injoignable</h2><p>Aucun code d\'activation n\'a pu être obtenu. Vérifiez la connexion de ce téléviseur, puis relancez l\'application.</p></div>'}
       </div>`;
     } else if (tv.mode === 'checking') {
       html = '<div class="act center"><div class="spin"></div><h1>Activation…</h1></div>';
@@ -61,8 +63,8 @@
         <div class="act-left">
           <div class="act-logo"><div class="mark">L</div><span>Lumo</span></div>
           <h1>Il ne manque qu'une source</h1>
-          <p class="act-p">Lumo lit l'abonnement IPTV que vous avez déjà : il ne fournit aucune chaîne. Ajoutez-le depuis votre téléphone ; saisir une adresse et un mot de passe à la télécommande serait trop pénible.</p>
-          <div class="act-wait"><div class="spin small"></div><span>Ce téléviseur vérifie toutes les 10 s : la source apparaîtra ici dès qu'elle est ajoutée.</span></div>
+          <p class="act-p">Lumo lit l'abonnement IPTV que vous avez déjà : il ne fournit aucune chaîne. ${S.proposals ? 'Ajoutez-le depuis votre téléphone ; saisir une adresse et un mot de passe à la télécommande serait trop pénible.' : 'Ajoutez-le depuis votre téléphone ou sur le site, puis choisissez « Vérifier maintenant ».'}</p>
+          ${S.proposals ? `<div class="act-wait"><div class="spin small"></div><span>Ce téléviseur vérifie toutes les 10 s : la source apparaîtra ici dès qu'elle est ajoutée. ${NB}</span></div>` : ''}
           <div class="act-btns" data-zone="ns" data-axis="x">
             <div class="btn primary" data-f data-kind="act-btn" data-act="check" data-key="ns:check">Vérifier maintenant</div>
           </div>
@@ -98,16 +100,23 @@
     const wait = 5000 - ((Date.now() - tv.issued) % 5000);
     setTimeout(() => {
       tv.mode = 'checking'; renderTv();
-      setTimeout(() => { tv.mode = 'welcome'; renderTv(); setTimeout(() => { tv.mode = 'needsSource'; renderTv(); }, 2600); }, 700);
+      setTimeout(() => {
+        // Delivered: the television goes straight to the application.
+        if (!S.proposals) { tv.mode = 'needsSource'; renderTv(); return; }
+        tv.mode = 'welcome'; renderTv(); setTimeout(() => { tv.mode = 'needsSource'; renderTv(); }, 2600); }, 700);
     }, wait);
   }
   let checkTimer = null;
   function checkSource(manual) {
     if (tv.mode !== 'needsSource') return;
-    if (S.sourceAdded) { tv.mode = 'found'; renderTv(); return; }
+    if (S.sourceAdded) {
+      if (S.proposals) { tv.mode = 'found'; renderTv(); return; }
+      tvToast('Source trouvée : Lumo s\'ouvre'); setTimeout(() => { window.location.href = '../tv/app.html'; }, 1200);
+      return;
+    }
     if (manual) tvToast('Aucune source pour l\'instant');
   }
-  setInterval(() => { if (tv.mode === 'needsSource' && S.sourceAdded) checkSource(false); }, 10000);
+  setInterval(() => { if (S.proposals && tv.mode === 'needsSource' && S.sourceAdded) checkSource(false); }, 10000);
   tvEl.addEventListener('f:ok', (e) => {
     const a = e.target.closest('[data-act]');
     if (!a) return;
@@ -274,7 +283,7 @@
     `<a class="pbtn primary" href="source.html" style="text-decoration:none">Ajouter une source</a>
      <button class="pbtn ghost" data-tap="simSource">Simuler : source ajoutée</button>`), {});
   }
-  P.on('simSource', () => { PROTO.setState('sourceAdded', true); P.toast('Source ajoutée (simulation). Le téléviseur la trouvera à sa prochaine vérification.'); });
+  P.on('simSource', () => { PROTO.setState('sourceAdded', true); P.toast('Source ajoutée (simulation). Sur le téléviseur : « Vérifier maintenant ».'); });
 
   // ---- Harness -------------------------------------------------------------------------------
   const PHONE_NOTES = {
@@ -286,17 +295,18 @@
     success: ['Le nom du téléviseur activé est affiché (prévu : la page web actuelle ne le montre pas encore).', 'La suite est proposée tout de suite : ajouter une source.'],
   };
   const TV_NOTES = {
-    code: ['Rien n\'est sélectionnable : le téléviseur attend, la télécommande ne sert à rien ici.', 'Code de 8 caractères en 4 + 4, sans lettres ambiguës (pas de I, L, O, 0, 1) ; valable 10 minutes, compte à rebours visible.', 'À expiration, un nouveau code remplace l\'ancien sans rien demander. ' + NEW('un court « Nouveau code » signale le changement, pour qui était en train de le recopier.'), 'Le téléviseur interroge le service toutes les 5 s : l\'activation se voit au plus 5 s après la validation.'],
+    code: ['Rien n\'est sélectionnable : le téléviseur attend, la télécommande ne sert à rien ici.', 'Code de 8 caractères en 4 + 4, sans lettres ambiguës (pas de I, L, O, 0, 1) ; valable 10 minutes, compte à rebours visible.', 'À expiration, un nouveau code remplace l\'ancien sans rien demander ; « Nouveau code » signale le changement, pour qui était en train de le recopier.', NEW('après une panne, réessayer seul. L\'application demande de la relancer.'), 'Le téléviseur interroge le service toutes les 5 s : l\'activation se voit au plus 5 s après la validation.'],
     checking: ['Transition courte entre la validation et le compte.'],
-    welcome: ['Le téléviseur salue la personne par son prénom et dit sous quel nom il est enregistré.'],
-    needsSource: ['Compte sans source : le téléviseur explique ce qu\'est une source et où l\'ajouter (le téléphone).', NEW('aujourd\'hui ce téléviseur ne remarque pas une source ajoutée ailleurs avant un redémarrage de Lumo. Il vérifie ici toutes les 10 s, et « Vérifier maintenant » le fait tout de suite.')],
-    found: ['La source trouvée est annoncée avec ce qu\'elle contient ; « Ouvrir Lumo » mène à l\'application (prototype complet).'],
+    welcome: [NEW('écran de transition ; l\'application s\'ouvre directement.'), 'Le téléviseur salue la personne par son prénom et dit sous quel nom il est enregistré.'],
+    needsSource: ['Compte sans source : le téléviseur explique ce qu\'est une source et où l\'ajouter (le téléphone).', '« Vérifier maintenant » relit les sources du compte : rien ne les relit tout seul.', NEW('vérifier aussi toutes les 10 s, sans rien appuyer.')],
+    found: [NEW('écran d\'annonce ; l\'application ouvre directement l\'accueil.'), 'La source trouvée est annoncée avec ce qu\'elle contient ; « Ouvrir Lumo » mène à l\'application (prototype complet).'],
   };
 
   PROTO.init({
     devices: [{ sel: '.stage.tv', width: 1920, height: 1080 }, { sel: '.stage.phone', width: 390, height: 844 }],
     title: 'Parcours — inscription et activation du téléviseur',
     states: [
+      { id: 'proposals', label: 'Montrer ce qui n\'est pas livré', group: 'Propositions', help: 'Accueil par le prénom, vérification toutes les 10 s, reprise après une panne' },
       { id: 'shortCode', label: 'Code du téléviseur valable 20 s (pour voir le renouvellement)', group: 'Téléviseur' },
       { id: 'tvOffline', label: 'Téléviseur hors ligne', group: 'Téléviseur' },
       { id: 'sourceAdded', label: 'Une source a été ajoutée depuis le téléphone', group: 'Téléviseur' },
@@ -311,7 +321,11 @@
     onState(state, changed) {
       if (changed === 'shortCode') { newCode(); renderTv(); }
       if (changed === 'tvOffline') renderTv();
-      if (changed === 'sourceAdded' && state.sourceAdded && tv.mode === 'needsSource') setTimeout(() => checkSource(false), 1500);
+      if (changed === 'sourceAdded' && S.proposals && state.sourceAdded && tv.mode === 'needsSource') setTimeout(() => checkSource(false), 1500);
+      if (changed === 'proposals') {
+        if (!S.proposals && (tv.mode === 'welcome' || tv.mode === 'found')) tv.mode = 'needsSource';
+        renderTv();
+      }
       if (!changed) { tv.mode = 'code'; tv.old = []; tv.renewed = false; newCode(); renderTv(); web.signedIn = false; camera(); }
     },
     spec(el) { return el && el.dataset.act === 'check' ? { title: 'Vérifier maintenant', keys: { 'OK': 'relit les sources du compte tout de suite' } } : null; },

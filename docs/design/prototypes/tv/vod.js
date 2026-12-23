@@ -73,7 +73,8 @@
   const allOf = (kind) => (kind === 'films' ? D.films : D.series);
   const listFor = (kind) => {
     const st = vod[kind];
-    return allOf(kind).filter((i) => st.genre === 'all' || i.genres.includes(st.genre)).slice().sort(SORTS[st.sort][1]);
+    return allOf(kind).filter((i) => st.genre === 'all' || i.genres.includes(st.genre)).slice()
+      .sort(S.proposals ? SORTS[st.sort][1] : () => 0); // delivered: the order of the source (US-029)
   };
   function progressBar(it) {
     if (it.kind === 'film') {
@@ -86,7 +87,7 @@
   function gridCard(it, keyPrefix) {
     return `<div class="card poster" data-f data-kind="poster" data-key="${keyPrefix}:${it.id}" data-id="${it.id}" data-act="open:${it.id}">
       <div class="frame">${A.poster(it, { noBadge: true })}${T.app.myList.has(it.id) ? '<span class="in-list">✓</span>' : ''}
-      ${it.kind === 'film' && vod.seen.has(it.id) ? '<span class="seen-tag">Vu</span>' : ''}${progressBar(it)}</div></div>`;
+      ${it.kind === 'film' && vod.seen.has(it.id) && (S.proposals || keyPrefix === 'hs') ? '<span class="seen-tag">Vu</span>' : ''}${progressBar(it)}</div></div>`;
   }
   function metaLine(it) {
     if (it.kind === 'film') return `${it.year} · ${dur(it.duration)} · ${it.genres.join(', ')} · ★ ${it.rating}`;
@@ -103,8 +104,8 @@
         screen.classList.add('vod-grid');
         screen.innerHTML = `<div class="vg-head"><h1>${kind === 'films' ? 'Films' : 'Séries'}</h1>
           <div class="vg-filters" data-zone="vgf" data-axis="x">
-            <div class="pill" data-f data-kind="vg-filter" data-down=".vg-grid [data-f]" data-act="vgenre:${kind}" data-key="vg:genre">${st.genre === 'all' ? 'Tous les genres' : esc(st.genre)} <span>▾</span></div>
-            <div class="pill" data-f data-kind="vg-filter" data-down=".vg-grid [data-f]" data-act="vsort:${kind}" data-key="vg:sort">${SORTS[st.sort][0]} <span>▾</span></div></div>
+            <div class="pill" data-f data-kind="vg-filter" data-down=".vg-grid [data-f]" data-act="vgenre:${kind}" data-key="vg:genre">${st.genre === 'all' ? 'Toutes les catégories' : esc(st.genre)} <span>▾</span></div>
+            ${S.proposals ? `<div class="pill" data-f data-kind="vg-filter" data-down=".vg-grid [data-f]" data-act="vsort:${kind}" data-key="vg:sort">${SORTS[st.sort][0]} <span>▾</span> ${T.NB}</div>` : ''}</div>
           <span class="vg-count mono">${list.length} ${word}</span></div>
           <div class="vg-info"></div>
           <div class="vg-vp"><div class="vg-grid" data-zone="vgrid">${list.map((i) => gridCard(i, 'g')).join('')}</div></div>`;
@@ -124,8 +125,9 @@
         return { title: kind === 'films' ? 'Films' : 'Séries', notes: [
           'Grille de 7 affiches ; la rangée active reste en 2e position, la précédente reste visible au-dessus.',
           'Le titre et les infos de l\'affiche sous le focus s\'affichent en haut : l\'affiche n\'a pas à tout porter.',
-          'Deux filtres seulement, au-dessus de la grille : genre et ordre. ▲ depuis la première rangée y mène.',
-          'Une barre sous l\'affiche indique un film commencé ; « Vu » un film terminé.',
+          'Un filtre, au-dessus de la grille : la catégorie. ▲ depuis la première rangée y mène.',
+          'Une barre sous l\'affiche indique un film commencé.',
+          T.NEW('l\'ordre de la grille (US-029 : le contrat n\'a pas de tri), et « Vu » sur les films terminés.'),
         ] };
       },
     };
@@ -149,7 +151,8 @@
         prog = `<div class="sp-prog"><span class="bar"><i style="width:${Math.round((p / it.duration) * 100)}%"></i></span>Reste ${dur(it.duration - p)}</div>`;
       } else actions = btn('play', `vplay:${it.id}:start`, seen ? '▶ Revoir' : '▶ Lecture', true);
       actions += btn('list', `dlist:${it.id}`, inList ? '✓ Dans Ma liste' : '+ Ma liste');
-      actions += btn('seen', `dseen:${it.id}`, seen ? 'Marquer comme non vu' : '✓ Marquer comme vu');
+      if (!seen) actions += btn('seen', `dseen:${it.id}`, '✓ Marquer comme vu');
+      else if (S.proposals) actions += btn('seen', `dseen:${it.id}`, `Marquer comme non vu ${T.NB}`);
       if (seen && !p) prog = '<div class="sp-prog">Vu</div>';
       const sim = D.films.filter((f) => f !== it && f.genres.some((g) => it.genres.includes(g))).slice(0, 14);
       low = `<div class="sp-low"><div class="sp-low-h">Dans le même genre</div>
@@ -175,7 +178,7 @@
           <h1>${esc(it.title)}</h1>
           <div class="sp-meta">${metaLine(it)}</div>
           <p class="sp-syn">${esc(it.synopsis)}</p>
-          <div class="sp-tracks">Audio : ${tr.audio.join(', ')} · Sous-titres : ${tr.subs.length ? tr.subs.join(', ') : 'aucun'}</div>
+          ${S.proposals ? `<div class="sp-tracks">Audio : ${tr.audio.join(', ')} · Sous-titres : ${tr.subs.length ? tr.subs.join(', ') : 'aucun'} ${T.NB}</div>` : ''}
           ${prog}
           <div class="sp-actions" data-zone="sp-actions" data-axis="x">${actions}</div>
         </div>${low}
@@ -200,7 +203,7 @@
       className: 'is-sheet',
       focus: '.sp-actions .primary',
       spec: () => (it.kind === 'film'
-        ? { title: 'Fiche film', notes: ['S\'ouvre par OK sur une affiche, le bouton principal déjà sous le focus : OK OK suffit pour lancer.', 'Le bouton principal dit ce qu\'il fera : Lecture, Reprendre à 52:00, Revoir. Pas de question « Reprendre ? » dans le lecteur : la décision est prise ici, et « Recommencer » est à côté.', 'Audio et sous-titres disponibles sont annoncés avant de lancer.', '▼ descend vers « Dans le même genre » ; le haut de la fiche remonte pour faire de la place.'] }
+        ? { title: 'Fiche film', notes: ['S\'ouvre par OK sur une affiche, le bouton principal déjà sous le focus : OK OK suffit pour lancer.', 'Le bouton principal dit ce qu\'il fera : Lecture, Reprendre à 52:00, Revoir. Pas de question « Reprendre ? » dans le lecteur : la décision est prise ici, et « Recommencer » est à côté.', T.NEW('annoncer l\'audio et les sous-titres avant de lancer (absents du contrat), et « Marquer comme non vu ».'), '▼ descend vers « Dans le même genre » ; le haut de la fiche remonte pour faire de la place.'] }
         : { title: 'Fiche série', notes: ['Le bouton principal vise toujours le bon épisode : celui en cours, sinon le suivant du dernier vu.', 'Saisons en onglets : la liste des épisodes suit dès que le focus passe sur une saison.', 'En descendant, le focus arrive sur l\'épisode à regarder, pas sur le premier de la saison.', 'Menu sur un épisode : lire depuis le début, marquer comme vu, marquer la saison comme vue.'] }),
     });
   }
@@ -239,7 +242,8 @@
     const p = vod.pos[e.id]; const seen = vod.seen.has(e.id);
     const items = [['▶', p && !seen ? `Reprendre à ${clock(p * 60)}` : 'Lecture', `vep:${e.id}:${p && !seen ? 'resume' : 'start'}`]];
     if (p && !seen) items.push(['↺', 'Lire depuis le début', `vep:${e.id}:start`]);
-    items.push([seen ? '−' : '✓', seen ? 'Marquer comme non vu' : 'Marquer comme vu', `epseen:${e.id}`]);
+    if (!seen) items.push(['✓', 'Marquer comme vu', `epseen:${e.id}`]);
+    else if (S.proposals) items.push(['−', `Marquer comme non vu ${T.NB}`, `epseen:${e.id}`]);
     items.push(['✓', `Marquer la saison ${e.season} comme vue`, `seasonseen:${e.id}`]);
     const wrap = T.openLayer(`<div class="panel"><div class="detail kicker">${label(e)}</div><h3>${esc(e.title)}</h3>
       <div class="list" data-zone="epopts" data-axis="y">${items.map(([ic, l, a]) => `<div class="item" data-f data-kind="option" data-act="${a}"><span class="ic">${ic}</span>${l}</div>`).join('')}</div></div>`,
@@ -275,8 +279,8 @@
           <div class="vp-btns" data-zone="vp-btns" data-axis="x">
             <div class="btn" data-f data-kind="vp-btn" data-key="vp:toggle" data-act="vtoggle">❚❚ Pause</div>
             <div class="btn" data-f data-kind="vp-btn" data-key="vp:tracks" data-act="vtracks">Audio et sous-titres</div>
-            ${ep ? '<div class="btn" data-f data-kind="vp-btn" data-key="vp:eps" data-act="veps">Épisodes</div>' : ''}
-            ${hasNext ? '<div class="btn" data-f data-kind="vp-btn" data-key="vp:next" data-act="vnext">Épisode suivant ▶▶</div>' : ''}
+            ${ep && S.proposals ? `<div class="btn" data-f data-kind="vp-btn" data-key="vp:eps" data-act="veps">Épisodes ${T.NB}</div>` : ''}
+            ${hasNext && S.proposals ? `<div class="btn" data-f data-kind="vp-btn" data-key="vp:next" data-act="vnext">Épisode suivant ▶▶ ${T.NB}</div>` : ''}
             <div class="btn" data-f data-kind="vp-btn" data-key="vp:start" data-act="vfromstart">↺ Depuis le début</div>
           </div>
         </div>
@@ -400,7 +404,7 @@
         <div class="vp-next-t">${label(n)} · ${esc(n.title)}</div>
         <div class="actions" data-zone="vp-next" data-axis="x">
           <div class="btn primary" data-f data-kind="vp-nextbtn" data-act="vnext" data-key="vn:play">▶ Lire maintenant</div>
-          <div class="btn" data-f data-kind="vp-nextbtn" data-act="vnextno" data-key="vn:no">Voir le générique</div></div></div>`;
+          ${S.proposals ? `<div class="btn" data-f data-kind="vp-nextbtn" data-act="vnextno" data-key="vn:no">Voir le générique ${T.NB}</div>` : ''}</div></div>`;
     box.hidden = false;
     hideCtl();
     FOCUS.set(box.querySelector('.primary'));
@@ -477,7 +481,8 @@
         'L\'image seule tant qu\'on ne touche à rien ; une touche fait apparaître les commandes, qui se masquent après 5 s de lecture (jamais en pause).',
         '◀ ▶ avancent ou reculent de 10 s ; en appuyant plusieurs fois de suite, le pas grandit (30 s, 1 min, 2 min, 5 min) et s\'affiche au-dessus du curseur.',
         'Retour masque d\'abord les commandes, puis quitte : on ne sort pas d\'un film par accident. La position est enregistrée à chaque sortie.',
-        'Fin d\'épisode : une carte « Épisode suivant » apparaît pendant le générique avec un décompte ; « Voir le générique » l\'écarte.',
+        'Fin d\'épisode : une carte « Épisode suivant » apparaît pendant le générique avec un décompte ; Retour l\'écarte.',
+        T.NEW('« Épisodes » et « Épisode suivant » dans les commandes, « Voir le générique » sur la carte.'),
         'Un titre que la source n\'envoie pas a son écran à lui, avec « Réessayer » et « Retour à la fiche ».',
       ] }),
     });
@@ -585,8 +590,8 @@
   };
   A_.vgenre = (kind) => {
     const all = allOf(kind); const st = vod[kind];
-    const opts = [['all', 'Tous les genres', all.length], ...D.genres.map((g) => [g, g, all.filter((i) => i.genres.includes(g)).length]).filter((x) => x[2])];
-    T.openLayer(`<div class="panel"><div class="detail kicker">${kind === 'films' ? 'Films' : 'Séries'}</div><h3>Genre</h3>
+    const opts = [['all', 'Toutes les catégories', all.length], ...D.genres.map((g) => [g, g, all.filter((i) => i.genres.includes(g)).length]).filter((x) => x[2])];
+    T.openLayer(`<div class="panel"><div class="detail kicker">${kind === 'films' ? 'Films' : 'Séries'}</div><h3>Catégorie</h3>
       <div class="sched-vp"><div class="list" data-zone="vgenres" data-axis="y">${opts.map(([id, l, n]) => `
         <div class="item" data-f data-kind="option" data-act="vsetgenre:${kind}:${id}" data-key="gn:${id}"><span class="ic">${st.genre === id ? '✓' : ''}</span>${esc(l)}<span class="sub">${n}</span></div>`).join('')}</div></div></div>`,
     { focus: `[data-key="gn:${st.genre}"]` });
@@ -723,11 +728,11 @@
     'vg-filter': { title: 'Filtre de la grille', keys: { 'OK': 'ouvre la liste des choix (panneau latéral)', '▼': 'grille' }, notes: ['Le filtre choisi reste quand on quitte et revient sur l\'écran.'] },
     'sp-btn': { title: 'Action de la fiche', keys: { 'OK': 'valide', '◀ ▶': 'action voisine', '▼': 'plus bas (même genre, saisons)', 'Retour': 'ferme la fiche, le focus revient sur l\'affiche' } },
     season: { title: 'Onglet de saison', keys: { '◀ ▶': 'saison voisine, les épisodes suivent', '▼': 'épisodes, sur celui à regarder' } },
-    episode: { title: 'Épisode', keys: { 'OK': 'lit (reprend s\'il est commencé)', 'Menu / OK long': 'depuis le début, vu / non vu, saison vue', '▲': 'saisons' }, notes: ['La barre indique un épisode commencé, « Vu » un épisode terminé. Le résumé s\'affiche sous la rangée.'] },
+    episode: { title: 'Épisode', keys: { 'OK': 'lit (reprend s\'il est commencé)', 'Menu / OK long': 'depuis le début, marquer comme vu, saison vue', '▲': 'saisons' }, notes: ['La barre indique un épisode commencé, « Vu » un épisode terminé. Le résumé s\'affiche sous la rangée.'] },
     'vp-surface': { title: 'Image du lecteur', keys: { 'OK': 'pause / lecture et commandes', '◀ ▶': 'recule / avance de 10 s', '▲ ▼': 'commandes', 'Menu': 'audio et sous-titres', 'Retour': 'quitte (position enregistrée)' } },
     'vp-seek': { title: 'Barre de lecture', keys: { '◀ ▶': '±10 s, le pas grandit si on insiste', 'OK': 'pause / lecture', '▼': 'boutons', 'Retour': 'masque les commandes' }, notes: ['« Fin à 23:12 » : l\'heure de fin compte plus qu\'un temps restant pour décider de lancer un épisode de plus.'] },
     'vp-btn': { title: 'Bouton du lecteur', keys: { 'OK': 'valide', '▲': 'barre de lecture', 'Retour': 'masque les commandes' } },
-    'vp-nextbtn': { title: 'Épisode suivant', keys: { 'OK': 'lance tout de suite', 'Retour': 'écarte la carte (« Voir le générique »)' }, notes: ['Sans action, l\'épisode suivant démarre à la fin du décompte.'] },
+    'vp-nextbtn': { title: 'Épisode suivant', keys: { 'OK': 'lance tout de suite', 'Retour': 'écarte la carte' }, notes: ['Sans action, l\'épisode suivant démarre à la fin du décompte.'] },
     'vp-errbtn': { title: 'Action sur une erreur de lecture', keys: { 'OK': 'valide' } },
   });
 })();

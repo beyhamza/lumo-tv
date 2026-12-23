@@ -54,15 +54,17 @@
     if (!qs.every((x) => ws.some((w) => w.startsWith(x)))) return 0;
     return t.startsWith(norm(q).trim()) ? 3 : ws[0].startsWith(qs[0]) ? 2 : 1;
   }
+  // Delivered: the text anywhere in the name, nothing else (contract, `q`).
+  const within = (text, q) => (norm(text).includes(norm(q)) ? 1 : 0);
   function search(q) {
     const chans = sourceChannels();
     const vod = T.hasVod() && !S.syncing;
-    const num = /^\d+$/.test(q.trim()) ? +q.trim() : null;
-    const rank = (list, f) => list.map((i) => [score(f(i), q), i]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    const num = S.proposals && /^\d+$/.test(q.trim()) ? +q.trim() : null;
+    const rank = (list, f) => list.map((i) => [(S.proposals ? score : within)(f(i), q), i]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
     const channels = num != null ? chans.filter((c) => String(c.number).startsWith(String(num))) : rank(chans, (c) => c.name);
-    const films = vod && num == null ? rank(D.films, (f) => `${f.title} ${f.genres.join(' ')}`) : [];
-    const series = vod && num == null ? rank(D.series, (s) => `${s.title} ${s.genres.join(' ')}`) : [];
-    const onNow = num == null ? chans.filter((c) => { const p = D.nowOn(c); return p && score(p.title, q); }) : [];
+    const films = vod && num == null ? rank(D.films, (f) => (S.proposals ? `${f.title} ${f.genres.join(' ')}` : f.title)) : [];
+    const series = vod && num == null ? rank(D.series, (s) => (S.proposals ? `${s.title} ${s.genres.join(' ')}` : s.title)) : [];
+    const onNow = S.proposals && num == null ? chans.filter((c) => { const p = D.nowOn(c); return p && score(p.title, q); }) : [];
     return { channels, films, series, onNow };
   }
 
@@ -71,9 +73,10 @@
   // Filters: chosen before or after typing, kept while typing. « Tout » shows short rows
   // ending with a « Tout voir » card; a type shows every match in a grid.
   const FILTERS = [['all', 'Tout'], ['ch', 'Chaînes'], ['fi', 'Films'], ['se', 'Séries'], ['now', 'À l\'antenne']];
-  const ROW_MAX = { ch: 8, fi: 12, se: 12, now: 8 };
+  const ROW_MAX = { ch: 12, fi: 12, se: 12, now: 12 };
   const NOUN = { ch: ['chaîne', 'chaînes'], fi: ['film', 'films'], se: ['série', 'séries'], now: ['programme en cours', 'programmes en cours'] };
-  const PH = { all: 'Titre, chaîne, numéro, genre…', ch: 'Nom ou numéro de chaîne…', fi: 'Titre ou genre de film…', se: 'Titre ou genre de série…', now: 'Programme en cours…' };
+  const PH = { all: 'Titre ou chaîne…', ch: 'Nom de chaîne…', fi: 'Titre de film…', se: 'Titre de série…' };
+  const PH_NEW = { all: 'Titre, chaîne, numéro, genre…', ch: 'Nom ou numéro de chaîne…', fi: 'Titre ou genre de film…', se: 'Titre ou genre de série…', now: 'Programme en cours…' };
   const KEYS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u',
     'v', 'w', 'x', 'y', 'z', '\'', '-', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
@@ -98,9 +101,9 @@
   function updateQuery() {
     const q = $('.s-q');
     if (!q) return;
-    q.innerHTML = srch.q ? esc(srch.q) : `<span class="ph">${PH[srch.filter]}</span>`;
+    q.innerHTML = srch.q ? esc(srch.q) : `<span class="ph">${(S.proposals ? PH_NEW : PH)[srch.filter]}</span>`;
     clearTimeout(srch.timer);
-    srch.timer = setTimeout(renderResults, srch.q ? 250 : 0);
+    srch.timer = setTimeout(renderResults, srch.q ? 350 : 0);
   }
   const cardsOf = (id, list) => list.map((i) => (id === 'ch' ? channelCard(i, 'sc') : id === 'now' ? channelCard(i, 'sn', true) : poster(i, id === 'fi' ? 'sf' : 'ss'))).join('');
   const noun = (id, n) => NOUN[id][n > 1 ? 1 : 0];
@@ -109,8 +112,8 @@
     if (!bar) return;
     const vod = T.hasVod();
     const n = r ? { all: r.channels.length + r.films.length + r.series.length + r.onNow.length, ch: r.channels.length, fi: r.films.length, se: r.series.length, now: r.onNow.length } : null;
-    bar.innerHTML = FILTERS.filter(([id]) => vod || (id !== 'fi' && id !== 'se')).map(([id, l]) =>
-      `<div class="pill${srch.filter === id ? ' is-sel' : ''}${n && !n[id] ? ' is-zero' : ''}" data-f data-kind="s-filter" data-act="sfilter:${id}" data-key="sf:${id}" data-down=".s-res-in [data-f]">${l}${n ? ` <span class="n">${n[id]}</span>` : ''}</div>`).join('');
+    bar.innerHTML = FILTERS.filter(([id]) => S.proposals || id !== 'now').filter(([id]) => vod || (id !== 'fi' && id !== 'se')).map(([id, l]) =>
+      `<div class="pill${srch.filter === id ? ' is-sel' : ''}${n && !n[id] ? ' is-zero' : ''}" data-f data-kind="s-filter" data-act="sfilter:${id}" data-key="sf:${id}" data-down=".s-res-in [data-f]">${l}${n ? ` <span class="n">${n[id]}</span>` : ''}${id === 'now' ? ` ${T.NB}` : ''}</div>`).join('');
   }
   function renderResults() {
     const box = $('.s-res-in');
@@ -124,7 +127,7 @@
       const top = kind.slice().sort((a, b) => b.rating - a.rating).slice(0, 12);
       box.innerHTML = sectionsHtml([
         { id: 'recent', title: 'Recherches récentes', cards: srch.recent.map((r) => `<div class="chip" data-f data-kind="s-chip" data-act="srecent:${esc(r)}" data-key="sr:${esc(r)}">↺ ${esc(r)}</div>`).join('') },
-        ...(T.hasVod() && (f === 'all' || f === 'fi' || f === 'se') ? [{ id: 'top', title: f === 'se' ? 'Les séries les mieux notées' : 'Les films les mieux notés', cards: top.map((i) => poster(i, 'st')).join('') }] : []),
+        ...(S.proposals && T.hasVod() && (f === 'all' || f === 'fi' || f === 'se') ? [{ id: 'top', title: `${f === 'se' ? 'Les séries les mieux notées' : 'Les films les mieux notés'} ${T.NB}`, cards: top.map((i) => poster(i, 'st')).join('') }] : []),
       ]);
       return;
     }
@@ -134,11 +137,11 @@
     const titles = { ch: 'Chaînes', fi: 'Films', se: 'Séries', now: 'En ce moment à l\'antenne' };
     const partial = S.syncing && T.hasVod() && f !== 'ch' && f !== 'now' ? '<p class="s-note">Films et séries en cours de téléchargement : ils apparaîtront dans les résultats dès la fin.</p>' : '';
     const noneAt = `<div class="s-empty"><h2>Aucun résultat pour « ${esc(q)} »</h2>
-      <p>Vérifiez l'orthographe ou essayez un mot du titre. La recherche porte sur la source active, <b>${esc(T.source().name)}</b>${D.sources.length > 1 && S.multiSource ? ' ; changez de source depuis le menu latéral pour chercher dans l\'autre' : ''}.</p></div>`;
+      <p>Rien dans ${esc(T.source().name)} ne porte ce nom. Essayez moins de lettres, ou une autre orthographe.</p></div>`;
     if (f === 'all') {
       const secs = ['ch', 'fi', 'se', 'now'].filter((id) => lists[id].length).map((id) => {
         const all = lists[id]; const shown = all.slice(0, ROW_MAX[id]);
-        const more = all.length > shown.length ? `<div class="card see-all${id === 'ch' || id === 'now' ? ' wide' : ''}" data-f data-kind="s-more" data-act="sfilter:${id}:${shown.length}" data-key="sm:${id}"><b>Tout voir</b><span>${all.length} ${noun(id, all.length)}</span></div>` : '';
+        const more = all.length > shown.length ? `<div class="card see-all${id === 'ch' || id === 'now' ? ' wide' : ''}" data-f data-kind="s-more" data-act="sfilter:${id}:${shown.length}" data-key="sm:${id}"><b>Tout voir</b><span>${all.length} résultats</span></div>` : '';
         return { id, title: titles[id], count: all.length, cards: cardsOf(id, shown) + more };
       });
       box.innerHTML = partial + sectionsHtml(secs, noneAt);
@@ -177,12 +180,13 @@
     },
     spec() {
       return { title: 'Rechercher', notes: [
-        'Clavier alphabétique à gauche, résultats à droite qui se mettent à jour pendant la saisie (0,25 s après la dernière lettre) : pas de bouton « Valider ».',
-        'Une recherche porte sur les chaînes (nom ou numéro), les films et séries (titre ou genre), et les programmes en cours.',
+        'Clavier alphabétique à gauche, résultats à droite qui se mettent à jour pendant la saisie (0,35 s après la dernière lettre) : pas de bouton « Valider ».',
+        'Une recherche porte sur le nom des chaînes et le titre des films et des séries, dans la source active.',
         'Accents et majuscules ignorés : « ete » trouve « Été ».',
         '▶ depuis la dernière colonne du clavier mène aux résultats ; Retour depuis les résultats revient au clavier, la saisie est conservée.',
-        '<b style="color:var(--violet)">Proposition :</b> filtres Tout · Chaînes · Films · Séries · À l\'antenne au-dessus des résultats, avec le nombre de résultats de chacun. On peut filtrer avant de taper (« Films », puis le titre) ou après ; le filtre reste pendant la saisie.',
-        'En « Tout », chaque rangée est courte et finit par une carte « Tout voir » qui ouvre le filtre correspondant, focus sur le premier titre pas encore vu. Un filtre montre tous les résultats en grille.',
+        'Filtres Tout · Chaînes · Films · Séries au-dessus des résultats, avec le nombre de résultats de chacun. On peut filtrer avant de taper (« Films », puis le titre) ou après ; le filtre reste pendant la saisie.',
+        'En « Tout », chaque rangée est courte et finit par une carte « Tout voir » qui ouvre le filtre correspondant. Un filtre montre tous les résultats en grille.',
+        T.NEW('filtre « À l\'antenne » (US-030), recherche par genre et par numéro de chaîne, « les mieux notés » avant la saisie (US-029), et « Tout voir » qui arrive sur le premier titre pas encore affiché.'),
         'Au retour d\'une fiche, la saisie, les résultats et le focus sont là où on les a laissés.',
         'Un clavier physique tape directement ; la touche de dictée de la télécommande est simulée par « Dicter ».',
       ] };
@@ -231,7 +235,7 @@
       if (recent.length) secs.push({ id: 'rc', title: 'Chaînes regardées récemment', count: recent.length, cards: recent.map((c) => channelCard(c, 'hr')).join('') });
       if (seen.length) secs.push({ id: 'seen', title: 'Films vus', count: seen.length, cards: seen.map((i) => poster(i, 'hs')).join('') });
       body = `<div class="lib-bar" data-zone="lib-bar2" data-axis="x"><span class="lib-note">L'historique est propre à votre compte et suit la source active.</span>
-          ${secs.length ? '<div class="btn small" data-f data-kind="lib-btn" data-act="histclear" data-key="hist:clear">Effacer l\'historique</div>' : ''}</div>
+          ${secs.length && S.proposals ? `<div class="btn small" data-f data-kind="lib-btn" data-act="histclear" data-key="hist:clear">Effacer l'historique ${T.NB}</div>` : ''}</div>
         ${secs.length ? `<div class="lib-secs"><div class="lib-secs-in">${sectionsHtml(secs)}</div></div>`
           : '<div class="lib-empty"><h2>Rien pour l\'instant</h2><p>Ce que vous regardez apparaît ici : films et épisodes en cours, chaînes récentes, films terminés.</p></div>'}`;
     }
@@ -298,8 +302,8 @@
     spec() {
       const notes = {
         list: ['Ma liste : les derniers ajouts en premier, filtre Tout / Films / Séries.', 'Menu sur une affiche : « Retirer de Ma liste » ; le focus passe à l\'affiche voisine, la grille se resserre.'],
-        fav: ['Liste verticale numérotée : la place d\'une chaîne est celle qu\'elle a au zapping et sur l\'accueil.', 'Réorganiser sans glisser-déposer : Menu → Déplacer, puis ▲ ▼, puis OK (Retour annule).', 'Une chaîne retirée disparaît tout de suite, le focus reste à sa place.'],
-        hist: ['En cours, chaînes récentes, films vus : ce qui sert à reprendre, pas un journal complet.', '« Effacer l\'historique » demande confirmation et dit ce qui est effacé.'],
+        fav: [T.NEW('une seule liste, numérotée. L\'application range les favoris en groupes : une colonne de groupes, une grille de chaînes, et des options pour les deux.'), 'Liste verticale numérotée : la place d\'une chaîne est celle qu\'elle a au zapping et sur l\'accueil.', 'Réorganiser sans glisser-déposer : Menu → Déplacer, puis ▲ ▼, puis OK (Retour annule).', 'Une chaîne retirée disparaît tout de suite, le focus reste à sa place.'],
+        hist: ['En cours, chaînes récentes, films vus : ce qui sert à reprendre, pas un journal complet.', T.NEW('« Effacer l\'historique », qui demande confirmation et dit ce qui est effacé. Aucune opération du contrat ne le permet (H1, api-gaps.md).')],
       };
       return { title: 'Ma bibliothèque', notes: ['Trois onglets, et non trois destinations du menu latéral : tout ce que l\'on garde est au même endroit.', ...notes[lib.tab]] };
     },
@@ -316,7 +320,7 @@
     srch.filter = id;
     clearTimeout(srch.timer);
     updateQuery(); clearTimeout(srch.timer); renderResults();
-    if (from != null) {
+    if (from != null && S.proposals) {
       // From « Tout voir »: land on the first title the row did not show.
       const cards = [...document.querySelectorAll('.s-grid [data-f]')];
       FOCUS.set(cards[+from] || cards[0]);
@@ -431,7 +435,13 @@
         <div class="item" data-f data-kind="option" data-act="favremove:${c.id}"><span class="ic">−</span>Retirer des favoris</div></div></div>`);
   });
   T.STATE_HOOKS.push((state, changed) => {
-    if (T.app.dest === 'search' && !T.layers.length) { renderResults(); return true; }
+    if (!S.proposals && srch.filter === 'now') srch.filter = 'all';
+    if (T.app.dest === 'search' && !T.layers.length) {
+      updateQuery(); clearTimeout(srch.timer); renderResults();
+      // A pill or a row may be gone with the proposals.
+      if (!FOCUS.current || !FOCUS.current.isConnected) FOCUS.to('.kb [data-key="kb:a"]');
+      return true;
+    }
     return false;
   });
 
@@ -449,8 +459,8 @@
   Object.assign(T.SPECS, {
     kb: { title: 'Touche du clavier', keys: { 'OK': 'tape la lettre', '◀ ▶ ▲ ▼': 'touche voisine', '▶ (dernière colonne)': 'résultats', 'Retour': 'menu latéral' }, notes: ['Ordre alphabétique en 7 colonnes : à la télécommande, l\'ordre AZERTY oblige à chercher chaque lettre.', 'Pas de touches accentuées : la recherche ignore les accents.'] },
     'kb-act': { title: 'Action du clavier', keys: { 'OK': 'valide' }, notes: ['« Effacer » retire la dernière lettre ; « Tout effacer » vide la saisie et rend les recherches récentes.'] },
-    's-filter': { title: 'Filtre de la recherche', keys: { 'OK': 'filtre les résultats (le compte de chaque filtre se met à jour pendant la saisie)', '▼': 'résultats', 'Retour': 'clavier' }, notes: ['<b style="color:var(--violet)">Proposition.</b> Un filtre sans résultat reste à sa place, grisé : la rangée ne bouge pas pendant la saisie.', 'Le texte d\'aide du champ suit le filtre (« Titre ou genre de film… »).'] },
-    's-more': { title: 'Tout voir', keys: { 'OK': 'ouvre le filtre de cette rangée, sur le premier titre pas encore affiché' }, notes: ['<b style="color:var(--violet)">Proposition.</b> En fin de rangée, là où la flèche ▶ arrive naturellement.'] },
+    's-filter': { title: 'Filtre de la recherche', keys: { 'OK': 'filtre les résultats (le compte de chaque filtre se met à jour pendant la saisie)', '▼': 'résultats', 'Retour': 'clavier' }, notes: ['Un filtre sans résultat reste à sa place, grisé : la rangée ne bouge pas pendant la saisie.', 'Le texte d\'aide du champ suit le filtre (« Titre de film… »).'] },
+    's-more': { title: 'Tout voir', keys: { 'OK': 'ouvre le filtre de cette rangée' }, notes: ['En fin de rangée, là où la flèche ▶ arrive naturellement.'] },
     's-chip': { title: 'Recherche récente', keys: { 'OK': 'relance la recherche' }, notes: ['Une recherche est retenue quand on ouvre l\'un de ses résultats, pas à chaque lettre.'] },
     'lib-tab': { title: 'Onglet de la bibliothèque', keys: { 'OK': 'affiche l\'onglet', '▼': 'contenu' } },
     'lib-pill': { title: 'Filtre de Ma liste', keys: { 'OK': 'filtre', '▼': 'première affiche' } },
