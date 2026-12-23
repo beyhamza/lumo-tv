@@ -174,6 +174,7 @@ fun LiveTvScreen(
     previewViewModel: LivePreviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val previewEnabled by previewViewModel.enabled.collectAsStateWithLifecycle()
     val channelSchedule by viewModel.channelSchedule.collectAsStateWithLifecycle()
     val channels = viewModel.channels.collectAsLazyPagingItems()
 
@@ -282,6 +283,7 @@ fun LiveTvScreen(
                 returnedChannelId = returnedChannelId,
                 onReturnHandled = onReturnHandled,
                 preview = previewViewModel.preview,
+                previewEnabled = previewEnabled,
                 player = previewViewModel.player,
             )
         }
@@ -333,6 +335,7 @@ private fun Browsing(
     returnedChannelId: String?,
     onReturnHandled: () -> Unit,
     preview: LivePreview,
+    previewEnabled: Boolean,
     player: LumoPlayer,
 ) {
     val focusTarget = remember { FocusRequester() }
@@ -352,7 +355,8 @@ private fun Browsing(
     var listFocused by remember { mutableStateOf(false) }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val previewTarget = previewChannel?.id?.takeIf {
-        listFocused &&
+        previewEnabled &&
+            listFocused &&
             !offline &&
             !explainOffline &&
             state.view != DirectView.Guide &&
@@ -741,10 +745,11 @@ private fun Browsing(
                     // go of a surface being destroyed, and a surface per preview
                     // froze the list for up to a second at each channel (S19-02,
                     // measured on the emulator). The logo covers it in between.
+                    // Turned off in Settings (S21-03): the logo stays, and there is no surface.
                     video = LivePreviewVideo(
                         showing = shown != null && shown.id == previewPlaying && playerState is PlaybackState.Playing,
                         surface = previewSurface,
-                    ),
+                    ).takeIf { previewEnabled },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),

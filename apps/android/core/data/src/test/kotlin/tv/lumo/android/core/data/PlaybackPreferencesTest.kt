@@ -19,6 +19,7 @@ import okio.Path.Companion.toOkioPath
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.common.playback.TrackPreferences
 import tv.lumo.android.core.data.repository.DataStorePlaybackPreferences
 
@@ -115,6 +116,44 @@ class PlaybackPreferencesTest {
             assertThat(preferences.mobileDataAllowed()).isFalse()
             assertThat(preferences.settings.first().mobileDataAllowed).isFalse()
         }
+    }
+
+    @Test
+    fun `subtitle size is medium by default and per account (S21-03)`() = runTest {
+        open { preferences ->
+            assertThat(preferences.subtitleSize.first()).isEqualTo(SubtitleSize.Medium)
+            assertThat(preferences.setSubtitleSize(SubtitleSize.VeryLarge)).isTrue()
+            assertThat(preferences.subtitleSize.first()).isEqualTo(SubtitleSize.VeryLarge)
+            assertThat(preferences.settings.first().subtitleSize).isEqualTo(SubtitleSize.VeryLarge)
+            // Choosing a size is not a first use: the languages are still the would-be seed.
+            assertThat(preferences.settings.first().tracks.audioLanguage).isEqualTo("fr")
+
+            account.value = "account-b"
+            assertThat(preferences.subtitleSize.first()).isEqualTo(SubtitleSize.Medium)
+
+            account.value = null
+            assertThat(preferences.setSubtitleSize(SubtitleSize.Small)).isFalse()
+            assertThat(preferences.subtitleSize.first()).isEqualTo(SubtitleSize.Medium)
+        }
+    }
+
+    @Test
+    fun `the Direct's preview is on by default and belongs to the installation (S21-03)`() = runTest {
+        open { preferences ->
+            assertThat(preferences.livePreviewEnabled.first()).isTrue()
+            assertThat(preferences.setLivePreviewEnabled(false)).isTrue()
+
+            account.value = "account-b"
+            assertThat(preferences.livePreviewEnabled.first()).isFalse()
+            assertThat(preferences.settings.first().livePreviewEnabled).isFalse()
+        }
+    }
+
+    @Test
+    fun `an unknown stored size reads as medium (S21-03)`() {
+        assertThat(SubtitleSize.fromKey("gigantic")).isEqualTo(SubtitleSize.Medium)
+        assertThat(SubtitleSize.fromKey(null)).isEqualTo(SubtitleSize.Medium)
+        SubtitleSize.entries.forEach { assertThat(SubtitleSize.fromKey(it.key)).isEqualTo(it) }
     }
 
     @Test

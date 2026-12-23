@@ -47,6 +47,14 @@ object SettingsLinks {
     fun accountDeletionUrlOf(activationUrl: String, language: String): String? =
         pageUrlOf(activationUrl, language, "/delete-account")
 
+    /** "My sources" on the website (S21-03): adding, editing and removing one. Asks to sign in. */
+    fun sourcesUrlOf(activationUrl: String, language: String): String? =
+        pageUrlOf(activationUrl, language, "/app/sources")
+
+    /** "Account and devices" on the website (S21-03), where a device is disconnected. */
+    fun devicesUrlOf(activationUrl: String, language: String): String? =
+        pageUrlOf(activationUrl, language, "/app/settings/account")
+
     private fun pageUrlOf(activationUrl: String, language: String, path: String): String? {
         val origin = ORIGIN.find(activationUrl.trim())?.value ?: return null
         val locale = if (language.lowercase().startsWith("fr")) "fr" else "en"

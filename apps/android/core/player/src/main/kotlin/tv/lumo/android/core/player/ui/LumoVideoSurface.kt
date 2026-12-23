@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.player.LumoPlayer
 import tv.lumo.android.core.player.Media3Player
 import tv.lumo.android.core.player.cast.CastingLumoPlayer
@@ -43,7 +44,8 @@ import tv.lumo.android.core.player.cast.CastingLumoPlayer
  * cues is drawn over the picture, at a size proportional to its height: the same
  * share of the screen at three metres and at arm's length. Text cues only —
  * bitmap formats are offered as unavailable in the menu rather than drawn as
- * nothing.
+ * nothing. The television lets somebody choose the size (S21-03, [subtitleSize]);
+ * the phone keeps the medium one.
  */
 // media3-ui-compose is still marked @UnstableApi in 1.11 — the whole Compose
 // surface API is. The opt-in is confined to this one function, which is the
@@ -54,6 +56,7 @@ import tv.lumo.android.core.player.cast.CastingLumoPlayer
 fun LumoVideoSurface(
     player: LumoPlayer,
     modifier: Modifier = Modifier,
+    subtitleSize: SubtitleSize = SubtitleSize.Medium,
 ) {
     // The process's player sends to a Chromecast too (S16); the picture is always the phone's own.
     val media3 = ((player as? CastingLumoPlayer)?.local ?: player) as? Media3Player
@@ -68,7 +71,7 @@ fun LumoVideoSurface(
         )
 
         if (cues.isNotEmpty()) {
-            val fontSize = with(LocalDensity.current) { (maxHeight * CUE_HEIGHT_SHARE).toSp() }
+            val fontSize = with(LocalDensity.current) { (maxHeight * subtitleSize.heightShare).toSp() }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -90,9 +93,6 @@ fun LumoVideoSurface(
         }
     }
 }
-
-/** Text height as a share of the picture's: about 48 px on a 1080p television. */
-private const val CUE_HEIGHT_SHARE = 0.045f
 
 /** Lifted off the bottom edge, inside the overscan a television crops. */
 private const val CUE_BOTTOM_SHARE = 0.08f

@@ -59,6 +59,37 @@ object LumoTvIcons {
         "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
         "M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1 -2.1",
     )
+
+    // The sections of Settings (S21-03). The prototype writes them as characters
+    // (◉ ≡ ▶ ◐ ?), which a television's font may lack or draw as emoji.
+    val Account: ImageVector = lineIcon(
+        "Account",
+        "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",
+        "M4 21c0 -4 3.6 -7 8 -7s8 3 8 7",
+    )
+
+    val Sources: ImageVector = lineIcon(
+        "Sources",
+        "M4 6h16M4 12h16M4 18h16",
+    )
+
+    val Playback: ImageVector = lineIcon(
+        "Playback",
+        "M7 4l13 8 -13 8z",
+    )
+
+    val Application: ImageVector = lineIcon(
+        "Application",
+        "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V6a2 2 0 0 1 2 -2z",
+        "M8 21h8",
+    )
+
+    val Help: ImageVector = lineIcon(
+        "Help",
+        "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z",
+        "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-0.7 0.3 -1 0.8 -1 1.7",
+        "M12 17v0.01",
+    )
 }
 
 private fun lineIcon(name: String, vararg paths: String): ImageVector {

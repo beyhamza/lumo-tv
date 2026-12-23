@@ -8,11 +8,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.model.PlaybackTarget
+import tv.lumo.android.core.data.repository.PlaybackPreferencesRepository
 import tv.lumo.android.core.data.repository.PlaybackRepository
 import tv.lumo.android.core.player.LumoPlayer
 import tv.lumo.android.core.player.PlaybackRequest
@@ -117,11 +120,20 @@ class LivePreview(
 @HiltViewModel
 class LivePreviewViewModel @Inject constructor(
     playback: PlaybackRepository,
+    preferences: PlaybackPreferencesRepository,
     /** Exposed for the video surface, which needs the instance rather than its state. */
     val player: LumoPlayer,
 ) : ViewModel() {
 
     val preview = LivePreview(viewModelScope, player, playback::playbackTarget)
+
+    /**
+     * "Video preview in the Direct" (S21-03, Settings → Playback). False until it has
+     * been read, so that nothing starts, and no surface is made, on a television
+     * where somebody turned it off.
+     */
+    val enabled: StateFlow<Boolean> = preferences.livePreviewEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     override fun onCleared() {
         preview.stop()

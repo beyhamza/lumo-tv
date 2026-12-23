@@ -60,8 +60,11 @@ et sur une TV il est le premier endroit où la D-pad atterrit.
 logo. Dès que la télécommande y entre, il s'ouvre par-dessus le contenu : libellés,
 nom de la source, et le contenu s'assombrit. La destination active est en encre cyan
 avec une barre dégradée à gauche ; l'élément focalisé a le fond clair des contrôles.
-`RIGHT` revient sur l'élément du contenu qu'on a quitté (`focusRestorer` de la
-coquille), quelle que soit l'entrée du rail d'où l'on part.
+`RIGHT` revient sur l'élément du contenu qu'on a quitté,
+quelle que soit l'entrée du rail d'où l'on part. Depuis S21-03, la coque ne le fait que
+pour un appui sur la croix (`restoreFocusOnKeys`) : la demande de focus d'un écran qui
+s'ouvre va là où il la vise. Avant, elle pouvait partir vers la carte de l'écran quitté,
+et le focus finissait sur Recherche.
 
 **Aide des touches (S18-04).** La bande en bas à droite dit ce que font les touches
 sur l'élément focalisé ; elle n'est jamais une cible. Un élément qui a un geste que
@@ -433,8 +436,8 @@ la pastille d'où il était parti.
 faisait perdre le focus à l'élément qui l'avait (la pastille), qui le rendait à une
 affiche avant que le panneau puisse le prendre : `DOWN` + `OK` ouvrait alors la
 fiche du film derrière. Le panneau prend le focus lui-même, et redemande tant que
-ce n'est pas lui qui l'a — le `focusRestorer` de la coque peut renvoyer une
-première demande vers la dernière affiche.
+ce n'est pas lui qui l'a — l'élément qui avait le focus peut disparaître
+pendant que le panneau s'ouvre, et emporter une première demande.
 
 **`OK` ouvre la fiche, il ne lance pas le film.** C'est le seul endroit où cet écran
 s'écarte de la grille des chaînes, et c'est ce qu'est un film : une chaîne se lance,
@@ -795,36 +798,36 @@ le dialogue au-dessus de chaque lecteur.
 
 ---
 
-## Réglages (`SettingsTvScreen`) — S8-06
+## Réglages (`SettingsTvScreen`) — S8-06, refait en S21-03
 
-Un sous-menu à gauche — **Sources · Compte et appareils · Application · À propos** —
-et un panneau à droite. Pas de rubrique Lecture avant S13 (US-025) : une entrée
-sans réglage derrière serait un arrêt pour rien. Focus à l'arrivée : *Sources*.
-Un panneau s'ouvre dès que son entrée est focalisée ; `OK` n'a rien à ajouter.
+Les sections à gauche — **Compte et appareils · Mes sources · Lecture · Application ·
+Aide et informations** — et leur contenu à droite. Focus à l'arrivée : l'entrée de la
+section ouverte, *Compte et appareils* la première fois. Une section s'ouvre dès que
+son entrée est focalisée ; `OK` n'a rien à ajouter.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|---|
-| Entrée du sous-menu | entrée précédente, ou bord | entrée suivante, ou bord | **rail** | première cible du panneau, s'il en a une | — | accueil |
-| Sources : *Mes sources* | bord | bord | sous-menu | bord | empile Mes sources (`BACK` y revient) | **sous-menu** |
-| Compte : *Réessayer* (appareils illisibles) | bord | *Déconnecter cette télévision* | sous-menu | bord | relit la liste | sous-menu |
-| Compte : *Déconnecter cette télévision* | *Réessayer* s'il existe, sinon bord | bord | sous-menu | bord | ouvre la confirmation | sous-menu |
-| Confirmation : *Annuler* (focus à l'arrivée) | — | — | *Déconnecter* | — | ferme, focus rendu au déclencheur | ferme |
-| Confirmation : *Déconnecter* | — | — | — | *Annuler* | déconnecte ; graphe reconstruit sur l'activation, pile vidée | ferme |
-| Application, À propos, lignes d'appareils, guidage | texte, pas d'arrêt | | | | | |
+| Entrée de section | entrée précédente, ou bord | entrée suivante, ou bord | **rail** | **première ligne** du contenu, quelle que soit la hauteur de l'entrée | — | rail |
+| Ligne du contenu | ligne précédente, ou bord | ligne suivante, ou bord | **l'entrée de la section ouverte** | bord | voir dessous | l'entrée de la section ouverte |
+| Panneau de choix (langue, taille) | choix précédent, ou bord | choix suivant, ou bord | bloqué | bloqué | retient le choix et ferme, focus rendu à la ligne | ferme, focus rendu à la ligne |
+| Dialogue avec code QR | — | — | — | — | *Terminé* : ferme, focus rendu à la ligne | ferme |
+| Confirmation (déconnexion, suppression du compte) | — | — | — | — | focus à l'arrivée sur *Annuler* | annule |
 
-- Les autres appareils sont en lecture seule sur TV : les révoquer se fait depuis le
-  téléphone ou lumo.tv, et le panneau le dit. La déconnexion est la seule action de
-  compte, derrière une confirmation dont *Annuler* est le défaut.
-- `BACK` dans un panneau revient au sous-menu, puis à l'accueil : c'est l'exception
-  à « `BACK` = accueil » du rail, parce que le sous-menu est une zone de focus à
-  part entière.
-- L'adresse des guides est affichée, pas ouverte : une TV n'a pas de navigateur à
-  proposer.
+`OK` sur une ligne :
+
+- un interrupteur change de valeur sur place ; couper les sous-titres retire leur langue
+  et leur taille, le focus reste sur l'interrupteur ;
+- un réglage à plusieurs valeurs ouvre le panneau de choix, sur la valeur actuelle ;
+- une source empile Mes sources (`BACK` revient aux Réglages) ;
+- un autre appareil, *Ajouter une source*, *Renommer…* et les lignes d'aide montrent un
+  code QR : ces gestes se font sur le téléphone ou lumo-tv.com.
+
+- `LEFT` va à l'entrée de **sa** section, pas à celle qui est à la même hauteur : passer
+  sur une autre entrée l'ouvrirait.
+- « Ce téléviseur », la version, la qualité vidéo et la note sur les contenus sont du
+  texte, pas des arrêts.
 
 Après la déconnexion, `BACK` ne doit pas ramener dans un compte qui n'existe plus.
-
-À vérifier à la télécommande en S8-07 : `RIGHT` dans chaque panneau, retour du
-focus sur l'entrée après `BACK`, et sur *Déconnecter* après *Annuler*.
 
 ---
 

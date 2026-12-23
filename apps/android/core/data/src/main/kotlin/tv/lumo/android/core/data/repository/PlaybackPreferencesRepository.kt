@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.common.playback.TrackPreferences
 
 /**
@@ -19,10 +21,12 @@ import tv.lumo.android.core.common.playback.TrackPreferences
  * <h2>Two scopes in one file</h2>
  *
  * - **Per account on this device**: audio language, subtitles on/off and their
- *   language, next episode automatically, floating window on leaving (S15-02). Account A's choices are never applied
+ *   language, subtitle size on a television (S21-03), next episode automatically,
+ *   floating window on leaving (S15-02). Account A's choices are never applied
  *   to account B, and A finds them again on coming back (PS-02).
  * - **Per installation**: playback on mobile data (Q7). Kept across a change of
- *   account — it is about the phone's data plan, not about a person.
+ *   account — it is about the phone's data plan, not about a person. The Direct's
+ *   video preview on a television too (S21-03): it is about what the box can decode.
  *
  * <h2>Initial values (Q6)</h2>
  *
@@ -72,6 +76,19 @@ interface PlaybackPreferencesRepository {
     val mobileDataAllowedChanges: Flow<Boolean>
 
     suspend fun setMobileDataAllowed(allowed: Boolean): Boolean
+
+    /** How big a television draws subtitles (S21-03). Per account; [SubtitleSize.Medium] until chosen. */
+    val subtitleSize: Flow<SubtitleSize>
+
+    suspend fun setSubtitleSize(size: SubtitleSize): Boolean
+
+    /**
+     * "Video preview in the Direct" (S21-03), television only. On by default, and
+     * per installation: a box that cannot decode a preview cannot for anybody.
+     */
+    val livePreviewEnabled: Flow<Boolean>
+
+    suspend fun setLivePreviewEnabled(enabled: Boolean): Boolean
 }
 
 data class PlaybackSettings(
@@ -81,6 +98,10 @@ data class PlaybackSettings(
     val mobileDataAllowed: Boolean = true,
     /** S15-02: leaving the application during a playback opens the floating window. */
     val floatingWindowOnLeave: Boolean = true,
+    /** S21-03, television only: how big subtitles are drawn. */
+    val subtitleSize: SubtitleSize = SubtitleSize.Medium,
+    /** S21-03, television only: the focused channel plays, muted, beside the Direct's list. */
+    val livePreviewEnabled: Boolean = true,
 )
 
 /**
@@ -107,6 +128,8 @@ internal class DataStorePlaybackPreferences(
             autoplayNext = account?.let { stored[autoplayKey(it)] } ?: true,
             mobileDataAllowed = stored[MOBILE_DATA_ALLOWED] ?: true,
             floatingWindowOnLeave = account?.let { stored[floatingWindowKey(it)] } ?: true,
+            subtitleSize = subtitleSizeOf(stored, account),
+            livePreviewEnabled = stored[LIVE_PREVIEW] ?: true,
         )
     }
 
@@ -115,6 +138,13 @@ internal class DataStorePlaybackPreferences(
 
     override val mobileDataAllowedChanges: Flow<Boolean> =
         combine(data, accountIds) { stored, _ -> stored[MOBILE_DATA_ALLOWED] ?: true }
+
+    override val subtitleSize: Flow<SubtitleSize> = combine(data, accountIds, ::subtitleSizeOf)
+
+    override val livePreviewEnabled: Flow<Boolean> = data.map { it[LIVE_PREVIEW] ?: true }
+
+    private fun subtitleSizeOf(stored: Preferences, account: String?): SubtitleSize =
+        SubtitleSize.fromKey(account?.let { stored[subtitleSizeKey(it)] })
 
     override suspend fun trackPreferences(): TrackPreferences {
         val account = accountId() ?: return TrackPreferences.NONE
@@ -174,6 +204,14 @@ internal class DataStorePlaybackPreferences(
     override suspend fun setMobileDataAllowed(allowed: Boolean): Boolean =
         write { it[MOBILE_DATA_ALLOWED] = allowed }
 
+    override suspend fun setSubtitleSize(size: SubtitleSize): Boolean {
+        val account = accountId() ?: return false
+        return write { it[subtitleSizeKey(account)] = size.key }
+    }
+
+    override suspend fun setLivePreviewEnabled(enabled: Boolean): Boolean =
+        write { it[LIVE_PREVIEW] = enabled }
+
     private suspend fun write(change: (androidx.datastore.preferences.core.MutablePreferences) -> Unit): Boolean =
         try {
             preferences.edit(change)
@@ -191,11 +229,13 @@ internal class DataStorePlaybackPreferences(
 
     private companion object {
         val MOBILE_DATA_ALLOWED = booleanPreferencesKey("mobile_data_allowed")
+        val LIVE_PREVIEW = booleanPreferencesKey("live_preview")
 
         fun seededKey(account: String) = booleanPreferencesKey("$account.seeded")
         fun audioKey(account: String) = stringPreferencesKey("$account.audio_language")
         fun subtitlesOnKey(account: String) = booleanPreferencesKey("$account.subtitles_enabled")
         fun subtitleLanguageKey(account: String) = stringPreferencesKey("$account.subtitle_language")
+        fun subtitleSizeKey(account: String) = stringPreferencesKey("$account.subtitle_size")
         fun autoplayKey(account: String) = booleanPreferencesKey("$account.autoplay_next")
         fun floatingWindowKey(account: String) = booleanPreferencesKey("$account.floating_window_on_leave")
     }

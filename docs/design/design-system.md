@@ -237,6 +237,18 @@ puis une carte « Tout voir » en pointillés. Un seul type : une grille. Champ 
 recherches récentes en pastilles « ↺ texte ». La rangée « Les films les mieux notés » du
 prototype attend le tri (US-029), et le filtre « À l'antenne » attend la story US-030.
 
+**Réglages (S21-03).** Deux colonnes. À gauche, les sections avec leur icône : fond clair
+au focus, cyan avec un trait à gauche quand la section est ouverte et que le focus est
+dans son contenu ; un `!` rouge sur Mes sources si l'une est en erreur. À droite, le
+titre de la section, une phrase au besoin, puis des lignes : libellé et aide à gauche,
+valeur actuelle écrite à droite, suivie de `›` si la ligne ouvre quelque chose ou d'un
+interrupteur (« Activé », « Désactivé » toujours écrits). Une ligne sans action n'a pas de
+fond et n'est pas un arrêt. Un choix s'ouvre dans le panneau de droite partagé ; celui de
+la taille des sous-titres montre un aperçu à la taille réelle. Tailles, en part de la
+hauteur de l'image : 3,45 %, 4,5 % (Moyenne), 5,8 % et 7,15 %. Ce qui se fait ailleurs
+s'ouvre en dialogue avec un code QR et l'adresse : `LumoTvQrCode`, partagé avec
+l'activation.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |
