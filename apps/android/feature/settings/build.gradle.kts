@@ -16,6 +16,10 @@ android {
     }
 
     defaultConfig {
+        // Where the focus lands between the sections and their content is a property
+        // of the focus system on a device: pinned by an instrumented test (S21-03).
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
         buildConfigField(
             "String",
             "ACTIVATION_URL",
@@ -25,6 +29,8 @@ android {
 }
 
 dependencies {
+    androidTestImplementation(libs.androidx.test.ext.junit)
+
     // Stated here, not inherited: the feature convention plugin wires only
     // core:common and core:designsystem, so a build file names every core
     // module its feature actually touches.

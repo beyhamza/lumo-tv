@@ -114,6 +114,7 @@ fun EpisodePlayerTvScreen(
     modifier: Modifier = Modifier,
     viewModel: EpisodePlayerViewModel = hiltViewModel(),
 ) {
+    val subtitleSize by viewModel.subtitleSize.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val trackOptions by viewModel.trackOptions.collectAsStateWithLifecycle()
     val trackNotSaved by viewModel.trackNotSaved.collectAsStateWithLifecycle()
@@ -241,7 +242,11 @@ fun EpisodePlayerTvScreen(
             },
         contentAlignment = Alignment.Center,
     ) {
-        LumoVideoSurface(player = viewModel.player, modifier = Modifier.fillMaxSize())
+        LumoVideoSurface(
+            player = viewModel.player,
+            modifier = Modifier.fillMaxSize(),
+            subtitleSize = subtitleSize,
+        )
 
         // The source was deleted from another device, and the server has
         // confirmed it (US-024). Playback is already stopped. One sentence, one

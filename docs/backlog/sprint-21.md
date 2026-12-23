@@ -22,7 +22,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   récente gardée après redémarrage, retour sur la carte quittée, deux fois). Reste : les comptes des autres filtres
   quand on tape dans un filtre seul (ils ne sont connus que depuis Tout) ; la dictée sur une vraie box ; un catalogue
   réel ; aucun appareil réel
-- [ ] S21-02 — Ma bibliothèque en trois onglets — 85 %, code écrit, à relire : onglets Ma liste (compte), Chaînes
+- [ ] S21-02 — Ma bibliothèque en trois onglets — 85 %, livré sur `dev` (#116), en recette : onglets Ma liste (compte), Chaînes
   favorites (compte), Historique ; OK sur un onglet y garde le focus, l'arrivée et le retour le donnent au contenu.
   Ma liste sur la grille d'affiches de Films (7 colonnes, ligne d'info, « Indisponible » en étiquette) ; Menu sur une
   affiche : ouvrir la fiche ou retirer. Chaînes favorites : colonne des groupes élargie, réorganisation inchangée,
@@ -35,11 +35,26 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   l'écran : la réorganisation des favoris dans le nouveau cadre, un titre indisponible, « Charger plus » et une longue
   liste, les états vides de Chaînes favorites et d'Historique, les affichages hors ligne et en erreur, un film en cours
   avec sa barre ; aucun appareil réel
-- [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
+- [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 85 %, code écrit, à relire
+  - [x] deux colonnes : Compte et appareils, Mes sources, Lecture, Application, Aide et informations ; la section suit
+    le focus, la valeur actuelle est écrite à droite de chaque ligne
+  - [x] Taille des sous-titres : quatre tailles, aperçu dans le choix, par compte, visible seulement sous-titres activés
+  - [x] Aperçu vidéo dans le Direct : activé par défaut, par installation ; coupé, le logo de la chaîne reste
+  - [x] choix faits en route : un code QR (ou l'adresse) pour ce qui se fait ailleurs (appareils, ajout de source,
+    aide) ; OK sur une source ouvre Mes sources ; la langue des sous-titres disparaît aussi quand ils sont coupés
+  - [x] focus à l'arrivée corrigé dans la coque : en changeant de rubrique, il tombait parfois sur « Recherche »
+    (4 fois sur 12 mesurées, 0 sur 12 ensuite) ; toutes les rubriques en profitent, Mes sources aussi
+  - [x] vérifié : tests unitaires, 6 tests de focus sur l'émulateur, parcours à l'écran en français et en anglais, taille
+    vue dans le lecteur film et le lecteur direct (Petite, Très grande), aperçu coupé puis remis, dialogues de
+    déconnexion et de suppression du compte
+  - [ ] pas vu à l'écran : la taille dans le lecteur d'épisode, la liste des appareils en erreur, le code de l'écran d'activation (composant déplacé) ;
+    aucun appareil réel
+  - [ ] défaut mineur : dans les panneaux de choix, l'horloge touche l'en-tête et l'aide dit « Ouvrir » au lieu de
+    « Choisir » (panneau partagé)
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 43 %**.
+**Avancement global ≈ 58 %**.
 
 **Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
 était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre

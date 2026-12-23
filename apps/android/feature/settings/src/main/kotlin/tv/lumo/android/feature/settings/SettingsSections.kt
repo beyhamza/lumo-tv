@@ -36,7 +36,16 @@ sealed interface SettingsTarget {
 }
 
 /** One row of the Playback section. Which ones exist depends on the surface. */
-enum class PlaybackRow { AudioLanguage, Subtitles, SubtitleLanguage, AutoplayNext, FloatingWindow, MobileData }
+enum class PlaybackRow {
+    AudioLanguage,
+    Subtitles,
+    SubtitleLanguage,
+    SubtitleSize,
+    AutoplayNext,
+    LivePreview,
+    FloatingWindow,
+    MobileData,
+}
 
 object SettingsSections {
 
@@ -61,14 +70,36 @@ object SettingsSections {
      * Playback on mobile data exists on the phone only: a television is never
      * gated by the network (S13-05). The floating window is the phone's too, and
      * only where the device has one (S15-02, ADR 0013): a switch for a window that
-     * cannot open is a setting that does nothing. Everything else is the same on both.
+     * cannot open is a setting that does nothing.
+     *
+     * Subtitle size and the Direct's video preview are the television's (S21-03). Its
+     * subtitle rows are drawn only while [subtitlesOn], as the prototype does; the
+     * phone keeps the language in view.
      */
-    fun playbackRows(surface: SettingsSurface, pictureInPicture: Boolean = false): List<PlaybackRow> =
-        when {
-            surface != SettingsSurface.Mobile -> PlaybackRow.entries - PlaybackRow.MobileData - PlaybackRow.FloatingWindow
-            pictureInPicture -> PlaybackRow.entries
-            else -> PlaybackRow.entries - PlaybackRow.FloatingWindow
+    fun playbackRows(
+        surface: SettingsSurface,
+        pictureInPicture: Boolean = false,
+        subtitlesOn: Boolean = false,
+    ): List<PlaybackRow> = when (surface) {
+        SettingsSurface.Tv -> buildList {
+            add(PlaybackRow.AudioLanguage)
+            add(PlaybackRow.Subtitles)
+            if (subtitlesOn) {
+                add(PlaybackRow.SubtitleLanguage)
+                add(PlaybackRow.SubtitleSize)
+            }
+            add(PlaybackRow.AutoplayNext)
+            add(PlaybackRow.LivePreview)
         }
+        SettingsSurface.Mobile -> buildList {
+            add(PlaybackRow.AudioLanguage)
+            add(PlaybackRow.Subtitles)
+            add(PlaybackRow.SubtitleLanguage)
+            add(PlaybackRow.AutoplayNext)
+            if (pictureInPicture) add(PlaybackRow.FloatingWindow)
+            add(PlaybackRow.MobileData)
+        }
+    }
 
     /**
      * The languages offered for audio and subtitles — the website's list

@@ -16,11 +16,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +37,7 @@ import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.data.labelRes
 import tv.lumo.android.core.data.messageRes
 import tv.lumo.android.core.designsystem.component.LumoTvButton
+import tv.lumo.android.core.designsystem.component.LumoTvPanelFocus
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.theme.LumoColors
@@ -192,12 +196,12 @@ private fun SourceCard(
     // press causes, and never drawn.
     val handOver = remember { booleanArrayOf(false) }
 
-    LaunchedEffect(Unit) {
-        if (!takesArrivalFocus) return@LaunchedEffect
-        // Failing to focus is recoverable — the D-pad still works — and throwing
-        // would take the screen down.
-        runCatching { (if (row.active) refreshFocus else useFocus).requestFocus() }
-    }
+    // Asked until it is really there: opened from Settings, a single request could
+    // be lost with the row being left, and the remote ended up in the rail (S21-03, seen on the emulator). Decided once, on arrival:
+    // the arrival card may change later, and must not take the focus then.
+    val arrives = remember { takesArrivalFocus }
+    var landed by remember { mutableStateOf(false) }
+    if (arrives) LumoTvPanelFocus(remember { if (row.active) refreshFocus else useFocus }) { landed }
 
     // *Use this source* was pressed and has just left the composition with the
     // focus on it. Without this the screen is left with no focused target until
@@ -262,7 +266,10 @@ private fun SourceCard(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md)) {
+        Row(
+            modifier = Modifier.onFocusChanged { if (it.hasFocus) landed = true },
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+        ) {
             if (!row.active) {
                 LumoTvButton(
                     text = stringResource(R.string.feature_source_list_use),

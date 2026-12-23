@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -130,6 +134,7 @@ fun LumoTvApp(
     // "Quit Lumo?". Provided to the destinations, which claim it first so that
     // their own steps back still come before it (`TvTopLevelBackHandler`).
     val railFocus = remember { LumoTvRailFocus() }
+    val contentFocus = remember { FocusRequester() }
     var askingToQuit by remember { mutableStateOf(false) }
     // Set by "BACK from the rail, outside Home": the Home entry takes the focus
     // once Home is on screen. Asked at once, the request is lost while the rail
@@ -174,15 +179,13 @@ fun LumoTvApp(
                 .background(LumoColors.Ink),
         ) {
             // The content starts where the shut rail ends and never moves: the open
-            // rail is drawn over it. `focusRestorer` is the prototype's `RIGHT` from
-            // the rail: back on the card the remote left, not on whichever one is
-            // level with the rail entry.
+            // rail is drawn over it.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = if (showRail) LumoTvRailCollapsedWidth else 0.dp)
                     .graphicsLayer { alpha = contentAlpha }
-                    .focusRestorer(),
+                    .restoreFocusOnKeys(contentFocus),
             ) {
                 key(startRoute) {
                     LumoTvNavHost(
@@ -294,6 +297,24 @@ private fun Splash() {
         }
     }
 }
+
+/**
+ * The prototype's `RIGHT` from the rail: back on the card the remote left, not on
+ * whichever one is level with the rail entry.
+ *
+ * `Modifier.focusRestorer` does it for every way in, a screen's own request
+ * included. A destination asking for the focus on arrival was sent to the last
+ * card of the screen being left; that card went away with it, and the focus fell
+ * on the rail's first entry (S21-03, seen on the emulator). So only a key press
+ * restores, and a request lands where it was aimed.
+ */
+private fun Modifier.restoreFocusOnKeys(content: FocusRequester): Modifier = this
+    .focusRequester(content)
+    .focusProperties {
+        onEnter = { if (requestedFocusDirection != FocusDirection.Enter) content.restoreFocusedChild() }
+        onExit = { content.saveFocusedChild() }
+    }
+    .focusGroup()
 
 /**
  * The two full-screen players.

@@ -59,12 +59,32 @@ class SettingsSectionsTest {
     @Test
     fun `mobile data is a phone row only`() {
         assertThat(SettingsSections.playbackRows(SettingsSurface.Mobile)).contains(PlaybackRow.MobileData)
-        assertThat(SettingsSections.playbackRows(SettingsSurface.Tv)).containsExactly(
+        assertThat(SettingsSections.playbackRows(SettingsSurface.Tv, subtitlesOn = true))
+            .doesNotContain(PlaybackRow.MobileData)
+    }
+
+    @Test
+    fun `the television draws the subtitle rows while subtitles are on (S21-03)`() {
+        assertThat(SettingsSections.playbackRows(SettingsSurface.Tv, subtitlesOn = false)).containsExactly(
+            PlaybackRow.AudioLanguage,
+            PlaybackRow.Subtitles,
+            PlaybackRow.AutoplayNext,
+            PlaybackRow.LivePreview,
+        ).inOrder()
+        assertThat(SettingsSections.playbackRows(SettingsSurface.Tv, subtitlesOn = true)).containsExactly(
             PlaybackRow.AudioLanguage,
             PlaybackRow.Subtitles,
             PlaybackRow.SubtitleLanguage,
+            PlaybackRow.SubtitleSize,
             PlaybackRow.AutoplayNext,
+            PlaybackRow.LivePreview,
         ).inOrder()
+    }
+
+    @Test
+    fun `the phone has neither the subtitle size nor the Direct's preview (S21-03)`() {
+        val rows = SettingsSections.playbackRows(SettingsSurface.Mobile, pictureInPicture = true, subtitlesOn = true)
+        assertThat(rows).containsNoneOf(PlaybackRow.SubtitleSize, PlaybackRow.LivePreview)
     }
 
     @Test

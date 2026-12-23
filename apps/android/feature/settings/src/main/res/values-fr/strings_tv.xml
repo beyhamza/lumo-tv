@@ -1,28 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="feature_settings_tv_sources_hint">Les sources se gèrent depuis votre téléphone ou lumo-tv.com — jamais de saisie ici.</string>
-    <string name="feature_settings_tv_my_sources">Mes sources</string>
+    <string name="feature_settings_tv_sources_lead">La source active fournit les chaînes, les films et les séries de ce téléviseur. Chaque appareil choisit la sienne.</string>
     <string name="feature_settings_tv_sources_none">Aucune source pour l\'instant. Ajoutez-en une depuis votre téléphone ou lumo-tv.com.</string>
-    <string name="feature_settings_tv_source_summary">%1$s · %2$d chaînes · vérifiée %3$s</string>
-    <string name="feature_settings_tv_source_unsynced">%1$s · pas encore synchronisée</string>
-    <string name="feature_settings_tv_source_error">En erreur — corrigez-la depuis lumo-tv.com</string>
-    <string name="feature_settings_tv_status_active">Prête</string>
-    <string name="feature_settings_tv_status_error">Erreur</string>
-    <string name="feature_settings_tv_status_syncing">Synchronisation</string>
+    <string name="feature_settings_tv_source_active">Active</string>
+    <string name="feature_settings_tv_source_summary">%1$s · %2$d chaînes</string>
+    <string name="feature_settings_tv_status_ready">À jour</string>
+    <string name="feature_settings_tv_status_ready_since">À jour · %1$s</string>
+    <string name="feature_settings_tv_status_error">En erreur</string>
+    <string name="feature_settings_tv_status_syncing">Actualisation en cours</string>
     <string name="feature_settings_tv_status_pending">En attente</string>
-    <string name="feature_settings_tv_press_ok">OK ›</string>
+    <string name="feature_settings_tv_sources_manage">Gérer</string>
+    <string name="feature_settings_tv_add_source">Ajouter une source</string>
+    <string name="feature_settings_tv_add_source_note">M3U ou Xtream, depuis votre téléphone ou lumo-tv.com : saisir une adresse et un mot de passe à la télécommande est trop pénible.</string>
+    <string name="feature_settings_tv_edit_source">Renommer, modifier ou supprimer une source</string>
+    <string name="feature_settings_tv_edit_source_note">Identifiants, guide des programmes (XMLTV), actualisation automatique : sur le téléphone ou le site.</string>
 
-    <string name="feature_settings_tv_account_signed_in">Connecté en tant que %1$s</string>
     <string name="feature_settings_tv_this_device">Ce téléviseur</string>
-    <string name="feature_settings_tv_other_devices">Autres appareils</string>
+    <string name="feature_settings_tv_devices">Appareils connectés</string>
     <string name="feature_settings_tv_no_other_device">Aucun autre appareil n\'est connecté à ce compte.</string>
     <string name="feature_settings_tv_devices_guidance">Pour déconnecter un appareil, ouvrez Réglages › Compte et appareils sur votre téléphone ou sur lumo-tv.com, avec le même compte.</string>
-    <string name="feature_settings_tv_account_sign_out">Déconnecter cette télévision</string>
-    <string name="feature_settings_tv_sign_out_title">Déconnecter cette télévision ?</string>
-    <string name="feature_settings_tv_sign_out_body">Elle reviendra à son écran d\'activation. Rien n\'est supprimé de votre compte.</string>
+    <string name="feature_settings_tv_account_sign_out">Se déconnecter de ce téléviseur</string>
+    <string name="feature_settings_tv_sign_out_note">Vos listes, favoris et positions restent sur votre compte.</string>
+    <string name="feature_settings_tv_delete_note">Définitif : compte, sources et historique, sur tous les appareils.</string>
+    <string name="feature_settings_tv_sign_out_title">Se déconnecter de ce téléviseur ?</string>
+    <string name="feature_settings_tv_sign_out_body">Il reviendra à son écran d\'activation. Rien n\'est supprimé de votre compte.</string>
 
-    <string name="feature_settings_tv_about_version">lumo tv v%1$s</string>
-    <string name="feature_settings_tv_about_site">lumo-tv.com</string>
-    <string name="feature_settings_tv_about_guides">Guides : %1$s</string>
+    <string name="feature_settings_tv_playback_lead">Ces choix restent sur ce téléviseur et s\'appliquent à chaque nouvelle lecture.</string>
+    <string name="feature_settings_tv_audio_language_note">Utilisée quand le titre la propose.</string>
+    <string name="feature_settings_tv_subtitles">Sous-titres</string>
+    <string name="feature_settings_tv_subtitles_on_note">Affichés quand le titre en propose dans la langue choisie.</string>
+    <string name="feature_settings_tv_subtitles_off_note">Désactivés : leur langue et leur taille apparaissent ici une fois activés.</string>
+    <string name="feature_settings_tv_subtitle_size">Taille des sous-titres</string>
+    <string name="feature_settings_tv_size_small">Petite</string>
+    <string name="feature_settings_tv_size_medium">Moyenne</string>
+    <string name="feature_settings_tv_size_large">Grande</string>
+    <string name="feature_settings_tv_size_very_large">Très grande</string>
+    <string name="feature_settings_tv_size_sample">Bonsoir à tous</string>
+    <string name="feature_settings_tv_autoplay_on_note">L\'épisode suivant démarre après un décompte.</string>
+    <string name="feature_settings_tv_autoplay_off_note">L\'épisode suivant est proposé, sans être lancé.</string>
+    <string name="feature_settings_tv_live_preview">Aperçu vidéo dans le Direct</string>
+    <string name="feature_settings_tv_live_preview_note">La chaîne sous le focus se lance, son coupé, après un court instant.</string>
+    <string name="feature_settings_tv_quality">Qualité vidéo</string>
+
+    <string name="feature_settings_tv_interface_language">Langue de l\'interface</string>
+    <string name="feature_settings_tv_version">Lumo %1$s pour Android TV</string>
+    <string name="feature_settings_tv_help_lead">Ces pages se lisent mieux sur un téléphone : chaque ligne affiche un code à scanner.</string>
+    <string name="feature_settings_tv_no_content">Lumo ne fournit aucune chaîne ni aucun contenu</string>
+    <string name="feature_settings_tv_no_content_note">L\'application lit les sources que vous ajoutez. Leur contenu relève de votre fournisseur.</string>
+
+    <string name="feature_settings_tv_page_devices">Déconnecter un appareil</string>
+    <string name="feature_settings_tv_page_add_source">Sur votre téléphone, ouvrez l\'application Lumo ou lumo-tv.com, rubrique Sources. La nouvelle source apparaîtra ici une fois enregistrée.</string>
+    <string name="feature_settings_tv_page_edit_source">Modifier une source</string>
+    <string name="feature_settings_tv_page_edit_source_body">La renommer, changer ses identifiants, ajouter un guide des programmes (XMLTV) ou la supprimer : sur le téléphone ou lumo-tv.com, rubrique Sources.</string>
+    <string name="feature_settings_tv_page_guides">Les guides pas à pas, sur votre téléphone.</string>
+    <string name="feature_settings_tv_page_privacy">Ce que Lumo enregistre, et pourquoi.</string>
+    <string name="feature_settings_tv_page_deletion">La marche à suivre pour supprimer votre compte et vos données.</string>
+    <string name="feature_settings_tv_page_or_type">Ou saisissez</string>
+    <string name="feature_settings_tv_page_done">Terminé</string>
+
+    <string name="feature_settings_tv_hint_section">Section</string>
+    <string name="feature_settings_tv_hint_content">Contenu</string>
+    <string name="feature_settings_tv_hint_side_menu">Menu latéral</string>
+    <string name="feature_settings_tv_hint_change">Modifier</string>
+    <string name="feature_settings_tv_hint_sections">Sections</string>
+    <string name="feature_settings_tv_hint_open">Ouvrir</string>
+    <string name="feature_settings_tv_hint_source">Options de la source</string>
+    <string name="feature_settings_tv_hint_code">Afficher le code</string>
+    <string name="feature_settings_tv_hint_disconnect">Comment le déconnecter</string>
 </resources>

@@ -69,7 +69,7 @@ repose surtout sur la recette sur appareils. Elle part de `dev` ; la 0.4.0 sort 
 4. **Deux réglages ajoutés, tels que le prototype les montre** : taille des sous-titres (Petite,
    Moyenne, Grande, Très grande ; Moyenne par défaut) et aperçu vidéo dans le Direct (activé par
    défaut). Hamza a laissé le détail à l'équipe, sous réserve de ses retours. Enregistrés sur
-   l'appareil comme les réglages de lecture actuels : aucun changement de contrat. Voir S21-03.
+   l'appareil comme les réglages de lecture actuels : aucun changement de contrat. Faits en S21-03.
 
 ## Ce que le contrat ne couvre pas
 

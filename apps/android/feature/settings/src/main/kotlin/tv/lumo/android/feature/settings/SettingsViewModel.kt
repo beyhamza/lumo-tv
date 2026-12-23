@@ -14,10 +14,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.common.playback.TrackPreferences
+import tv.lumo.android.core.data.ActiveSourceState
 import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.repository.AccountRepository
+import tv.lumo.android.core.data.repository.ActiveSourceRepository
 import tv.lumo.android.core.data.repository.PlaybackPreferencesRepository
 import tv.lumo.android.core.data.repository.PlaybackSettings
 import tv.lumo.android.core.data.repository.SourceRepository
@@ -83,6 +86,7 @@ class SettingsViewModel @Inject constructor(
     private val account: AccountRepository,
     private val sources: SourceRepository,
     private val playbackPreferences: PlaybackPreferencesRepository,
+    private val activeSource: ActiveSourceRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -113,6 +117,11 @@ class SettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             playbackPreferences.settings.collect { playback -> _state.update { it.copy(playback = playback) } }
+        }
+        viewModelScope.launch {
+            activeSource.state.collect { active ->
+                _state.update { it.copy(activeSourceId = (active as? ActiveSourceState.Selected)?.sourceId) }
+            }
         }
     }
 
@@ -190,6 +199,13 @@ class SettingsViewModel @Inject constructor(
         writePlayback { playbackPreferences.saveTrackPreferences(updated) }
     }
 
+    /** Subtitle size, Android TV (S21-03). Per account on this device. */
+    fun setSubtitleSize(size: SubtitleSize) = writePlayback { playbackPreferences.setSubtitleSize(size) }
+
+    /** "Video preview in the Direct", Android TV (S21-03). For this installation. */
+    fun setLivePreviewEnabled(enabled: Boolean) =
+        writePlayback { playbackPreferences.setLivePreviewEnabled(enabled) }
+
     /** "Next episode automatically". Per account on this device. */
     fun setAutoplayNext(enabled: Boolean) = writePlayback { playbackPreferences.setAutoplayNext(enabled) }
 
@@ -237,6 +253,14 @@ class SettingsViewModel @Inject constructor(
 
     /** "Try again" on a device list that could not be read. */
     fun reloadDevices() = loadDevices()
+
+    /**
+     * The list again, when the screen comes back from "My sources", where a source
+     * can have been refreshed or have failed. Nothing before the first read is done.
+     */
+    fun reloadSources() {
+        if (_state.value.sourceCount != null) loadSources()
+    }
 
     private fun loadAccount() {
         viewModelScope.launch {
@@ -348,6 +372,8 @@ data class SettingsUiState(
     val sourceCount: Int? = null,
     /** The sources themselves, for a surface that draws them as cards (TV5). */
     val sources: List<Source> = emptyList(),
+    /** The source this device browses. Null while unknown, or when none is chosen. */
+    val activeSourceId: String? = null,
 
     val devices: DevicesState = DevicesState.Loading,
 
@@ -446,6 +472,8 @@ data class SettingsUiState(
     fun signedOut(): SettingsUiState = SettingsUiState(
         activationUrl = activationUrl,
         appVersion = appVersion,
+        // Its own flow's, which says so when the session goes.
+        activeSourceId = activeSourceId,
         // Device settings, not the account's: re-read by their own flow anyway.
         playback = playback,
     )

@@ -62,4 +62,13 @@ class SettingsLinksTest {
         assertThat(SettingsLinks.label("https://lumo.tv/fr/guides/")).isEqualTo("lumo.tv/fr/guides")
         assertThat(SettingsLinks.label("http://10.0.2.2:3000/activate")).isEqualTo("10.0.2.2:3000/activate")
     }
+
+    @Test
+    fun `sources and devices lead to the website's own screens (S21-03)`() {
+        assertThat(SettingsLinks.sourcesUrlOf("https://lumo-tv.com/activate", "fr"))
+            .isEqualTo("https://lumo-tv.com/fr/app/sources")
+        assertThat(SettingsLinks.devicesUrlOf("https://lumo-tv.com/activate", "en"))
+            .isEqualTo("https://lumo-tv.com/en/app/settings/account")
+        assertThat(SettingsLinks.sourcesUrlOf("", "fr")).isNull()
+    }
 }

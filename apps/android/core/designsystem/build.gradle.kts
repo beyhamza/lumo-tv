@@ -26,6 +26,10 @@ dependencies {
     api(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
+    // QR encoding for `LumoTvQrCode`: the activation code (US-05), and the web pages
+    // Settings sends a phone to (S21-03). Pure Java: a matrix of bits, painted on a Canvas.
+    implementation(libs.zxing.core)
+
     implementation(libs.androidx.lifecycle.runtime.compose)
     // `BackHandler`, for the rail's `BACK` rule (S18-06, `TvTopLevelBack`).
     implementation(libs.androidx.activity.compose)

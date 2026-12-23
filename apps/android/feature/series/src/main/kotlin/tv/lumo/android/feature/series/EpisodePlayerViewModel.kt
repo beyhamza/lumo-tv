@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.data.LumoError
 import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.PlaybackSourceGuard
@@ -115,6 +116,10 @@ class EpisodePlayerViewModel @Inject constructor(
     /** S15-02: leaving the application during a playback opens the floating window. Phone only. */
     val floatingWindowOnLeave: StateFlow<Boolean> = preferences.floatingWindowOnLeave
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    /** How big the television draws the subtitles (S21-03). */
+    val subtitleSize: StateFlow<SubtitleSize> = preferences.subtitleSize
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SubtitleSize.Medium)
 
     private val _failure = MutableStateFlow<EpisodePlayerFailure?>(null)
     private val _target = MutableStateFlow<EpisodePlaybackTarget?>(null)

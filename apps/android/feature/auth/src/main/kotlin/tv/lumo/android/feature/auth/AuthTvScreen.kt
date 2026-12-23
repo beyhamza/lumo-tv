@@ -1,6 +1,5 @@
 package tv.lumo.android.feature.auth
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -22,27 +20,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.common.BitMatrix
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.coroutines.delay
+import tv.lumo.android.core.designsystem.component.LumoTvQrCode
 import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
@@ -161,7 +151,7 @@ private fun Waiting(step: ActivationStep.Waiting) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
-            QrCode(content = step.verificationUriComplete)
+            LumoTvQrCode(content = step.verificationUriComplete)
             Text(
                 text = stringResource(R.string.feature_auth_tv_qr_caption),
                 style = MaterialTheme.typography.labelLarge,
@@ -243,63 +233,6 @@ private fun Expiry(expiresAtMillis: Long) {
     )
 }
 
-/**
- * The QR, drawn rather than rasterised.
- *
- * ZXing produces a matrix of bits and this paints it on a Canvas: no bitmap, no
- * image loader, and it stays crisp at whatever size a panel gives it. Quiet zone
- * one module wide, as the specification requires — a QR flush against a dark
- * background is a QR that does not scan.
- *
- * White on white-ish, deliberately: scanners expect dark-on-light, and inverting
- * a QR to match a dark theme is a design choice that costs people the ability to
- * use it.
- */
-@Composable
-private fun QrCode(content: String, size: Dp = 160.dp) {
-    val matrix = remember(content) { encodeQr(content) }
-
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(LumoTvShapes.large)
-            .background(Color.White)
-            .padding(LumoTvSpacing.md),
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val modules = matrix.width
-            val cell = this.size.width / modules
-
-            for (x in 0 until modules) {
-                for (y in 0 until matrix.height) {
-                    if (!matrix.get(x, y)) continue
-                    drawRect(
-                        color = Color.Black,
-                        topLeft = Offset(x * cell, y * cell),
-                        // A hair over one cell: adjacent modules must touch, and
-                        // exact arithmetic leaves hairlines that some scanners
-                        // read as gaps.
-                        size = Size(cell + 1f, cell + 1f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun encodeQr(content: String): BitMatrix = QRCodeWriter().encode(
-    content,
-    BarcodeFormat.QR_CODE,
-    QR_MODULES,
-    QR_MODULES,
-    mapOf(
-        // A television is read at an angle, sometimes off a photograph of the
-        // screen. Q recovers from a quarter of the code being unreadable.
-        EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.Q,
-        EncodeHintType.MARGIN to 1,
-    ),
-)
-
 @Composable
 private fun Message(title: String, body: String) {
     Column(
@@ -312,11 +245,3 @@ private fun Message(title: String, body: String) {
         Text(text = body, style = MaterialTheme.typography.bodyLarge, color = LumoColors.OnDarkMuted)
     }
 }
-
-/**
- * The requested matrix size in modules.
- *
- * ZXing returns at least what the content needs, so this is a floor rather than a
- * size: the Canvas scales whatever comes back to the space it is given.
- */
-private const val QR_MODULES = 256

@@ -1,37 +1,39 @@
 package tv.lumo.android.feature.settings
 
-import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -41,69 +43,72 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import tv.lumo.android.core.common.locale.InterfaceLanguage
-import tv.lumo.android.core.designsystem.component.LumoAudioTrackChoice
-import tv.lumo.android.core.designsystem.component.LumoOptionSection
-import tv.lumo.android.core.designsystem.component.LumoTvButton
+import tv.lumo.android.core.common.playback.SubtitleSize
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
-import tv.lumo.android.core.designsystem.component.LumoTvPlayerOptionsSheet
+import tv.lumo.android.core.designsystem.component.LumoTvGridContentEnd
+import tv.lumo.android.core.designsystem.component.LumoTvGridContentStart
 import tv.lumo.android.core.designsystem.theme.LumoColors
-import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.LumoTvFocusColors
-import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
-import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
-import tv.lumo.android.core.designsystem.tv.tvOverscan
-import tv.lumo.android.network.generated.model.Device
-import tv.lumo.android.network.generated.model.Source
-import tv.lumo.android.network.generated.model.SourceKind
+import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.network.generated.model.SourceStatus
 
+/** What the television's Settings can do, for the screen to stay free of its view model. */
+@Immutable
+internal class SettingsTvActions(
+    val onOpenSources: () -> Unit = {},
+    val onRetryDevices: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
+    val onDeleteAccount: () -> Unit = {},
+    val onAudioLanguage: (String) -> Unit = {},
+    val onSubtitlesEnabled: (Boolean) -> Unit = {},
+    val onSubtitleLanguage: (String) -> Unit = {},
+    val onSubtitleSize: (SubtitleSize) -> Unit = {},
+    val onAutoplayNext: (Boolean) -> Unit = {},
+    val onLivePreview: (Boolean) -> Unit = {},
+)
+
 /**
- * `TV5 — Réglages`: the five sections of US-025 down the left, and one panel on
- * the right for whichever is open (S13-04, S13-E10).
+ * `TV5 — Réglages`, as the prototype draws it (S21-03, `tv/settings.js`): the five
+ * sections of US-025 on the left, the open one's content on the right.
  *
- * <h2>Five entries, in the website's order</h2>
+ * <h2>What a section holds is not this file's</h2>
  *
- * Account and devices, My sources, Playback, Application, Help and information
- * ([SettingsSection]). Playback edits the player's own store directly — the
- * design keeps playback settings editable on a television — without the mobile
- * data switch, since a television is never gated (S13-05). Application switches
- * the interface language through the platform ([InterfaceLanguage]).
+ * `SettingsTvSections.kt` draws the contents, `SettingsTvRows.kt` the rows they
+ * are made of, `SettingsTvPanels.kt` what a row opens: a list of choices on the
+ * right, or a code to scan. Playback edits the player's own store directly,
+ * without the mobile data switch: a television is never gated (S13-05).
  *
- * <h2>Devices are read here and decided elsewhere</h2>
+ * <h2>Devices and sources are decided elsewhere</h2>
  *
- * The account panel names this television, lists the other installations with
- * their last activity, and says where one is disconnected: on the phone or on
- * lumo-tv.com, with the same account (docs/design/0.2.0/settings.md, S13-E10). A
- * remote is the wrong instrument for a decision that names a device, and a
- * list that cannot be acted on is text — no stop on any of its rows.
+ * Disconnecting another device, adding or editing a source: on the phone or on
+ * lumo-tv.com (docs/design/0.2.0/settings.md, US-024). A remote is the wrong
+ * instrument for either. `OK` on such a row says where, with a code that leads there.
  *
  * <h2>Focus</h2>
  *
  * The map of this screen is in `docs/design/tv-focus-map.md`. Arrival lands on
- * the open section's menu entry — Account and devices the first time, and the
- * section left open otherwise: coming back from "My sources", or after the
- * activity was recreated in another language, the remote is where it was.
- * `DOWN` walks the menu, and opening an entry is a matter of focusing it.
- * `RIGHT` enters the panel where it has something to press, and `LEFT` returns
- * to the menu, then to the rail. `BACK` from inside a panel returns to its menu
- * entry; from the menu it is the shell's, and goes to Home. A language list
- * opens over the screen, on the stored choice; `BACK` closes it onto the row
- * that opened it.
+ * the open section's entry — Account and devices the first time, the section left
+ * open otherwise. A section opens by being focused. `RIGHT` enters its content on
+ * the first row; `LEFT` and `BACK` from anywhere inside return to **its** entry,
+ * not to the entry that happens to be level with the row, which would open
+ * another section. What a row opens gives the focus back to that row.
  */
 @Composable
 fun SettingsTvScreen(
@@ -112,114 +117,27 @@ fun SettingsTvScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var sectionKey by rememberSaveable { mutableStateOf(SettingsSections.DEFAULT.key) }
-    val section = SettingsSections.fromKey(sectionKey) ?: SettingsSections.DEFAULT
-    var chooser by rememberSaveable { mutableStateOf<String?>(null) }
-    val menu = remember { SettingsSection.entries.associateWith { FocusRequester() } }
-    val audioRow = remember { FocusRequester() }
-    val subtitleRow = remember { FocusRequester() }
 
-    var panelFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel) { viewModel.reloadSources() }
 
-    LaunchedEffect(Unit) { runCatching { menu.getValue(section).requestFocus() } }
-
-    // `BACK` inside a panel goes back to the menu entry that opened it, not to
-    // Home: the viewer went right, and the key that means "out" should undo
-    // that step before undoing the screen. Through the back dispatcher rather
-    // than a key listener: with predictive back (target SDK 36) the system
-    // hands BACK to the dispatcher, and a key listener never sees it.
-    BackHandler(enabled = panelFocused && chooser == null) {
-        runCatching { menu.getValue(section).requestFocus() }
-    }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(LumoColors.Ink)
-                .tvOverscan(),
-            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxl),
-        ) {
-            Column(
-                // A third of the width for the menu, as the canvas: a fixed width is
-                // right on one panel and wrong on every other.
-                modifier = Modifier
-                    .weight(MENU_SHARE)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
-            ) {
-                Text(
-                    text = stringResource(R.string.feature_settings_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    maxLines = 1,
-                    color = LumoColors.OnDark,
-                    modifier = Modifier.padding(bottom = LumoTvSpacing.md),
-                )
-                SettingsSection.entries.forEach { entry ->
-                    MenuItem(
-                        label = stringResource(entry.titleRes),
-                        selected = section == entry,
-                        onFocused = { sectionKey = entry.key },
-                        modifier = Modifier.focusRequester(menu.getValue(entry)),
-                    )
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.feature_settings_tv_about_version, state.appVersion ?: "—"),
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                    color = LumoColors.OnDarkMuted,
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f - MENU_SHARE)
-                    .fillMaxHeight()
-                    .onFocusChanged { panelFocused = it.hasFocus }
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-            ) {
-                when (section) {
-                    SettingsSection.Account -> AccountPanel(
-                        state = state,
-                        onRetryDevices = viewModel::reloadDevices,
-                        onSignOut = viewModel::askSignOut,
-                        onDeleteAccount = viewModel::askDeleteAccount,
-                    )
-                    SettingsSection.Sources -> SourcesPanel(state, onOpenSources)
-                    SettingsSection.Playback -> PlaybackPanel(
-                        state = state,
-                        viewModel = viewModel,
-                        audioRow = audioRow,
-                        subtitleRow = subtitleRow,
-                        onChooseLanguage = { chooser = it },
-                    )
-                    SettingsSection.Application -> ApplicationPanel()
-                    SettingsSection.About -> AboutPanel(state)
-                }
-            }
-        }
-
-        chooser?.let { which ->
-            val audio = which == CHOOSE_AUDIO
-            val close: () -> Unit = {
-                chooser = null
-                runCatching { (if (audio) audioRow else subtitleRow).requestFocus() }
-            }
-            BackHandler(onBack = close)
-            LanguageSheet(
-                title = stringResource(
-                    if (audio) R.string.feature_settings_audio_language else R.string.feature_settings_subtitle_language,
-                ),
-                current = if (audio) state.playback.tracks.audioLanguage else state.playback.tracks.subtitleLanguage,
-                onChoose = { code ->
-                    if (audio) viewModel.setAudioLanguage(code) else viewModel.setSubtitleLanguage(code)
-                    close()
-                },
-                onDismiss = close,
+    SettingsTvContent(
+        state = state,
+        actions = remember(viewModel, onOpenSources) {
+            SettingsTvActions(
+                onOpenSources = onOpenSources,
+                onRetryDevices = viewModel::reloadDevices,
+                onSignOut = viewModel::askSignOut,
+                onDeleteAccount = viewModel::askDeleteAccount,
+                onAudioLanguage = viewModel::setAudioLanguage,
+                onSubtitlesEnabled = viewModel::setSubtitlesEnabled,
+                onSubtitleLanguage = viewModel::setSubtitleLanguage,
+                onSubtitleSize = viewModel::setSubtitleSize,
+                onAutoplayNext = viewModel::setAutoplayNext,
+                onLivePreview = viewModel::setLivePreviewEnabled,
             )
-        }
-    }
+        },
+        modifier = modifier,
+    )
 
     // A dialog window: the focus cannot leak to the panel underneath, Cancel
     // takes it on arrival, and `BACK` cancels. The revoke question never opens
@@ -241,6 +159,191 @@ fun SettingsTvScreen(
             onConfirm = viewModel::confirmDeleteAccount,
             onCancel = viewModel::dismissConfirmation,
         )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SettingsTvContent(
+    state: SettingsUiState,
+    actions: SettingsTvActions,
+    modifier: Modifier = Modifier,
+) {
+    var sectionKey by rememberSaveable { mutableStateOf(SettingsSections.DEFAULT.key) }
+    val section = SettingsSections.fromKey(sectionKey) ?: SettingsSections.DEFAULT
+    var chooserName by rememberSaveable { mutableStateOf<String?>(null) }
+    val chooser = SettingsChooser.entries.firstOrNull { it.name == chooserName }
+    var page by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val menu = remember { SettingsSection.entries.associateWith { FocusRequester() } }
+    val choosers = remember { SettingsChooser.entries.associateWith { FocusRequester() } }
+    val firstRow = remember { FocusRequester() }
+    var panelFocused by remember { mutableStateOf(false) }
+    var returnTo by remember { mutableStateOf<SettingsChooser?>(null) }
+    val context = LocalContext.current
+    val links = SettingsTvLinks(state.activationUrl, currentInterfaceLanguage())
+    // A section of nothing but text has no first row to send `RIGHT` to.
+    val hasRows = when (section) {
+        SettingsSection.Account -> state.signedIn || state.devices == DevicesState.Unavailable
+        SettingsSection.About -> links.urlOf(SettingsPage.Guides) != null
+        else -> true
+    }
+
+    LaunchedEffect(Unit) { runCatching { menu.getValue(section).requestFocus() } }
+
+    // A closed list gives the focus back to its row. Asked again until it holds: the
+    // item that had the focus leaves with the list, and a single request ended on the
+    // section's entry (seen on the emulator).
+    LaunchedEffect(returnTo) {
+        val row = choosers[returnTo ?: return@LaunchedEffect] ?: return@LaunchedEffect
+        var held = 0
+        repeat(FOCUS_TRIES) {
+            withFrameNanos { }
+            held = if (panelFocused) held + 1 else 0
+            if (held == 0) runCatching { row.requestFocus() }
+            if (held >= 2) {
+                returnTo = null
+                return@LaunchedEffect
+            }
+        }
+        returnTo = null
+    }
+
+    // Through the back dispatcher rather than a key listener: with predictive back
+    // (target SDK 36) the system hands BACK to the dispatcher, and a key listener
+    // never sees it.
+    BackHandler(enabled = panelFocused && chooser == null) {
+        runCatching { menu.getValue(section).requestFocus() }
+    }
+
+    Box(modifier = modifier.fillMaxSize().background(LumoColors.Ink)) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .tvOverscanEdges(top = true)
+                .padding(start = LumoTvGridContentStart)
+                .width(MENU_WIDTH),
+        ) {
+            Text(
+                text = stringResource(R.string.feature_settings_title),
+                style = TITLE_STYLE,
+                maxLines = 1,
+                color = LumoColors.OnDark,
+                modifier = Modifier.padding(bottom = TITLE_GAP),
+            )
+            Column(
+                modifier = Modifier
+                    // Nothing above the first entry or under the last one: without
+                    // this, the search for a neighbour went on into the content.
+                    .focusProperties { onExit = { if (requestedFocusDirection.isVertical()) cancelFocusChange() } }
+                    .focusGroup(),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                SettingsSection.entries.forEach { entry ->
+                    SectionEntry(
+                        icon = entry.icon(),
+                        label = stringResource(entry.titleRes),
+                        selected = section == entry,
+                        alert = entry == SettingsSection.Sources &&
+                            state.sources.any { it.status == SourceStatus.ERROR },
+                        // Not while a closed list hands the focus back: passing here on
+                        // its way to the row, it must not open another section.
+                        onFocused = { if (chooserName == null && returnTo == null) sectionKey = entry.key },
+                        modifier = Modifier
+                            .focusRequester(menu.getValue(entry))
+                            // The first row, not the one level with the entry.
+                            .focusProperties { if (hasRows && entry == section) right = firstRow },
+                    )
+                }
+            }
+        }
+
+        val density = LocalDensity.current
+        val spec = remember(density) {
+            with(density) { ContextAroundSpec(SCROLL_ABOVE.toPx(), SCROLL_BELOW.toPx()) }
+        }
+        CompositionLocalProvider(
+            LocalBringIntoViewSpec provides spec,
+            LocalSectionFocus provides menu.getValue(section),
+        ) {
+            key(section) {
+                val scroll = rememberScrollState()
+                // The head of a section is text, out of the remote's reach: leaving
+                // the content shows it again.
+                LaunchedEffect(panelFocused, chooser, returnTo) {
+                    if (!panelFocused && chooser == null && returnTo == null) scroll.animateScrollTo(0)
+                }
+                Column(
+                    modifier = Modifier
+                        .padding(start = CONTENT_START - ROW_SCALE_ROOM)
+                        .fillMaxSize()
+                        .padding(top = CONTENT_TOP - ROW_SCALE_ROOM)
+                        .onFocusChanged { panelFocused = it.hasFocus }
+                        .focusProperties { onExit = { if (requestedFocusDirection.isVertical()) cancelFocusChange() } }
+                        .focusGroup()
+                        .verticalScroll(scroll)
+                        .padding(
+                            start = ROW_SCALE_ROOM,
+                            top = ROW_SCALE_ROOM,
+                            end = LumoTvGridContentEnd,
+                            bottom = CONTENT_BOTTOM,
+                        ),
+                ) {
+                    val openPage: (SettingsPage) -> Unit = { page = it.name }
+                    when (section) {
+                        SettingsSection.Account ->
+                            AccountSectionTv(state, actions, links, firstRow, panelFocused, openPage)
+                        SettingsSection.Sources -> SourcesSectionTv(state, actions, links, firstRow, openPage)
+                        SettingsSection.Playback ->
+                            PlaybackSectionTv(state, actions, firstRow, choosers) { chooserName = it.name }
+                        SettingsSection.Application ->
+                            ApplicationSectionTv(state, firstRow, choosers) { chooserName = it.name }
+                        SettingsSection.About -> HelpSectionTv(links, firstRow, openPage)
+                    }
+                }
+            }
+        }
+
+        chooser?.let { which ->
+            val close: () -> Unit = {
+                chooserName = null
+                returnTo = which
+                runCatching { choosers.getValue(which).requestFocus() }
+            }
+            BackHandler(onBack = close)
+            SettingsChooserPanel(
+                chooser = which,
+                playback = state.playback,
+                onAudioLanguage = { actions.onAudioLanguage(it); close() },
+                onSubtitleLanguage = { actions.onSubtitleLanguage(it); close() },
+                onSubtitleSize = { actions.onSubtitleSize(it); close() },
+                onInterfaceLanguage = { language ->
+                    close()
+                    // Recreates the activity, which comes back on this section.
+                    context.findActivity()?.let { InterfaceLanguage.choose(it, language) }
+                },
+            )
+        }
+
+        SettingsPage.entries.firstOrNull { it.name == page }?.let { shown ->
+            links.urlOf(shown)?.let { url -> SettingsPageDialog(page = shown, url = url, onClose = { page = null }) }
+        }
+    }
+}
+
+private fun FocusDirection.isVertical(): Boolean = this == FocusDirection.Up || this == FocusDirection.Down
+
+/**
+ * Keeps [above] and [below] pixels in view around the focused row: the text before
+ * and after a row takes no focus, and would otherwise stay out of reach — under
+ * the edge, or under the key hints.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private class ContextAroundSpec(private val above: Float, private val below: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = when {
+        offset < above -> offset - above
+        offset + size > containerSize - below -> offset + size - (containerSize - below)
+        else -> 0f
     }
 }
 
@@ -306,495 +409,28 @@ private fun TvDeleteAccountDialog(
     }
 }
 
-private const val CHOOSE_AUDIO = "audio"
-private const val CHOOSE_SUBTITLES = "subtitles"
+internal const val FOCUS_TRIES = 30
 
-@Composable
-private fun MenuItem(
-    label: String,
-    selected: Boolean,
-    onFocused: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    Text(
-        text = label,
-        // Five entries whose names run to "Help and information": a size that
-        // fits them whole in a third of the width, on two lines at most.
-        style = MaterialTheme.typography.titleMedium,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        color = when {
-            focused -> LumoTvFocusColors.Content
-            selected -> LumoColors.Accent
-            else -> LumoColors.OnDarkMuted
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .onFocusChanged {
-                focused = it.isFocused
-                if (it.isFocused) onFocused()
-            }
-            .lumoTvControlFocus(
-                focused,
-                shape = LumoTvShapes.small,
-                rest = if (selected) LumoColors.SurfaceRaised else LumoColors.Surface,
-                scale = LumoFocus.RowScale,
-            )
-            .focusable()
-            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm + LumoTvSpacing.xs),
-    )
-}
-
-// ---- Sources ---------------------------------------------------------------
-
-@Composable
-private fun SourcesPanel(
-    state: SettingsUiState,
-    onOpenSources: () -> Unit,
-) {
-    Text(
-        text = stringResource(R.string.feature_settings_tv_sources_hint),
-        style = MaterialTheme.typography.bodyLarge,
-        color = LumoColors.OnDarkMuted,
-    )
-
-    when {
-        state.sourceCount == null -> Unit
-        state.sources.isEmpty() -> PanelRow(title = stringResource(R.string.feature_settings_tv_sources_none))
-        else -> state.sources.forEach { source -> SourceRow(source) }
-    }
-
-    // "Source" left the rail with US-017 — six entries was already one `DOWN` too
-    // many — so the screen needs another way in. This is one of the two; the other
-    // is "My sources" in the source switcher at the foot of the rail.
-    PanelRow(
-        title = stringResource(R.string.feature_settings_tv_my_sources),
-        trailing = {
-            Text(
-                text = stringResource(R.string.feature_settings_tv_press_ok),
-                style = MaterialTheme.typography.labelLarge,
-                color = lumoTvOnControl(it, LumoColors.OnDarkMuted, muted = true),
-            )
-        },
-        onClick = onOpenSources,
-    )
-
-    // "Refresh the lists now" and the automatic-refresh switch used to follow.
-    // Refreshing is per source, in "My sources", where a refusal can be said
-    // beside the source it concerns; automatic refresh is set from the phone or
-    // lumo-tv.com, which that screen says (US-024).
-}
-
-/**
- * One source as the canvas draws it: name, `M3U · 1 248 chaînes · vérifiée il
- * y a 2 h`, and a state pill. A source in error says so in `danger`, and where
- * to fix it — never here, a television types nothing.
- */
-@Composable
-private fun SourceRow(source: Source) {
-    val error = source.status == SourceStatus.ERROR
-    val (label, color) = when (source.status) {
-        SourceStatus.READY -> stringResource(R.string.feature_settings_tv_status_active) to LumoColors.Accent
-        SourceStatus.ERROR -> stringResource(R.string.feature_settings_tv_status_error) to LumoColors.Error
-        SourceStatus.SYNCING -> stringResource(R.string.feature_settings_tv_status_syncing) to LumoColors.OnDarkMuted
-        else -> stringResource(R.string.feature_settings_tv_status_pending) to LumoColors.OnDarkMuted
-    }
-    val kind = if (source.kind == SourceKind.XTREAM) "Xtream" else "M3U"
-    val count = source.channelCount
-    val checked = source.lastSyncedAt
-
-    PanelRow(
-        title = source.label,
-        subtitle = when {
-            error -> stringResource(R.string.feature_settings_tv_source_error)
-            count == null || checked == null -> stringResource(R.string.feature_settings_tv_source_unsynced, kind)
-            else -> stringResource(
-                R.string.feature_settings_tv_source_summary,
-                kind,
-                count,
-                relativeTime(checked.toInstant().toEpochMilli()),
-            )
-        },
-        trailing = { StatusPill(label, color) },
-    )
-}
-
-// ---- Account and devices ---------------------------------------------------
-
-/**
- * The account, this television, the other devices — read-only — and the way out.
- *
- * Three stops at most: "Try again" when the list could not be read, "Sign
- * out" and "Delete my account" (S16B-02). Every device row is text, on purpose: a stop with nothing behind it is
- * a dead end on the way `DOWN`, and the guidance line says where the decision
- * about a device is made.
- */
-@Composable
-private fun AccountPanel(
-    state: SettingsUiState,
-    onRetryDevices: () -> Unit,
-    onSignOut: () -> Unit,
-    onDeleteAccount: () -> Unit,
-) {
-    PanelRow(
-        title = state.email ?: stringResource(R.string.feature_settings_session_none),
-        subtitle = state.email?.let { stringResource(R.string.feature_settings_tv_account_signed_in, it) },
-    )
-
-    when (val devices = state.devices) {
-        DevicesState.Loading -> PanelRow(title = stringResource(R.string.feature_settings_devices_loading))
-
-        DevicesState.Unavailable -> PanelRow(
-            title = stringResource(R.string.feature_settings_devices_unavailable),
-            trailing = {
-                LumoTvButton(
-                    text = stringResource(R.string.feature_settings_devices_retry),
-                    onClick = onRetryDevices,
-                )
-            },
-        )
-
-        is DevicesState.Loaded -> {
-            state.currentDevice?.let { current ->
-                PanelRow(
-                    title = deviceTitle(current),
-                    subtitle = stringResource(R.string.feature_settings_tv_this_device),
-                )
-            }
-            Text(
-                text = stringResource(R.string.feature_settings_tv_other_devices),
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
-                modifier = Modifier.padding(top = LumoTvSpacing.sm),
-            )
-            if (state.otherDevices.isEmpty()) {
-                PanelRow(title = stringResource(R.string.feature_settings_tv_no_other_device))
-            }
-            state.otherDevices.forEach { device ->
-                PanelRow(title = deviceTitle(device), subtitle = lastActivity(device))
-            }
-            Text(
-                text = stringResource(R.string.feature_settings_tv_devices_guidance),
-                style = MaterialTheme.typography.bodyLarge,
-                color = LumoColors.OnDarkMuted,
-            )
-        }
-    }
-
-    if (state.signedIn) {
-        LumoTvButton(
-            text = stringResource(R.string.feature_settings_tv_account_sign_out),
-            onClick = { if (!state.signingOut) onSignOut() },
-            primary = true,
-            enabled = !state.signingOut,
-        )
-        LumoTvButton(
-            text = stringResource(R.string.feature_settings_delete_account),
-            onClick = { if (!state.signingOut) onDeleteAccount() },
-            enabled = !state.signingOut,
-        )
-    }
-}
-
-/** The name the user gave the device, else its model, else its platform. */
-@Composable
-private fun deviceTitle(device: Device): String =
-    device.givenTitle() ?: stringResource(device.platform.labelRes())
-
-/** "Last activity 2 hours ago", or that it is unavailable. A last request seen, never a presence. */
-@Composable
-private fun lastActivity(device: Device): String {
-    val seen = device.lastSeenAt ?: return stringResource(R.string.feature_settings_last_seen_unknown)
-    return stringResource(
-        R.string.feature_settings_last_seen,
-        relativeTime(seen.toInstant().toEpochMilli()),
-    )
-}
-
-private fun relativeTime(epochMillis: Long): String =
-    DateUtils.getRelativeTimeSpanString(
-        epochMillis,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-    ).toString()
-
-// ---- Playback ----------------------------------------------------------------
-
-/**
- * S13-E05 on a television: the languages and the next episode, edited with the
- * remote. `OK` toggles a switch or opens a language list. No mobile-data row:
- * a television is never gated (S13-05).
- */
-@Composable
-private fun PlaybackPanel(
-    state: SettingsUiState,
-    viewModel: SettingsViewModel,
-    audioRow: FocusRequester,
-    subtitleRow: FocusRequester,
-    onChooseLanguage: (String) -> Unit,
-) {
-    val tracks = state.playback.tracks
-    val notSet = stringResource(R.string.feature_settings_language_not_set)
-
-    Text(
-        text = stringResource(R.string.feature_settings_playback_scope),
-        style = MaterialTheme.typography.bodyLarge,
-        color = LumoColors.OnDarkMuted,
-    )
-    SettingsSections.playbackRows(SettingsSurface.Tv).forEach { row ->
-        when (row) {
-            PlaybackRow.AudioLanguage -> PanelRow(
-                title = stringResource(R.string.feature_settings_audio_language),
-                subtitle = stringResource(R.string.feature_settings_audio_language_note),
-                trailing = { TrailingValue(playbackLanguageName(tracks.audioLanguage) ?: notSet, active = true, focused = it) },
-                onClick = { onChooseLanguage(CHOOSE_AUDIO) },
-                focusRequester = audioRow,
-            )
-            PlaybackRow.Subtitles -> PanelRow(
-                title = stringResource(R.string.feature_settings_subtitles),
-                trailing = { OnOff(tracks.subtitlesEnabled, it) },
-                onClick = { viewModel.setSubtitlesEnabled(!tracks.subtitlesEnabled) },
-            )
-            PlaybackRow.SubtitleLanguage -> PanelRow(
-                title = stringResource(R.string.feature_settings_subtitle_language),
-                subtitle = stringResource(R.string.feature_settings_subtitle_language_note),
-                trailing = { TrailingValue(playbackLanguageName(tracks.subtitleLanguage) ?: notSet, active = true, focused = it) },
-                onClick = { onChooseLanguage(CHOOSE_SUBTITLES) },
-                focusRequester = subtitleRow,
-            )
-            PlaybackRow.AutoplayNext -> PanelRow(
-                title = stringResource(R.string.feature_settings_autoplay_next),
-                subtitle = stringResource(R.string.feature_settings_autoplay_next_note),
-                trailing = { OnOff(state.playback.autoplayNext, it) },
-                onClick = { viewModel.setAutoplayNext(!state.playback.autoplayNext) },
-            )
-            PlaybackRow.MobileData, PlaybackRow.FloatingWindow -> Unit
-        }
-    }
-    if (state.playbackNotSaved) {
-        Text(
-            text = stringResource(R.string.feature_settings_playback_not_saved),
-            style = MaterialTheme.typography.bodyLarge,
-            color = LumoColors.Error,
-        )
-    }
-    Text(
-        text = stringResource(R.string.feature_settings_quality_note),
-        style = MaterialTheme.typography.bodyLarge,
-        color = LumoColors.OnDarkMuted,
-    )
-}
-
-@Composable
-private fun OnOff(on: Boolean, focused: Boolean) = TrailingValue(
-    text = stringResource(if (on) R.string.feature_settings_on else R.string.feature_settings_off),
-    active = on,
-    focused = focused,
+/** `.st-title`: 44 px. */
+private val TITLE_STYLE = TextStyle(
+    fontSize = 22.sp,
+    lineHeight = 28.sp,
+    fontWeight = FontWeight.SemiBold,
+    letterSpacing = (-0.02).em,
 )
 
-@Composable
-private fun TrailingValue(text: String, active: Boolean, focused: Boolean) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleLarge,
-        color = lumoTvOnControl(focused, if (active) LumoColors.Accent else LumoColors.OnDarkMuted, muted = true),
-    )
-}
+/** `.st-cats`: 400 px wide, from 150 px down; the title starts at 54 px. */
+private val MENU_WIDTH = 200.dp
+private val TITLE_GAP = 20.dp
 
-/**
- * The offered languages over the screen, the stored one focused on arrival —
- * the player's options panel, reused: centred, `BACK` closes it.
- */
-@Composable
-private fun LanguageSheet(
-    title: String,
-    current: String?,
-    onChoose: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val choices = SettingsSections.languageChoices(current).map { code ->
-        LumoAudioTrackChoice(
-            id = code,
-            label = playbackLanguageName(code) ?: code,
-            detail = null,
-            selected = SettingsSections.isCurrentLanguage(code, current),
-            enabled = true,
-        )
-    }
-    LumoTvPlayerOptionsSheet(
-        title = title,
-        sections = listOf(
-            LumoOptionSection(
-                key = LANGUAGE_SECTION,
-                title = stringResource(R.string.feature_settings_playback_scope),
-                choices = choices,
-            ),
-        ),
-        onSelect = { _, code -> onChoose(code) },
-        onDismiss = onDismiss,
-    )
-}
+/** `.st-vp`: 460 px right of the content's edge, its first line at 150 px. */
+private val CONTENT_START = LumoTvGridContentStart + 236.dp
+private val CONTENT_TOP = 75.dp
 
-private const val LANGUAGE_SECTION = "language"
+/** Room for the focused row to grow inside the scrolling column, which clips. */
+private val ROW_SCALE_ROOM = 6.dp
 
-// ---- Application / Help ----------------------------------------------------
-
-/**
- * S13-E08: French or English, each named in itself. `OK` on the other one
- * redraws the application in it; the current one says so and does nothing.
- */
-@Composable
-private fun ApplicationPanel() {
-    val context = LocalContext.current
-    val current = currentInterfaceLanguage()
-
-    Text(
-        text = stringResource(R.string.feature_settings_language),
-        style = MaterialTheme.typography.labelLarge,
-        color = LumoColors.OnDarkMuted,
-    )
-    InterfaceLanguage.SUPPORTED.forEach { language ->
-        val selected = language == current
-        PanelRow(
-            title = InterfaceLanguage.nativeName(language),
-            trailing = if (selected) {
-                {
-                    // A label, not a value: small enough that the language name keeps its line.
-                    Text(
-                        text = stringResource(R.string.feature_settings_language_current),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = LumoColors.Accent,
-                    )
-                }
-            } else {
-                null
-            },
-            onClick = {
-                if (!selected) context.findActivity()?.let { InterfaceLanguage.choose(it, language) }
-            },
-        )
-    }
-    Text(
-        text = stringResource(R.string.feature_settings_language_note),
-        style = MaterialTheme.typography.bodyLarge,
-        color = LumoColors.OnDarkMuted,
-    )
-}
-
-/**
- * The version, and where the guides are. A television opens no browser, so the
- * address is printed for somebody to type on a phone — derived from the same
- * variable as the pairing page, so it names the same site. The privacy policy
- * and the deletion page follow (S16B-02/03), printed the same way; terms do
- * not: the website has no such page.
- */
-@Composable
-private fun AboutPanel(state: SettingsUiState) {
-    PanelRow(
-        title = stringResource(R.string.feature_settings_tv_about_version, state.appVersion ?: "—"),
-        subtitle = stringResource(R.string.feature_settings_tv_about_site),
-    )
-    SettingsLinks.guidesUrlOf(state.activationUrl, currentInterfaceLanguage())?.let { guides ->
-        PanelRow(
-            title = stringResource(R.string.feature_settings_guides),
-            subtitle = stringResource(R.string.feature_settings_tv_about_guides, SettingsLinks.label(guides)),
-        )
-    }
-    // One row for both pages: the panel has no focusable row to scroll it, so a
-    // fourth row would fall under the bottom edge, out of reach of the remote.
-    val language = currentInterfaceLanguage()
-    val privacy = SettingsLinks.privacyUrlOf(state.activationUrl, language)
-    val deletion = SettingsLinks.accountDeletionUrlOf(state.activationUrl, language)
-    if (privacy != null && deletion != null) {
-        PanelRow(
-            title = stringResource(R.string.feature_settings_privacy),
-            subtitle = stringResource(
-                R.string.feature_settings_tv_about_legal,
-                SettingsLinks.label(privacy),
-                SettingsLinks.label(deletion),
-            ),
-        )
-    }
-}
-
-// ---- Building blocks -------------------------------------------------------
-
-/**
- * One row of a panel, as the canvas draws them: a title, an optional line
- * under it, something at the end. Focusable only when it does something —
- * a row that takes the focus and swallows `OK` is a row that lies.
- */
-@Composable
-private fun PanelRow(
-    title: String,
-    subtitle: String? = null,
-    trailing: (@Composable (focused: Boolean) -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-    focusRequester: FocusRequester? = null,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
-            .lumoTvControlFocus(
-                focused,
-                shape = LumoTvShapes.medium,
-                rest = LumoColors.Surface,
-                scale = LumoFocus.WideRowScale,
-            )
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-                } else {
-                    Modifier
-                },
-            )
-            .padding(horizontal = LumoTvSpacing.lg, vertical = LumoTvSpacing.md),
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = lumoTvOnControl(focused, LumoColors.OnDark),
-            )
-            subtitle?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = lumoTvOnControl(focused, LumoColors.OnDarkMuted, muted = true),
-                )
-            }
-        }
-        // The trailing value is told whether the row is focused: on the light fill
-        // its cyan or grey ink turns dark, as the prototype's `.st-row.is-focus .val`.
-        trailing?.invoke(focused)
-    }
-}
-
-@Composable
-private fun StatusPill(label: String, color: androidx.compose.ui.graphics.Color) {
-    Row(
-        modifier = Modifier
-            .background(color.copy(alpha = 0.12f), LumoTvShapes.pill)
-            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(5.dp).clip(LumoTvShapes.pill).background(color))
-        Text(text = label, style = MaterialTheme.typography.labelLarge, color = color)
-    }
-}
-
-/** The sub-menu's share of the content width, as on the canvas. */
-private const val MENU_SHARE = 0.34f
+/** The key hints lie over the last lines of the screen. */
+private val CONTENT_BOTTOM = 48.dp
+private val SCROLL_ABOVE = 110.dp
+private val SCROLL_BELOW = 110.dp

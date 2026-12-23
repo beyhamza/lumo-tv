@@ -414,6 +414,8 @@ private fun PlaybackSection(
                         onCheckedChange = viewModel::setFloatingWindowOnLeave,
                     )
                 }
+                // The television's (S21-03).
+                PlaybackRow.SubtitleSize, PlaybackRow.LivePreview -> Unit
                 PlaybackRow.MobileData -> SettingsRow(
                     label = stringResource(R.string.feature_settings_mobile_data),
                     note = stringResource(R.string.feature_settings_mobile_data_note),

@@ -527,9 +527,8 @@ private val GRID_PADDING = 12.dp
  * really there ([landed]).
  *
  * A first request can succeed and still not land: when the element that had the
- * focus sits outside the content (the rail) or loses it as the panel opens, the
- * shell's `focusRestorer` redirects the request to the last poster. A second
- * request, from inside the content, goes through.
+ * focus leaves as the panel opens, the focus it gives up can take the request
+ * with it. A second request goes through.
  */
 @Composable
 fun LumoTvPanelFocus(target: FocusRequester, landed: () -> Boolean) {
