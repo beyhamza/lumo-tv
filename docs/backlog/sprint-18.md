@@ -42,7 +42,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   bibliothèque) supprimées. Les aides décrivent les touches d'aujourd'hui (« Maintenir OK »), la touche Menu arrive avec
   S18-05 sur les cartes Continuer (« Menu Options »). Tests, lint et build verts. Vu sur émulateur hors ligne : accueil, rail, Direct, lecteur sans aide
   ni horloge. Reste : Films, Séries, fiches et Réglages non vus (API locale éteinte) ; non vérifié sur appareil
-- [ ] S18-05 — accueil avec zone d'aperçu — 60 % : zone d'aperçu fixe en haut (`HomePreviewZone`) qui décrit
+- [ ] S18-05 — accueil avec zone d'aperçu — 90 %, écrit, à relire (première partie livrée par #102) : zone d'aperçu fixe en haut (`HomePreviewZone`) qui décrit
   la dernière carte focalisée — type et année, titre, épisode ou créneau, barre de progression et minutes restantes
   quand la durée est connue, synopsis quand la donnée l'a, badge « En direct » et programme en cours pour une
   chaîne — en fondu `base`, fond tiré de l'affiche à droite (70 %) avec dégradé ; cartes Continuer en paysage
@@ -52,10 +52,22 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   « Ma liste » retirée du rail (reprise de S18-03). Le téléphone garde Ma liste dans sa bibliothèque et ne dessine
   pas la rangée. Tests (ordre des rangées, filtre par source, échec conservé, attente avant l'invitation, changement
   de source), lint et build verts. Vu sur émulateur hors ligne : zone d'aperçu sur les chaînes, qui suit le focus et
-  tient sur les boutons ; rail sans Ma liste. Reste : rangées « En direct maintenant » et catalogue (données à
-  ajouter) ; synopsis absent des listes (`plot` nul tant que la fiche n'est pas ouverte) ; genre non fourni par les
-  listes ; fond depuis une image paysage (seule l'affiche existe) ; Continuer, Ma liste et la touche Menu non vus
-  (API locale éteinte) ; non vérifié sur appareil
+  tient sur les boutons ; rail sans Ma liste.
+  **Suite (23/12/2026)** :
+  - [x] « En direct maintenant » : les chaînes regardées, puis celles de la source qui ont un programme en cours, sans
+    les favoris (16 en tout, cherchées dans les 100 premières chaînes) ; sans guide, la rangée reste « Direct »
+  - [x] « Films » et « Séries » : 16 affiches dans l'ordre de la source, puis « Tous les films » / « Toutes les
+    séries » ; pas de rangée sans contenu ; les titres signalés adultes par la source n'y figurent pas ; hors ligne,
+    le catalogue déjà synchronisé. Une lecture par source et par import ; le téléphone ne demande rien
+  - [x] carte de chaîne au format du prototype (168 × 94 dp, programme et progression au pied : le programme était
+    coupé) ; l'aperçu se remplit quand le guide arrive après le focus
+  - [x] ▶ depuis le menu ouvert revient sur la carte ou la tuile quittée, sinon sur la première carte ; sans aucune
+    carte, *Toutes les chaînes* prend le focus
+  - [x] tests, lint, builds verts ; vu sur émulateur en français et en anglais (banc) : toutes les rangées, Continuer
+    et ses options par Menu, Ma liste, fiche et lecteur puis retour, hors ligne
+  - [ ] ce que les données ne donnent pas : synopsis (nul tant que la fiche n'est pas ouverte), genre, image paysage,
+    tri (US-029)
+  - [ ] non vérifié sur appareil réel ; gros catalogue avec affiches non vu (le banc a deux films sans affiche)
 - [ ] S18-06 — Retour et dialogue « Quitter » — 85 %, livré sur `dev` (#103), en recette : à la racine d'une destination du rail, `BACK` depuis
   le contenu ouvre le rail sur la destination active ; depuis le rail hors Accueil, ouvre l'Accueil (focus sur
   Accueil dans le rail) ; depuis le rail sur l'Accueil, dialogue « Quitter Lumo ? », focus sur « Rester », Retour
@@ -67,7 +79,7 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   l'ordre du dialogue de confirmation existant (Quitter puis Rester) et non du prototype (Rester d'abord), le focus
   reste sur Rester ; non vérifié sur appareil
 
-**Avancement global ≈ 75 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02), menu repliable (S18-03) et aide des touches et horloge (S18-04) livrés sur `dev`, en recette ; accueil avec zone d'aperçu (S18-05) livré à 60 % sur `dev`, la suite attend des données ; Retour et « Quitter » (S18-06) livré sur `dev`, en recette.
+**Avancement global ≈ 81 %** : cadrage fait ; échelle TV (S18-01), focus (S18-02), menu repliable (S18-03) et aide des touches et horloge (S18-04) livrés sur `dev`, en recette ; accueil avec zone d'aperçu (S18-05) à 90 %, la suite (rangées du direct et du catalogue) écrite, à relire ; Retour et « Quitter » (S18-06) livré sur `dev`, en recette.
 
 ## Objectif
 

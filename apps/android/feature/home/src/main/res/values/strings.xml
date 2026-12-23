@@ -95,4 +95,9 @@
     <string name="feature_home_watchlist">My list</string>
     <string name="feature_home_see_all_watchlist">See all</string>
     <string name="feature_home_preview_unavailable">No longer available on this source</string>
+
+    <!-- TV home, Live and catalogue rails (S18-05). -->
+    <string name="feature_home_live_now">Live now</string>
+    <string name="feature_home_all_films">All films</string>
+    <string name="feature_home_all_series">All series</string>
 </resources>

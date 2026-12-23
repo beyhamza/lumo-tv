@@ -2,6 +2,7 @@ package tv.lumo.android.feature.home
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
+import tv.lumo.android.core.data.model.VodItem
 
 /**
  * Where the television's home screen puts the focus by itself (US-017, US-10).
@@ -89,6 +90,32 @@ class HomeFocusTest {
     @Test
     fun `with no card there is nothing to focus`() {
         assertThat(homeFocusTarget(emptyList(), "film:a", null, null)).isNull()
+    }
+
+    @Test
+    fun `with no card, the first way into Direct is the target, and only then`() {
+        assertThat(focusKeysOf(listOf(HomeSection.LiveEntries))).containsExactly(LIVE_ENTRY_KEY)
+
+        val film = VodItem(
+            id = "f1",
+            sourceId = "source-a",
+            categoryId = null,
+            name = "Film f1",
+            posterUrl = null,
+            year = null,
+            durationSeconds = null,
+            rating = null,
+            plot = null,
+            isAdult = false,
+        )
+        assertThat(focusKeysOf(listOf(HomeSection.LiveEntries, HomeSection.Films(listOf(film)))))
+            .containsExactly(filmKey("f1"))
+    }
+
+    @Test
+    fun `a film in progress and the same film in the catalogue are two cards`() {
+        assertThat(filmKey("a")).isNotEqualTo("film:a")
+        assertThat(seriesKey("b")).isNotEqualTo("series:b")
     }
 
     @Test

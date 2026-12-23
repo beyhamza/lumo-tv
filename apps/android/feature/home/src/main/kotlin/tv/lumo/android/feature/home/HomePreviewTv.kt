@@ -36,6 +36,8 @@ import coil3.compose.AsyncImage
 import tv.lumo.android.core.data.model.Channel
 import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.EpgProgramme
+import tv.lumo.android.core.data.model.Series
+import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.model.WatchlistEntry
 import tv.lumo.android.core.data.model.WatchlistType
 import tv.lumo.android.core.designsystem.theme.LumoBrush
@@ -136,6 +138,27 @@ internal fun watchlistPreviewOf(entry: WatchlistEntry): HomePreview = HomePrevie
         stringResource(R.string.feature_home_preview_unavailable)
     },
     artUrl = entry.posterUrl,
+)
+
+/** A film or a series of the catalogue rails (S18-05): what a listing says of it. */
+@Composable
+internal fun filmPreviewOf(film: VodItem): HomePreview = HomePreview(
+    key = filmKey(film.id),
+    title = film.name,
+    kicker = kickerOf(stringResource(R.string.feature_home_preview_film), film.year),
+    line = film.rating,
+    synopsis = film.plot,
+    artUrl = film.posterUrl,
+)
+
+@Composable
+internal fun seriesPreviewOf(series: Series): HomePreview = HomePreview(
+    key = seriesKey(series.id),
+    title = series.name,
+    kicker = kickerOf(stringResource(R.string.feature_home_preview_series), series.year),
+    line = series.rating,
+    synopsis = series.plot,
+    artUrl = series.posterUrl,
 )
 
 @Composable

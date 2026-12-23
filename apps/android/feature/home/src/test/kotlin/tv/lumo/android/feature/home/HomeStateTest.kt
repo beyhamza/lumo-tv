@@ -10,10 +10,12 @@ import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.SourceNotice
 import tv.lumo.android.core.data.model.Channel
 import tv.lumo.android.core.data.model.ContinueItem
+import tv.lumo.android.core.data.model.EpgProgramme
 import tv.lumo.android.core.data.model.FavoriteChannel
 import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.data.model.HOME_RAIL_SIZE
 import tv.lumo.android.core.data.model.ResumableFilm
+import tv.lumo.android.core.data.model.Series
 import tv.lumo.android.core.data.model.UnavailableKind
 import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.model.WatchProgress
@@ -450,7 +452,149 @@ class HomeStateTest {
         assertThat(late).isEqualTo(switched)
     }
 
+    // ---- the catalogue, on the television (S18-05) ----------------------------
+
+    @Test
+    fun `the catalogue closes the screen, films then series`() {
+        val state = browsing(favorites = listOf(favorite("channel-a")), recent = listOf(channel("channel-b")))
+            .withFilms(SOURCE, LumoResult.Success(listOf(vod("f1"))))
+            .withSeries(SOURCE, LumoResult.Success(listOf(series("s1"))))
+
+        assertThat(state.sections.map { it::class }).containsExactly(
+            HomeSection.Favorites::class,
+            HomeSection.Live::class,
+            HomeSection.Films::class,
+            HomeSection.SeriesCatalogue::class,
+        ).inOrder()
+    }
+
+    @Test
+    fun `a source without films has no Films rail, and one with films is never blank`() {
+        val state = browsing().withFilms(SOURCE, LumoResult.Success(emptyList()))
+        assertThat(state.blank).isTrue()
+
+        val filled = state.withSeries(SOURCE, LumoResult.Success(listOf(series("s1"))))
+        assertThat(filled.blank).isFalse()
+        assertThat(filled.sections.map { it::class })
+            .containsExactly(HomeSection.LiveEntries::class, HomeSection.SeriesCatalogue::class).inOrder()
+    }
+
+    @Test
+    fun `the catalogue rails keep the source's order, are capped, and leave out what is flagged adult`() {
+        val listed = listOf(vod("adult", adult = true)) + (1..CATALOGUE_RAIL_SIZE + 5).map { vod("f$it") }
+        val rail = browsing().withFilms(SOURCE, LumoResult.Success(listed))
+            .sections.filterIsInstance<HomeSection.Films>().single().films
+
+        assertThat(rail).hasSize(CATALOGUE_RAIL_SIZE)
+        assertThat(rail.map { it.id }.take(2)).containsExactly("f1", "f2").inOrder()
+    }
+
+    @Test
+    fun `a failed catalogue read keeps the rail, and another source's answer changes nothing`() {
+        val state = browsing().withFilms(SOURCE, LumoResult.Success(listOf(vod("f1"))))
+
+        assertThat(state.withFilms(SOURCE, LumoResult.Failure(LumoError.Offline(java.io.IOException())))).isEqualTo(state)
+        assertThat(state.withFilms(OTHER, LumoResult.Success(listOf(vod("f2"))))).isEqualTo(state)
+        assertThat(state.withChannels(OTHER, LumoResult.Success(listOf(channel("c"))))).isEqualTo(state)
+        assertThat(state.withSeries(OTHER, LumoResult.Success(listOf(series("s"))))).isEqualTo(state)
+    }
+
+    @Test
+    fun `the Live rail goes on with what is on air, without the watched and the favourites`() {
+        val state = browsing(favorites = listOf(favorite("starred")), recent = listOf(channel("watched")))
+            .withChannels(
+                SOURCE,
+                LumoResult.Success(listOf("starred", "silent", "watched", "on-1", "on-2").map { channel(it) }),
+            )
+            .copy(onAir = listOf("starred", "watched", "on-1", "on-2").associateWith { programme(it) })
+
+        val live = state.sections.filterIsInstance<HomeSection.Live>().single()
+        assertThat(live.channels.map { it.id }).containsExactly("watched", "on-1", "on-2").inOrder()
+        assertThat(live.onNow).isTrue()
+        // Asked separately: the watched first, the source's channels on their own.
+        assertThat(state.liveChannelIds).containsExactly("watched")
+        assertThat(state.candidateChannelIds).contains("silent")
+    }
+
+    @Test
+    fun `without a guide the Live rail is what it was`() {
+        val state = browsing(recent = listOf(channel("watched")))
+            .withChannels(SOURCE, LumoResult.Success(listOf(channel("other"))))
+
+        val live = state.sections.filterIsInstance<HomeSection.Live>().single()
+        assertThat(live.channels.map { it.id }).containsExactly("watched")
+        assertThat(live.onNow).isFalse()
+    }
+
+    @Test
+    fun `the Live rail is capped, and a full one still shows something new`() {
+        val state = browsing(recent = (1..HOME_RAIL_SIZE + 3).map { channel("recent-$it") })
+            .withChannels(SOURCE, LumoResult.Success((1..30).map { channel("on-$it") }))
+            .copy(onAir = (1..30).associate { "on-$it" to programme("on-$it") })
+
+        val live = state.sections.filterIsInstance<HomeSection.Live>().single().channels
+        assertThat(live).hasSize(LIVE_RAIL_SIZE)
+        assertThat(live.drop(HOME_RAIL_SIZE).map { it.id }).containsExactly("on-1", "on-2", "on-3", "on-4").inOrder()
+    }
+
+    @Test
+    fun `the television waits for the catalogue before it says there is nothing`() {
+        val waiting = browsing().copy(withCatalogue = true)
+        assertThat(waiting.blank).isFalse()
+        assertThat(waiting.waiting).isTrue()
+
+        assertThat(waiting.copy(catalogueLoaded = true).blank).isTrue()
+    }
+
+    @Test
+    fun `another source drops the catalogue and waits for its own`() {
+        val state = browsing().copy(withCatalogue = true, catalogueLoaded = true)
+            .withFilms(SOURCE, LumoResult.Success(listOf(vod("f1"))))
+            .withChannels(SOURCE, LumoResult.Success(listOf(channel("c1"))))
+            .showing(HomeSource(HomeStep.Browsing, OTHER))
+
+        assertThat(state.films).isEmpty()
+        assertThat(state.channels).isEmpty()
+        assertThat(state.catalogueLoaded).isFalse()
+        assertThat(state.withCatalogue).isTrue()
+    }
+
     // ---- fixtures ------------------------------------------------------------
+
+    private fun vod(id: String, adult: Boolean = false) = VodItem(
+        id = id,
+        sourceId = SOURCE,
+        categoryId = null,
+        name = "Film $id",
+        posterUrl = null,
+        year = null,
+        durationSeconds = null,
+        rating = null,
+        plot = null,
+        isAdult = adult,
+    )
+
+    private fun series(id: String) = Series(
+        id = id,
+        sourceId = SOURCE,
+        categoryId = null,
+        name = "Series $id",
+        posterUrl = null,
+        year = null,
+        episodeRunTime = null,
+        rating = null,
+        plot = null,
+        isAdult = false,
+    )
+
+    private fun programme(id: String) = EpgProgramme(
+        id = id,
+        title = "Programme $id",
+        description = null,
+        startsAt = Instant.EPOCH,
+        endsAt = Instant.EPOCH.plusSeconds(3_600),
+        category = null,
+    )
 
     private fun browsing(
         continueWatching: List<ContinueItem> = emptyList(),

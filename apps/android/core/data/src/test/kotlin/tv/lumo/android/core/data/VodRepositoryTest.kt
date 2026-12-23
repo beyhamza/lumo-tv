@@ -120,6 +120,29 @@ class VodRepositoryTest {
     }
 
     @Test
+    fun `the first films of a source are one request, and the cache when nobody answers`() = runTest {
+        val repository = repository()
+        server.enqueue(json(vodPage(page = 0, totalPages = 9, names = listOf("Le Voyage"))))
+
+        val listed = repository.firstOf(sourceId, size = 40)
+        assertThat((listed as LumoResult.Success).value.map { it.name }).containsExactly("Le Voyage")
+        assertThat(server.requestCount).isEqualTo(1)
+        assertThat(server.takeRequest().path).contains("size=40")
+
+        // One film a sheet left there is not the catalogue: the failure.
+        vodDao.stored += entity("Le Voyage")
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertThat(repository.firstOf(sourceId, size = 40)).isInstanceOf(LumoResult.Failure::class.java)
+
+        server.enqueue(json(categoryList(listOf("Action"))))
+        server.enqueue(json(vodPage(page = 0, totalPages = 1, names = listOf("Les Falaises"))))
+        repository.refresh(sourceId)
+        server.enqueue(MockResponse().setResponseCode(503))
+        val held = repository.firstOf(sourceId, size = 40)
+        assertThat((held as LumoResult.Success).value.map { it.name }).containsExactly("Les Falaises")
+    }
+
+    @Test
     fun `a refresh invalidates the film lists already open`() = runTest {
         val repository = repository()
         repository.films(sourceId).first()
@@ -469,7 +492,7 @@ private class FakeVodDao : VodDao {
         query: String,
         size: Int,
         offset: Int,
-    ): List<VodItemEntity> = unreachable()
+    ): List<VodItemEntity> = stored.filter { it.name.contains(query) }.drop(offset).take(size)
 
     override suspend fun searchCount(sourceId: String, query: String): Int = unreachable()
 

@@ -4,16 +4,19 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,7 +36,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +47,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -93,7 +100,7 @@ import tv.lumo.android.feature.home.navigation.HomeActions
  * `S2-13` and `S4-08` kept rails **off the catalogue grids**: a grid already has a
  * strip of chips, and a rail above it would have been a second mechanism on a
  * screen that has one. That ruling stands and those grids are untouched. The home
- * screen is not a grid with something added — it *is* three rails, and that layout
+ * screen is not a grid with something added — it *is* its rails, and that layout
  * was validated as such on 19 September 2026. The product owner confirmed the same
  * day that it prevails **for this screen only**.
  *
@@ -124,7 +131,7 @@ fun HomeTvScreen(
 
     // Each `ON_START`: arrival, return from a player, return from the background
     // (S11-05). In place — the focused card keeps the focus if it is still there.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onShown() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onShown(catalogue = true) }
 
     val syncing = state.notice is SourceNotice.Refreshing
     LaunchedEffect(syncing) {
@@ -206,9 +213,12 @@ private fun Browsing(
     var focusedKey by remember { mutableStateOf<String?>(null) }
 
     val focus = remember { FocusRequester() }
+    val entry = remember { FocusRequester() }
+    var lastKey by remember { mutableStateOf<String?>(null) }
     // What a rail is about to ask the focus for. A plain holder and not state:
     // it is written and read inside one focus change, between two compositions.
     val pending = remember { arrayOfNulls<String>(1) }
+    val placing = remember { BooleanArray(1) }
 
     val target = homeFocusTarget(keys, returnKey, placedKey, focusedKey)
 
@@ -221,9 +231,17 @@ private fun Browsing(
     val cards = HomeCardFocus(
         target = target,
         requester = focus,
-        onPlacing = { key -> pending[0] = key },
+        entry = lastKey?.takeIf { it in keys || it in TILE_KEYS } ?: keys.firstOrNull(),
+        entryRequester = entry,
+        onPlace = { key ->
+            pending[0] = key
+            placing[0] = true
+            runCatching { focus.requestFocus() }
+            placing[0] = false
+        },
         onFocusChanged = { key, focused ->
             if (focused) {
+                lastKey = key
                 focusedKey = key
                 if (key == pending[0]) placedKey = key
                 // The viewer has walked away from the card they came back to:
@@ -312,11 +330,23 @@ private fun Browsing(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // A column that scrolls rather than a lazy one: four rails at most,
+                // A column that scrolls rather than a lazy one: six rails at most,
                 // and every one of them composed means `UP` and `DOWN` always find a
                 // card to land on — a rail that is not composed is not in the focus
                 // search. Focusing a card scrolls it into view by itself.
                 .verticalScroll(rememberScrollState())
+                // Back from the rail on what was left (the shell's rule), and on the first
+                // card otherwise: the open rail is drawn over a poster's whole width, and
+                // `RIGHT` would skip it for the next. A request made here for a card of
+                // its own choosing goes where it was aimed.
+                .focusProperties {
+                    onEnter = {
+                        val fromRail = requestedFocusDirection == FocusDirection.Right ||
+                            requestedFocusDirection == FocusDirection.Enter
+                        if (fromRail && !placing[0]) runCatching { entry.requestFocus() }
+                    }
+                }
+                .focusGroup()
                 .padding(horizontal = LumoTvSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         ) {
@@ -349,62 +379,86 @@ private fun Browsing(
                 state.blank -> Blank(actions)
 
                 else -> sections.forEach { section ->
-                    when (section) {
-                        is HomeSection.Continue -> ContinueRail(
-                            section = section,
-                            actions = actions,
-                            cards = cards,
-                            onOptions = { options = it },
-                            onGone = { gone = it },
-                        )
+                    // Rails arrive one after the other: each keeps its own state,
+                    // and its focus, when another is inserted above it.
+                    key(section.tvRailKey) {
+                        when (section) {
+                            is HomeSection.Continue -> ContinueRail(
+                                section = section,
+                                actions = actions,
+                                cards = cards,
+                                onOptions = { options = it },
+                                onGone = { gone = it },
+                            )
 
-                        is HomeSection.Favorites -> ChannelRail(
-                            title = stringResource(R.string.feature_home_favorites),
-                            action = stringResource(R.string.feature_home_see_all_favorites),
-                            onAction = actions.onOpenLibrary,
-                            channels = section.railChannels(stringResource(R.string.feature_home_details_unavailable)),
-                            keyOf = ::favoriteKey,
-                            // Not resolved: nothing to play here; the library is where
-                            // it can be removed (S11-05).
-                            onPlay = { id, name ->
-                                if (id in section.unresolvedIds) actions.onOpenLibrary() else actions.onPlayChannel(id, name)
-                            },
-                            cards = cards,
-                        )
+                            is HomeSection.Favorites -> ChannelRail(
+                                title = stringResource(R.string.feature_home_favorites),
+                                action = stringResource(R.string.feature_home_see_all_favorites),
+                                onAction = actions.onOpenLibrary,
+                                actionKey = FAVORITES_TILE_KEY,
+                                channels = section.railChannels(stringResource(R.string.feature_home_details_unavailable)),
+                                keyOf = ::favoriteKey,
+                                // Not resolved: nothing to play here; the library is where
+                                // it can be removed (S11-05).
+                                onPlay = { id, name ->
+                                    if (id in section.unresolvedIds) actions.onOpenLibrary() else actions.onPlayChannel(id, name)
+                                },
+                                cards = cards,
+                            )
 
-                        is HomeSection.Live -> ChannelRail(
-                            title = stringResource(R.string.feature_home_live),
-                            action = stringResource(R.string.feature_home_all_channels),
-                            onAction = actions.onOpenLiveChannels,
-                            secondaryAction = stringResource(R.string.feature_home_tv_guide),
-                            onSecondaryAction = actions.onOpenLiveGuide,
-                            channels = section.channels,
-                            keyOf = ::recentKey,
-                            onPlay = actions.onPlayChannel,
-                            cards = cards,
-                            onAir = state.onAir,
-                        )
+                            is HomeSection.Watchlist -> WatchlistRail(
+                                section = section,
+                                actions = actions,
+                                cards = cards,
+                            )
 
-                        is HomeSection.Watchlist -> WatchlistRail(
-                            section = section,
-                            actions = actions,
-                            cards = cards,
-                        )
+                            // One call for both: when the first channel arrives, the tile
+                            // that held the focus is still the same tile.
+                            is HomeSection.Live, HomeSection.LiveEntries -> LiveRail(
+                                section = section as? HomeSection.Live,
+                                onAir = state.onAir,
+                                actions = actions,
+                                cards = cards,
+                            )
 
-                        // No card to carry them, but the two ways into Direct are
-                        // still there (S9-04-04): the rail head with its two action
-                        // tiles and nothing before them.
-                        is HomeSection.LiveEntries -> ChannelRail(
-                            title = stringResource(R.string.feature_home_live),
-                            action = stringResource(R.string.feature_home_all_channels),
-                            onAction = actions.onOpenLiveChannels,
-                            secondaryAction = stringResource(R.string.feature_home_tv_guide),
-                            onSecondaryAction = actions.onOpenLiveGuide,
-                            channels = emptyList(),
-                            keyOf = ::recentKey,
-                            onPlay = actions.onPlayChannel,
-                            cards = cards,
-                        )
+                            is HomeSection.Films -> PosterRail(
+                                title = stringResource(R.string.feature_home_explore_films),
+                                action = stringResource(R.string.feature_home_all_films),
+                                onAction = actions.onOpenFilms,
+                                actionKey = FILMS_TILE_KEY,
+                                items = section.films,
+                                keyOf = { filmKey(it.id) },
+                                cards = cards,
+                            ) { film ->
+                                PosterCard(
+                                    key = filmKey(film.id),
+                                    title = film.name,
+                                    posterUrl = film.posterUrl,
+                                    preview = filmPreviewOf(film),
+                                    cards = cards,
+                                    onOpen = { actions.onOpenFilm(film.id) },
+                                )
+                            }
+
+                            is HomeSection.SeriesCatalogue -> PosterRail(
+                                title = stringResource(R.string.feature_home_explore_series),
+                                action = stringResource(R.string.feature_home_all_series),
+                                onAction = actions.onOpenSeriesCatalogue,
+                                actionKey = SERIES_TILE_KEY,
+                                items = section.series,
+                                keyOf = { seriesKey(it.id) },
+                                cards = cards,
+                            ) { series ->
+                                PosterCard(
+                                    key = seriesKey(series.id),
+                                    title = series.name,
+                                    posterUrl = series.posterUrl,
+                                    preview = seriesPreviewOf(series),
+                                    cards = cards,
+                                    onOpen = { actions.onOpenSeries(series.id) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -555,7 +609,11 @@ private fun ContinueGone(
 private class HomeCardFocus(
     val target: String?,
     val requester: FocusRequester,
-    val onPlacing: (String) -> Unit,
+    /** Where `RIGHT` from the open rail goes: the card or tile last left, or the first card. */
+    val entry: String?,
+    val entryRequester: FocusRequester,
+    /** Gives the focus to [target], once its rail has composed it. */
+    val onPlace: (String) -> Unit,
     val onFocusChanged: (key: String, focused: Boolean) -> Unit,
     val onLaunch: (String) -> Unit,
     /** A card took the focus: what the preview zone now says (S18-05). */
@@ -563,8 +621,9 @@ private class HomeCardFocus(
 )
 
 /** One requester, carried by whichever card is the target and by no other. */
-private fun Modifier.focusTargetOf(cards: HomeCardFocus, key: String): Modifier =
-    if (key == cards.target) focusRequester(cards.requester) else this
+private fun Modifier.focusTargetOf(cards: HomeCardFocus, key: String): Modifier = this
+    .then(if (key == cards.target) Modifier.focusRequester(cards.requester) else Modifier)
+    .then(if (key == cards.entry) Modifier.focusRequester(cards.entryRequester) else Modifier)
 
 /**
  * Brings the target card into being, then gives it the focus.
@@ -586,8 +645,7 @@ private fun PlaceFocus(
         if (index < 0) return@LaunchedEffect
 
         scrollTo(index)
-        cards.onPlacing(target)
-        runCatching { cards.requester.requestFocus() }
+        cards.onPlace(target)
     }
 }
 
@@ -769,26 +827,15 @@ private fun WatchlistRail(
     actions: HomeActions,
     cards: HomeCardFocus,
 ) {
-    val listState = rememberLazyListState()
-    PlaceFocus(keys = section.entries.map { watchlistKey(it.id) }, cards = cards, scrollTo = listState::scrollToItem)
-
-    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
-        RailTitle(stringResource(R.string.feature_home_watchlist))
-
-        LazyRow(
-            state = listState,
-            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-            contentPadding = RAIL_PADDING,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(section.entries, key = { watchlistKey(it.id) }) { entry ->
-                WatchlistCard(entry = entry, actions = actions, cards = cards)
-            }
-            item(key = "action") {
-                ActionTile(label = stringResource(R.string.feature_home_see_all_watchlist), onClick = actions.onOpenWatchlist)
-            }
-        }
-    }
+    PosterRail(
+        title = stringResource(R.string.feature_home_watchlist),
+        action = stringResource(R.string.feature_home_see_all_watchlist),
+        onAction = actions.onOpenWatchlist,
+        actionKey = WATCHLIST_TILE_KEY,
+        items = section.entries,
+        keyOf = { watchlistKey(it.id) },
+        cards = cards,
+    ) { entry -> WatchlistCard(entry = entry, actions = actions, cards = cards) }
 }
 
 /**
@@ -798,14 +845,73 @@ private fun WatchlistRail(
  */
 @Composable
 private fun WatchlistCard(entry: WatchlistEntry, actions: HomeActions, cards: HomeCardFocus) {
-    val key = watchlistKey(entry.id)
-    val preview = watchlistPreviewOf(entry)
+    PosterCard(
+        key = watchlistKey(entry.id),
+        title = entry.title,
+        posterUrl = entry.posterUrl,
+        preview = watchlistPreviewOf(entry),
+        cards = cards,
+        onOpen = {
+            val id = entry.contentId
+            when {
+                !entry.available || id == null -> actions.onOpenWatchlist()
+                entry.type == WatchlistType.Film -> actions.onOpenFilm(id)
+                else -> actions.onOpenSeries(id)
+            }
+        },
+    )
+}
+
+// ---- posters: My list, Films, Series ----------------------------------------
+
+/** A rail of posters, closed by the tile that leads to the whole list (S18-05). */
+@Composable
+private fun <T> PosterRail(
+    title: String,
+    action: String,
+    onAction: () -> Unit,
+    actionKey: String,
+    items: List<T>,
+    keyOf: (T) -> String,
+    cards: HomeCardFocus,
+    card: @Composable (T) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    PlaceFocus(keys = items.map(keyOf), cards = cards, scrollTo = listState::scrollToItem)
+
+    Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
+        RailTitle(title)
+
+        LazyRow(
+            state = listState,
+            horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+            contentPadding = RAIL_PADDING,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(items, key = keyOf) { item -> card(item) }
+            item(key = "action") {
+                ActionTile(label = action, onClick = onAction, key = actionKey, cards = cards, size = POSTER_TILE)
+            }
+        }
+    }
+}
+
+/** One poster. `OK` opens its sheet, which is where it is played or filed. */
+@Composable
+private fun PosterCard(
+    key: String,
+    title: String,
+    posterUrl: String?,
+    preview: HomePreview,
+    cards: HomeCardFocus,
+    onOpen: () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
     LumoPoster(
-        posterUrl = entry.posterUrl,
-        title = entry.title,
+        posterUrl = posterUrl,
+        title = title,
         shape = LumoTvShapes.medium,
         modifier = Modifier
             .focusTargetOf(cards, key)
@@ -819,12 +925,7 @@ private fun WatchlistCard(entry: WatchlistEntry, actions: HomeActions, cards: Ho
             .lumoTvFocus(focused)
             .clickable(interactionSource = interactionSource, indication = null) {
                 cards.onLaunch(key)
-                val id = entry.contentId
-                when {
-                    !entry.available || id == null -> actions.onOpenWatchlist()
-                    entry.type == WatchlistType.Film -> actions.onOpenFilm(id)
-                    else -> actions.onOpenSeries(id)
-                }
+                onOpen()
             },
     )
 }
@@ -850,6 +951,8 @@ private fun ChannelRail(
     title: String,
     action: String,
     onAction: () -> Unit,
+    /** The first action's key: the target when there is no card at all, see [focusKeysOf]. */
+    actionKey: String,
     channels: List<Channel>,
     keyOf: (channelId: String) -> String,
     onPlay: (channelId: String, name: String?) -> Unit,
@@ -859,7 +962,7 @@ private fun ChannelRail(
     onAir: Map<String, EpgProgramme> = emptyMap(),
 ) {
     val listState = rememberLazyListState()
-    PlaceFocus(keys = channels.map { keyOf(it.id) }, cards = cards, scrollTo = listState::scrollToItem)
+    PlaceFocus(keys = channels.map { keyOf(it.id) } + actionKey, cards = cards, scrollTo = listState::scrollToItem)
 
     Column(verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm)) {
         RailTitle(title)
@@ -878,14 +981,45 @@ private fun ChannelRail(
                     cards = cards,
                 )
             }
-            item(key = "action") { ActionTile(label = action, onClick = onAction) }
+            item(key = "action") {
+                ActionTile(label = action, onClick = onAction, key = actionKey, cards = cards)
+            }
             if (secondaryAction != null && onSecondaryAction != null) {
                 item(key = "action-secondary") {
-                    ActionTile(label = secondaryAction, onClick = onSecondaryAction)
+                    ActionTile(label = secondaryAction, onClick = onSecondaryAction, key = GUIDE_TILE_KEY, cards = cards)
                 }
             }
         }
     }
+}
+
+/**
+ * The Live rail: the channels watched, those with something on (S18-05), then the
+ * two ways into Direct. With no channel to show ([section] null) the two ways are
+ * all there is, under the same title (S9-04-04).
+ */
+@Composable
+private fun LiveRail(
+    section: HomeSection.Live?,
+    onAir: Map<String, EpgProgramme>,
+    actions: HomeActions,
+    cards: HomeCardFocus,
+) {
+    ChannelRail(
+        title = stringResource(
+            if (section?.onNow == true) R.string.feature_home_live_now else R.string.feature_home_live,
+        ),
+        action = stringResource(R.string.feature_home_all_channels),
+        onAction = actions.onOpenLiveChannels,
+        secondaryAction = stringResource(R.string.feature_home_tv_guide),
+        onSecondaryAction = actions.onOpenLiveGuide,
+        channels = section?.channels.orEmpty(),
+        keyOf = ::recentKey,
+        onPlay = actions.onPlayChannel,
+        cards = cards,
+        onAir = onAir,
+        actionKey = LIVE_ENTRY_KEY,
+    )
 }
 
 /**
@@ -910,6 +1044,10 @@ private fun ChannelCard(
     val interactionSource = remember { MutableInteractionSource() }
     val preview = channelPreviewOf(key, channel, onAir, Instant.now())
 
+    // The guide often answers after the card took the focus: the zone above says what
+    // is on as soon as it is known, not at the next visit.
+    LaunchedEffect(onAir) { if (focused) cards.onPreview(preview) }
+
     Column(
         modifier = Modifier
             .focusTargetOf(cards, key)
@@ -928,20 +1066,11 @@ private fun ChannelCard(
                 cards.onLaunch(key)
                 onPlay(channel.id, channel.name)
             }
-            .padding(LumoTvSpacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs, Alignment.CenterVertically),
+            .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxs),
     ) {
-        // The channel grid's card, deliberately: a name in two lines and a number
-        // in a monospaced face. A logo at this size is a smudge at three metres.
-        Text(
-            text = channel.name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // The prototype's `.card.channel`: the number over the name, and what is on at
+        // the foot with how far in it is.
         channel.number?.let { number ->
             Text(
                 text = "%03d".format(number),
@@ -949,30 +1078,54 @@ private fun ChannelCard(
                 color = if (focused) LumoColors.Accent else LumoColors.OnDarkMuted,
             )
         }
+        Text(
+            text = channel.name,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (focused) LumoColors.OnDark else LumoColors.OnDarkMuted,
+            // The second line is the programme's when there is one.
+            maxLines = if (onAir == null) 2 else 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         onAir?.let { programme ->
+            Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = programme.title,
                 style = MaterialTheme.typography.labelLarge,
                 color = LumoColors.OnDarkMuted,
-                textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            preview.fraction?.let { fraction ->
+                ProgressBar(
+                    fraction = fraction,
+                    modifier = Modifier.padding(top = LumoTvSpacing.xs),
+                    width = CHANNEL_CARD_WIDTH - LumoTvSpacing.md * 2,
+                )
+            }
         }
     }
 }
 
-/** "See all", "All channels": the tile that closes a rail. Same height as its cards. */
+/** "See all", "All channels": the tile that closes a rail. Among channels, one of their cards' size. */
 @Composable
-private fun ActionTile(label: String, onClick: () -> Unit) {
+private fun ActionTile(
+    label: String,
+    onClick: () -> Unit,
+    key: String,
+    cards: HomeCardFocus,
+    size: DpSize = DpSize(CHANNEL_CARD_WIDTH, CHANNEL_CARD_HEIGHT),
+) {
     var focused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = Modifier
-            .width(CHANNEL_CARD_WIDTH)
-            .height(CHANNEL_CARD_HEIGHT)
-            .onFocusChanged { focused = it.isFocused }
+            .focusTargetOf(cards, key)
+            .size(size)
+            .onFocusChanged {
+                focused = it.isFocused
+                cards.onFocusChanged(key, it.isFocused)
+            }
             .lumoTvControlFocus(
                 focused,
                 shape = LumoTvShapes.medium,
@@ -993,6 +1146,32 @@ private fun ActionTile(label: String, onClick: () -> Unit) {
         )
     }
 }
+
+/** The tiles closing the rails: never a target on arrival, but a place to come back to. */
+private const val WATCHLIST_TILE_KEY = "tile:watchlist"
+private const val FAVORITES_TILE_KEY = "tile:favorites"
+private const val GUIDE_TILE_KEY = "tile:guide"
+private const val FILMS_TILE_KEY = "tile:films"
+private const val SERIES_TILE_KEY = "tile:series"
+private val TILE_KEYS = setOf(
+    WATCHLIST_TILE_KEY,
+    FAVORITES_TILE_KEY,
+    LIVE_ENTRY_KEY,
+    GUIDE_TILE_KEY,
+    FILMS_TILE_KEY,
+    SERIES_TILE_KEY,
+)
+
+/** What a rail is to the composition: "Live" is one rail, with or without a channel. */
+private val HomeSection.tvRailKey: String
+    get() = when (this) {
+        is HomeSection.Continue -> "continue"
+        is HomeSection.Watchlist -> "watchlist"
+        is HomeSection.Favorites -> "favorites"
+        is HomeSection.Live, HomeSection.LiveEntries -> "live"
+        is HomeSection.Films -> "films"
+        is HomeSection.SeriesCatalogue -> "series"
+    }
 
 // ---- shared pieces ----------------------------------------------------------
 
@@ -1095,11 +1274,13 @@ private const val LANDSCAPE_RATIO = 16f / 9f
 /** The favourites' options dialog width, so the two read as one pattern. */
 private val OPTIONS_WIDTH = 320.dp
 
-/** The channel grid's card, a little narrower: a rail shows five and the edge of a sixth. */
-private val CHANNEL_CARD_WIDTH = 116.dp
+/** `.card.channel` of the prototype, 336 × 189 px, halved: room for the programme on air. */
+private val CHANNEL_CARD_WIDTH = 168.dp
+private val CHANNEL_CARD_HEIGHT = 94.dp
 
-/** Two lines of name, the number, and room for the programme on air (S9-03). */
-private val CHANNEL_CARD_HEIGHT = 66.dp
+/** The tile closing a rail of posters: two lines, and lower than the posters it follows. */
+private val POSTER_TILE = DpSize(116.dp, 66.dp)
 private val MESSAGE_WIDTH = 450.dp
 
-private val RAIL_PADDING = PaddingValues(horizontal = LumoTvSpacing.sm, vertical = LumoTvSpacing.md)
+/** Sideways, what the widest card grows by under the focus, and its outline. */
+private val RAIL_PADDING = PaddingValues(horizontal = 10.dp, vertical = LumoTvSpacing.md)

@@ -58,4 +58,9 @@
     <string name="feature_home_watchlist">Ma liste</string>
     <string name="feature_home_see_all_watchlist">Voir tout</string>
     <string name="feature_home_preview_unavailable">Plus disponible sur cette source</string>
+
+    <!-- TV home, Live and catalogue rails (S18-05). -->
+    <string name="feature_home_live_now">En direct maintenant</string>
+    <string name="feature_home_all_films">Tous les films</string>
+    <string name="feature_home_all_series">Toutes les séries</string>
 </resources>

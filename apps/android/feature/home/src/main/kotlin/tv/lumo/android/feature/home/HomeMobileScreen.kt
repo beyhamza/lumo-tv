@@ -240,6 +240,9 @@ private fun Browsing(
                     // Filtered out above: the phone has My list in its library.
                     is HomeSection.Watchlist -> Unit
 
+                    // The television's rails: this screen never asks for them (S18-05).
+                    is HomeSection.Films, is HomeSection.SeriesCatalogue -> Unit
+
                     is HomeSection.Favorites -> ChannelRail(
                         title = stringResource(R.string.feature_home_favorites),
                         action = stringResource(R.string.feature_home_see_all_favorites),
@@ -288,6 +291,8 @@ private val HomeSection.railKey: String
         is HomeSection.Favorites -> "favorites"
         is HomeSection.Live -> "live"
         HomeSection.LiveEntries -> "live-entries"
+        is HomeSection.Films -> "films"
+        is HomeSection.SeriesCatalogue -> "series"
     }
 
 // ---- the source, above the rails -------------------------------------------

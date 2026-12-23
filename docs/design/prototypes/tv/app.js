@@ -85,7 +85,7 @@
     const channels = sourceChannels();
     const vod = hasVod();
     if (S.newAccount) {
-      rows.push({ id: 'start', title: 'Pour commencer', cards: [
+      if (S.proposals) rows.push({ id: 'start', title: `Pour commencer ${NB}`, cards: [
         { type: 'start', act: 'nav:live', t: 'Regarder le direct', s: `${count(channels.length)} chaînes, guide des programmes` },
         ...(vod ? [{ type: 'start', act: 'nav:films', t: 'Parcourir les films', s: `${count(source().counts.films)} films` },
           { type: 'start', act: 'nav:series', t: 'Parcourir les séries', s: `${count(source().counts.series)} séries` }] : []),
@@ -106,30 +106,28 @@
           .concat([{ type: 'tile', wide: true, act: 'libtab:fav', t: 'Voir tout' }]) });
       }
     }
-    if (!S.proposals) {
-      // Delivered: the channels watched recently, then the two ways into Direct.
-      const recent = (window.TV.liveState && !S.newAccount ? window.TV.liveState.recent : []).map((id) => byId[id]).filter((c) => c && channels.includes(c));
-      rows.push({ id: 'live', title: 'Direct', cards: recent.map((c) => ({ type: 'channel', item: c })).concat([
-        { type: 'tile', wide: true, act: 'nav:live', t: 'Toutes les chaînes' }, { type: 'tile', wide: true, act: 'openguide', t: 'Guide TV' }]) });
+    // The channels watched recently, then those with a programme on air that are neither
+    // watched nor favourites (16 in all); without a guide, the watched ones alone.
+    const recent = (window.TV.liveState && !S.newAccount ? window.TV.liveState.recent : []).map((id) => byId[id]).filter((c) => c && channels.includes(c));
+    const onNow = channels.filter((c) => D.nowOn(c) && !recent.includes(c) && (S.newAccount || !app.favorites.has(c.id))).slice(0, 16 - recent.length);
+    rows.push({ id: 'live', title: onNow.length ? 'En direct maintenant' : 'Direct', cards: [...recent, ...onNow].map((c) => ({ type: 'channel', item: c })).concat([
+      { type: 'tile', wide: true, act: 'nav:live', t: 'Toutes les chaînes' }, { type: 'tile', wide: true, act: 'openguide', t: 'Guide TV' }]) });
+    if (!vod) return rows;
+    const posters = (list) => list.slice(0, 16).map((i) => ({ type: 'poster', item: i }));
+    if (S.syncing) {
+      // Delivered: a row that has nothing yet does not exist; the banner says why.
+      if (S.proposals) {
+        rows.push({ id: 'sync-films', title: `Films ${NB}`, note: 'téléchargement en cours', skeleton: 8 });
+        rows.push({ id: 'sync-series', title: `Séries ${NB}`, note: 'téléchargement en cours', skeleton: 8 });
+      }
       return rows;
     }
-    const live = channels.filter((c) => c.hasGuide && !app.favorites.has(c.id)).slice(0, 14);
-    rows.push({ id: 'live', title: `En direct maintenant ${NB}`, cards: live.map((c) => ({ type: 'channel', item: c }))
-      .concat([{ type: 'tile', wide: true, act: 'nav:live', t: 'Toutes les chaînes' }]) });
-    if (vod) {
-      if (S.syncing) {
-        rows.push({ id: 'sync-films', title: 'Films', note: 'téléchargement en cours', skeleton: 8 });
-        rows.push({ id: 'sync-series', title: 'Séries', note: 'téléchargement en cours', skeleton: 8 });
-      } else {
-        const recent = D.films.slice().sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 16);
-        rows.push({ id: 'new', title: `Films ajoutés récemment ${NB}`, cards: recent.map((i) => ({ type: 'poster', item: i }))
-          .concat([{ type: 'tile', act: 'nav:films', t: 'Tous les films' }]) });
-        const ser = D.series.slice().sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 16);
-        rows.push({ id: 'series', title: `Séries ${NB}`, cards: ser.map((i) => ({ type: 'poster', item: i }))
-          .concat([{ type: 'tile', act: 'nav:series', t: 'Toutes les séries' }]) });
-        const top = D.films.slice().sort((a, b) => b.rating - a.rating).slice(0, 16);
-        rows.push({ id: 'top', title: `Les mieux notés ${NB}`, cards: top.map((i) => ({ type: 'poster', item: i })) });
-      }
+    // The order of the source: the contract has no sort (US-029).
+    rows.push({ id: 'films', title: 'Films', cards: posters(D.films).concat([{ type: 'tile', act: 'nav:films', t: 'Tous les films' }]) });
+    rows.push({ id: 'series', title: 'Séries', cards: posters(D.series).concat([{ type: 'tile', act: 'nav:series', t: 'Toutes les séries' }]) });
+    if (S.proposals) {
+      rows.push({ id: 'new', title: `Films ajoutés récemment ${NB}`, cards: posters(D.films.slice().sort((x, y) => x.addedDaysAgo - y.addedDaysAgo)) });
+      rows.push({ id: 'top', title: `Les mieux notés ${NB}`, cards: posters(D.films.slice().sort((x, y) => y.rating - x.rating)) });
     }
     return rows;
   }
@@ -582,8 +580,8 @@
     return { title: 'Accueil', notes: [
       'La zone d\'aperçu, en haut, décrit en permanence la carte sous le focus : on sait ce qu\'on va ouvrir avant d\'appuyer.',
       'La rangée qui a le focus remonte toujours au même endroit, juste sous l\'aperçu ; la suivante dépasse pour montrer qu\'il y a une suite.',
-      'Ordre : Continuer, Ma liste, Favoris, puis Direct (les chaînes regardées récemment). Une rangée vide n\'existe pas.',
-      NEW('« En direct maintenant » et les rangées du catalogue (S18-05, et US-029 pour les tris) : cocher « Montrer ce qui n\'est pas livré » dans les états simulés.'),
+      'Ordre : Continuer, Ma liste, Favoris, En direct maintenant (les chaînes regardées, puis celles qui ont un programme en cours), Films, Séries. Une rangée vide n\'existe pas.',
+      NEW('« Films ajoutés récemment », « Les mieux notés » (US-029) et « Pour commencer » : cocher « Montrer ce qui n\'est pas livré » dans les états simulés.'),
       'Retour depuis le contenu ouvre le menu latéral ; depuis le menu, il propose de quitter.',
     ] };
   }
@@ -629,7 +627,7 @@
     PROTO.init({
       width: 1920, height: 1080, title: 'Android TV — application complète (étapes 1-5 : toute l\'application)',
       states: [
-        { id: 'proposals', label: 'Montrer ce qui n\'est pas livré', group: 'Propositions', help: 'Tris, « À l\'antenne », rangées du catalogue, « Effacer l\'historique »… Décoché : l\'application telle qu\'elle est' },
+        { id: 'proposals', label: 'Montrer ce qui n\'est pas livré', group: 'Propositions', help: 'Tris, « À l\'antenne », « Les mieux notés », « Effacer l\'historique »… Décoché : l\'application telle qu\'elle est' },
         ...(window.TV_EXTRA_STATES || []),
         { id: 'newAccount', label: 'Compte neuf (rien regardé, rien enregistré)', group: 'Compte' },
         { id: 'multiSource', label: 'Plusieurs sources sur le compte', group: 'Compte' },

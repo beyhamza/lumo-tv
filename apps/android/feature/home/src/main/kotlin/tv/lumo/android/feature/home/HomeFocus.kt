@@ -71,8 +71,18 @@ internal fun neighbourAfterRemoval(rail: List<String>, keys: List<String>, remov
     return keys.firstOrNull { it != removed && it !in rail }
 }
 
-/** The keys of every card of [sections], in reading order. See [homeFocusTarget]. */
-internal fun focusKeysOf(sections: List<HomeSection>): List<String> = sections.flatMap { section ->
+/**
+ * The keys of every card of [sections], in reading order. See [homeFocusTarget].
+ *
+ * With no card at all and the two ways into Direct drawn — offline, on an account
+ * this device knows nothing of — the first of the two is the target: a screen that
+ * never takes the focus leaves `BACK` as the only key that works.
+ */
+internal fun focusKeysOf(sections: List<HomeSection>): List<String> = cardKeysOf(sections).ifEmpty {
+    if (HomeSection.LiveEntries in sections) listOf(LIVE_ENTRY_KEY) else emptyList()
+}
+
+private fun cardKeysOf(sections: List<HomeSection>): List<String> = sections.flatMap { section ->
     when (section) {
         is HomeSection.Continue -> section.items.map { it.key }
         is HomeSection.Watchlist -> section.entries.map { watchlistKey(it.id) }
@@ -81,6 +91,8 @@ internal fun focusKeysOf(sections: List<HomeSection>): List<String> = sections.f
         // No card of its own: the two header actions are not part of the card
         // focus order (S9-04-04).
         HomeSection.LiveEntries -> emptyList()
+        is HomeSection.Films -> section.films.map { filmKey(it.id) }
+        is HomeSection.SeriesCatalogue -> section.series.map { seriesKey(it.id) }
     }
 }
 
@@ -95,3 +107,11 @@ internal fun recentKey(channelId: String): String = "recent:$channelId"
 
 /** A saved film or series, by its My list item id (S18-05). */
 internal fun watchlistKey(itemId: String): String = "watchlist:$itemId"
+
+/** A poster of the catalogue rails (S18-05). Not `film:`, which is a "Continue" card. */
+internal fun filmKey(filmId: String): String = "catalogue-film:$filmId"
+
+internal fun seriesKey(seriesId: String): String = "catalogue-series:$seriesId"
+
+/** The first tile closing the Live rail, "All channels". */
+internal const val LIVE_ENTRY_KEY: String = "live:all-channels"

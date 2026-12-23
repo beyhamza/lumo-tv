@@ -183,6 +183,28 @@ class CatalogueRepository @Inject internal constructor(
     }
 
     /**
+     * The first [size] channels of the source, in the source's own order (S18-05).
+     *
+     * One request, for a rail of the television's home: neither the walk [refresh]
+     * makes nor a `PagingData` nobody scrolls. The server first, because on a
+     * television just paired the cache is empty; when it does not answer, the
+     * catalogue this device synchronised, in the same order. The failure is returned
+     * when it never synchronised one: single rows are written by other paths, and one
+     * film under "Films" would read as the whole of it (BUG-R020-16-01).
+     */
+    suspend fun firstOf(sourceId: String, size: Int): LumoResult<List<Channel>> = withContext(io) {
+        val listed = calls.call { api.listChannels(UUID.fromString(sourceId), page = 0, size = size) }
+            .map { body -> body.items.map { it.asChannel() } }
+        if (listed is LumoResult.Success) return@withContext listed
+
+        // A few rows a sheet or a resume rail wrote are not the catalogue.
+        if (!syncs.isSynchronised(sourceId, ContentType.LIVE.value)) return@withContext listed
+        // An empty query matches every row: the listing, in the listing's order.
+        val held = channelDao.searchPage(sourceId, "", size, 0).map(ChannelEntity::asChannel)
+        if (held.isEmpty()) listed else LumoResult.Success(held)
+    }
+
+    /**
      * Whether this source's channels are cached at all (S10-04).
      *
      * The offline fallback's condition: without any cached row there is nothing to

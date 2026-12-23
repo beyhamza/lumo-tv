@@ -115,6 +115,10 @@ synopsis sur deux lignes quand la donnée l'a. L'affiche couvre les 70 % de droi
 recouverte d'un dégradé d'encre depuis la gauche et vers le bas. Les cartes
 Continuer passent en paysage 16:9 (210 dp), l'affiche recadrée par `LumoPoster`
 (`ratio`). Rien n'est inventé : une donnée absente est une ligne de moins.
+Sous les rangées du compte, celles de la source : « En direct maintenant », « Films »,
+« Séries » (affiches de 80 dp, tuile de fin). La carte de chaîne est `.card.channel`
+du prototype (168 × 94 dp) : numéro en mono, nom, puis au pied le programme en cours
+et sa barre ; sans guide, le pied est vide.
 
 **Retour et « Quitter » (S18-06).** `BACK` à la racine d'une destination du rail
 suit le prototype : contenu → rail sur la destination active → Accueil → dialogue

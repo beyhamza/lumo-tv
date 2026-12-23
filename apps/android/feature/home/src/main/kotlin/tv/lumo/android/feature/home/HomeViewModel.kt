@@ -12,17 +12,22 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import tv.lumo.android.core.data.ActiveSourceState
+import tv.lumo.android.core.data.LumoResult
 import tv.lumo.android.core.data.OnAirTracker
 import tv.lumo.android.core.data.map
 import tv.lumo.android.core.data.model.ContinueItem
 import tv.lumo.android.core.data.model.HOME_RAIL_SIZE
 import tv.lumo.android.core.data.repository.ActiveSourceRepository
+import tv.lumo.android.core.data.repository.CatalogueRepository
 import tv.lumo.android.core.data.repository.ContinueWatchingRepository
 import tv.lumo.android.core.data.repository.EpgRepository
 import tv.lumo.android.core.data.repository.FavoriteRepository
 import tv.lumo.android.core.data.repository.RecentChannelRepository
+import tv.lumo.android.core.data.repository.SeriesRepository
+import tv.lumo.android.core.data.repository.VodRepository
 import tv.lumo.android.core.data.repository.WatchlistRepository
 
 /**
@@ -57,6 +62,14 @@ import tv.lumo.android.core.data.repository.WatchlistRepository
  * card. What is on is recomputed against the clock each time the screen is
  * shown again ([onShown]), over the window held. A card with nothing draws
  * nothing. The way into the TV guide is S9-04's, and is not drawn here.
+ *
+ * <h2>The catalogue, on the television only (S18-05)</h2>
+ *
+ * Under the account's rails the television draws the first films and series of the
+ * source, and fills its Live rail with channels that have something on. One request
+ * each, plus one for the guide of those channels, **once per source and per
+ * import** — a catalogue does not change because somebody came back from a player.
+ * The phone does not ask ([onShown]) and pays for none of it.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -65,6 +78,9 @@ class HomeViewModel @Inject constructor(
     private val favorites: FavoriteRepository,
     private val recentChannels: RecentChannelRepository,
     private val watchlist: WatchlistRepository,
+    private val channels: CatalogueRepository,
+    private val vod: VodRepository,
+    private val series: SeriesRepository,
     epg: EpgRepository,
     clock: Clock,
 ) : ViewModel() {
@@ -76,6 +92,10 @@ class HomeViewModel @Inject constructor(
 
     /** The reload in flight, so that a second trigger replaces it instead of racing it. */
     private var loading: Job? = null
+
+    /** The catalogue read in flight, and the source it last read in full. */
+    private var catalogueLoading: Job? = null
+    private var catalogueOf: String? = null
 
     init {
         observeCache()
@@ -90,6 +110,15 @@ class HomeViewModel @Inject constructor(
     private fun observeGuide() {
         viewModelScope.launch {
             _state.map { it.sourceId to it.liveChannelIds }
+                .distinctUntilChanged()
+                .collect { (sourceId, ids) ->
+                    if (sourceId != null && ids.isNotEmpty()) guide.show(sourceId, ids)
+                }
+        }
+        // A request of its own, after the rail's: a watched channel the source has
+        // since dropped refuses a whole batch, and must not take these with it.
+        viewModelScope.launch {
+            _state.map { it.sourceId to it.candidateChannelIds }
                 .distinctUntilChanged()
                 .collect { (sourceId, ids) ->
                     if (sourceId != null && ids.isNotEmpty()) guide.show(sourceId, ids)
@@ -137,7 +166,10 @@ class HomeViewModel @Inject constructor(
                     // Also on a status change of the same source: an import that
                     // just finished is exactly when films this device could not
                     // resolve a moment ago become cards.
-                    if (source.step == HomeStep.Browsing) reload()
+                    if (source.step == HomeStep.Browsing) {
+                        reload()
+                        loadCatalogue(again = true)
+                    }
                 }
         }
     }
@@ -157,13 +189,17 @@ class HomeViewModel @Inject constructor(
      * The source list is asked again as well, for the reason the grids give:
      * resolved a while ago, its status may have moved. Still loading means the
      * repository is already asking.
+     *
+     * @param catalogue the surface draws the catalogue rails: the television (S18-05).
      */
-    fun onShown() {
+    fun onShown(catalogue: Boolean = false) {
+        if (catalogue) _state.update { it.copy(withCatalogue = true) }
         refreshSource()
         if (_state.value.step == HomeStep.Browsing && loading?.isActive != true) reload()
         // What was on when the screen was left may have ended: recomputed over
         // the window held, no request.
         guide.tick()
+        loadCatalogue(again = false)
     }
 
     /**
@@ -194,6 +230,45 @@ class HomeViewModel @Inject constructor(
             val result = continueWatching.hide(item)
             _state.update { it.afterRemoval(sourceId, item.key, result) }
             reload()
+        }
+    }
+
+    /**
+     * The catalogue rails of the source on screen, when this surface draws them.
+     *
+     * @param again also when they were already read: the source or its status changed.
+     */
+    private fun loadCatalogue(again: Boolean) {
+        val shown = _state.value
+        val sourceId = shown.sourceId ?: return
+        if (!shown.withCatalogue || shown.step != HomeStep.Browsing) return
+        if (!again && (catalogueLoading?.isActive == true || catalogueOf == sourceId)) return
+
+        catalogueLoading?.cancel()
+        catalogueOf = null
+        catalogueLoading = viewModelScope.launch {
+            var complete = true
+            // Each rail as it arrives: none waits for the slowest.
+            joinAll(
+                launch {
+                    val answer = channels.firstOf(sourceId, LIVE_CANDIDATES)
+                    if (answer is LumoResult.Failure) complete = false
+                    _state.update { it.withChannels(sourceId, answer) }
+                },
+                launch {
+                    val answer = vod.firstOf(sourceId, CATALOGUE_PAGE_SIZE)
+                    if (answer is LumoResult.Failure) complete = false
+                    _state.update { it.withFilms(sourceId, answer) }
+                },
+                launch {
+                    val answer = series.firstOf(sourceId, CATALOGUE_PAGE_SIZE)
+                    if (answer is LumoResult.Failure) complete = false
+                    _state.update { it.withSeries(sourceId, answer) }
+                },
+            )
+            // A failure is asked again the next time the screen is shown.
+            if (complete) catalogueOf = sourceId
+            _state.update { if (it.sourceId == sourceId) it.copy(catalogueLoaded = true) else it }
         }
     }
 
