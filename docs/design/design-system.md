@@ -181,6 +181,13 @@ de progression de 2,5 dp en dégradé de marque (4 % au moins). Panneaux à droi
 (320 dp, `#16141D`, voile `#050408` à 60 %) : rappel 12 sp, titre 17,5 sp, lignes de
 38 dp à coins de 10 dp, une entrée occupée à 45 % d'opacité.
 
+**Ma bibliothèque (S21-02).** Onglets `LumoTvTabs.kt` : pastilles de 30 dp, 12 sp
+Medium, espacées de 6 dp, compte en mono 9 sp ; ouvert = `surfaceRaised`, focus = fond
+clair. Sous les onglets, une ligne de 27 dp (filtres 10,5 sp, note 10 sp). Ma liste
+reprend la grille de Films, avec « Indisponible » en étiquette d'angle. Historique :
+rangées titrées 14 sp, cartes En cours 210 × 118 dp, chaînes 150 × 84 dp, affiches de
+la grille.
+
 **Fiche film (S20-02).** Composants `LumoTvSheet.kt`. Plein écran sur l'encre ; fond
 = l'affiche de la source sur les deux tiers droits (flou de 24 dp dès l'API 31,
 atténuée en dessous), fondue dans l'encre vers la gauche et vers le bas ; pas

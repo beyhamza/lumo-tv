@@ -69,6 +69,7 @@
     -->
     <string name="feature_favorites_library_title">Library</string>
     <string name="feature_favorites_tv_title">My library</string>
+    <string name="feature_favorites_tv_note">This order is the one used on Home and when zapping. Menu on a channel or a group to organise it.</string>
 
     <!--
       The television's surface. It cannot star a channel from here, so its empty

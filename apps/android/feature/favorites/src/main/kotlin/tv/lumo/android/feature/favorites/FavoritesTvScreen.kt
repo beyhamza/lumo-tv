@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -71,20 +72,23 @@ import tv.lumo.android.core.data.model.FavoriteGroup
 import tv.lumo.android.core.designsystem.R as DesignR
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
+import tv.lumo.android.core.designsystem.component.LumoTvGridContentEnd
+import tv.lumo.android.core.designsystem.component.LumoTvGridContentStart
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoFocus
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.lumoTvControlFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvFocus
-import tv.lumo.android.core.designsystem.tv.tvHoldOkHint
 import tv.lumo.android.core.designsystem.tv.tvKeyHints
+import tv.lumo.android.core.designsystem.tv.tvMenuHint
+import tv.lumo.android.core.designsystem.tv.tvMenuKey
 import tv.lumo.android.core.designsystem.tv.tvOkHint
-import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 
 /**
- * "My library" on a television: favourite channels, their groups, and organising
- * them with the remote (US-022, S11-E01 → S11-E04).
+ * The "Favourite channels" tab of the television's library (S21-02): the
+ * channels, their groups, and organising them with the remote (US-022, S11-E01 →
+ * S11-E04). The tabs above it are the application's; it draws no title of its own.
  *
  * <h2>Focus map</h2>
  *
@@ -93,9 +97,10 @@ import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
  *   "New group". `OK` on a group opens it; `RIGHT` enters the grid; `LEFT` from
  *   the grid's first column comes back, and once more reaches the rail.
  * - **Arrival** on the channel `OK` last launched, else the first card, else
- *   "All favourites".
- * - **Hold `OK`** on a card or a group for its options — the gesture Live already
- *   uses on a channel. The options are a dialog: the remote cannot wander onto
+ *   "All favourites" — unless `OK` on the tab brought it here ([focusOnArrival]),
+ *   in which case the focus stays on the tab.
+ * - **`UP`** from the head of the column or the first row reaches the tabs.
+ * - **Menu**, or holding `OK`, on a card or a group for its options (S18-00). The options are a dialog: the remote cannot wander onto
  *   the grid behind it, `BACK` closes it, the first option takes the focus.
  * - Inside a group, a card's options are "Move before", "Move after" (only the
  *   moves that exist), Organise and "Remove from this group". In All favourites,
@@ -110,6 +115,8 @@ fun FavoritesTvScreen(
     onPlay: (channelId: String, name: String?) -> Unit,
     onOpenLive: () -> Unit,
     modifier: Modifier = Modifier,
+    focusOnArrival: Boolean = true,
+    upTarget: FocusRequester? = null,
     viewModel: FavoritesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -150,6 +157,8 @@ fun FavoritesTvScreen(
             onRetry = viewModel::refresh,
         ),
         modifier = modifier,
+        focusOnArrival = focusOnArrival,
+        upTarget = upTarget,
     )
 }
 
@@ -196,6 +205,8 @@ internal fun FavoritesTvContent(
     state: FavoritesState,
     actions: FavoritesTvActions,
     modifier: Modifier = Modifier,
+    focusOnArrival: Boolean = true,
+    upTarget: FocusRequester? = null,
 ) {
     val favorites = state.visible.withReadableNames()
     val cardRequesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -214,22 +225,20 @@ internal fun FavoritesTvContent(
         state.removal != null || state.renaming != null || state.deleting != null || state.creatingGroup
     val currentIds by rememberUpdatedState(favorites.map { it.channel.id })
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LumoColors.Ink)
-            // Not on the leading edge: the rail is there and has already paid for it.
-            .tvOverscanEdges(top = true, end = true, bottom = true),
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.padding(LumoTvSpacing.lg),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+            modifier = Modifier.padding(start = LumoTvGridContentStart, end = LumoTvGridContentEnd),
+            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.sm),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg)) {
+            Row(
+                modifier = Modifier.height(NOTE_HEIGHT),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
+            ) {
                 Text(
-                    text = stringResource(R.string.feature_favorites_tv_title),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = LumoColors.OnDark,
+                    text = stringResource(R.string.feature_favorites_tv_note),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp),
+                    color = LumoColors.OnDarkMuted,
                 )
                 if (state.busy) {
                     Text(
@@ -251,7 +260,7 @@ internal fun FavoritesTvContent(
                     color = LumoColors.OnDarkMuted,
                 )
 
-                state.nothingAtAll && state.groups.isEmpty() -> Empty(actions.onOpenLive)
+                state.nothingAtAll && state.groups.isEmpty() -> Empty(actions.onOpenLive, focusOnArrival)
 
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg)) {
                     GroupColumn(
@@ -260,6 +269,7 @@ internal fun FavoritesTvContent(
                         onSelect = actions.onSelectGroup,
                         onCreate = actions.onCreateGroup,
                         onRetry = actions.onRetry,
+                        upTarget = upTarget,
                         onOptions = { index, group ->
                             origin = FocusOrigin(FocusOrigin.Kind.Group, group.id, index)
                             groupMenu = group
@@ -301,6 +311,8 @@ internal fun FavoritesTvContent(
                                     groupRequesters[groupKeyOf(state.selectedGroupId)] ?: FocusRequester.Default
                                 },
                                 arrivalId = launchedId,
+                                focusOnArrival = focusOnArrival,
+                                upTarget = upTarget,
                                 onPlay = { channel ->
                                     launchedId = channel.id
                                     actions.onPlay(channel.id, channel.name)
@@ -514,6 +526,7 @@ private fun GroupColumn(
     onSelect: (String?) -> Unit,
     onCreate: () -> Unit,
     onRetry: () -> Unit,
+    upTarget: FocusRequester?,
     onOptions: (index: Int, FavoriteGroup) -> Unit,
 ) {
     LazyColumn(
@@ -530,8 +543,9 @@ private fun GroupColumn(
                 requesterKey = ALL_KEY,
                 requesters = requesters,
                 onClick = { onSelect(null) },
-                // The column has ends: `UP` from its head does not wander to the rail.
-                blockUp = true,
+                // The column has ends: `UP` from its head reaches the tabs, or
+                // nothing at all, and does not wander to the rail.
+                up = upTarget ?: FocusRequester.Cancel,
             )
         }
         items(state.groups, key = { it.id }) { group ->
@@ -583,7 +597,7 @@ private fun GroupItem(
     requesters: MutableMap<String, FocusRequester>,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    blockUp: Boolean = false,
+    up: FocusRequester? = null,
     blockDown: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -607,16 +621,17 @@ private fun GroupItem(
             .fillMaxWidth()
             .focusRequester(requester)
             .focusProperties {
-                if (blockUp) up = FocusRequester.Cancel
+                up?.let { this.up = it }
                 if (blockDown) down = FocusRequester.Cancel
             }
             .onFocusChanged { focused = it.isFocused }
             .tvKeyHints(
                 listOfNotNull(
                     tvOkHint(stringResource(DesignR.string.lumo_tv_hint_open)),
-                    onLongClick?.let { tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_options)) },
+                    onLongClick?.let { tvMenuHint(stringResource(DesignR.string.lumo_tv_hint_options)) },
                 ),
             )
+            .then(onLongClick?.let { Modifier.tvMenuKey(it) } ?: Modifier)
             .lumoTvControlFocus(
                 focused,
                 shape = LumoTvShapes.small,
@@ -643,12 +658,15 @@ private fun Grid(
     requesters: MutableMap<String, FocusRequester>,
     leftTarget: () -> FocusRequester,
     arrivalId: String?,
+    focusOnArrival: Boolean,
+    upTarget: FocusRequester?,
     onPlay: (Channel) -> Unit,
     onOptions: (index: Int, FavoriteChannel) -> Unit,
 ) {
     // Once per arrival. Keyed on nothing that changes while the screen is up: a
     // favourite removed from the phone must not yank the focus across the grid.
     LaunchedEffect(Unit) {
+        if (!focusOnArrival) return@LaunchedEffect
         val index = favorites.indexOfFirst { it.channel.id == arrivalId }.coerceAtLeast(0)
         gridState.scrollToItem(index)
         withFrameNanos { }
@@ -679,9 +697,9 @@ private fun Grid(
                 // can be removed (S11-05).
                 onPlay = { if (favorite.resolved) onPlay(favorite.channel) else onOptions(index, favorite) },
                 onOptions = { onOptions(index, favorite) },
-                // The grid has ends too: `UP` from the first row and `DOWN` from the
-                // last stay in it rather than jumping to the rail.
-                firstRow = index < GRID_COLUMNS,
+                // The grid has ends too: `UP` from the first row reaches the tabs,
+                // `DOWN` from the last stays, and neither jumps to the rail.
+                up = if (index < GRID_COLUMNS) upTarget ?: FocusRequester.Cancel else null,
                 lastRow = index / GRID_COLUMNS == favorites.lastIndex / GRID_COLUMNS,
                 leftTarget = leftTarget.takeIf { returnsLeftToGroup(index) },
             )
@@ -696,7 +714,7 @@ private fun ChannelCard(
     focusRequester: FocusRequester,
     onPlay: () -> Unit,
     onOptions: () -> Unit,
-    firstRow: Boolean,
+    up: FocusRequester?,
     lastRow: Boolean,
     leftTarget: (() -> FocusRequester)?,
 ) {
@@ -708,7 +726,7 @@ private fun ChannelCard(
             .height(CARD_HEIGHT)
             .focusRequester(focusRequester)
             .focusProperties {
-                if (firstRow) up = FocusRequester.Cancel
+                up?.let { this.up = it }
                 if (lastRow) down = FocusRequester.Cancel
                 leftTarget?.let { left = it() }
             }
@@ -716,9 +734,10 @@ private fun ChannelCard(
             .tvKeyHints(
                 listOf(
                     tvOkHint(stringResource(DesignR.string.lumo_tv_hint_watch)),
-                    tvHoldOkHint(stringResource(DesignR.string.lumo_tv_hint_options)),
+                    tvMenuHint(stringResource(DesignR.string.lumo_tv_hint_options)),
                 ),
             )
+            .tvMenuKey(onOptions)
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             .background(if (focused) LumoColors.SurfaceRaised else LumoColors.Surface)
@@ -1127,9 +1146,9 @@ private fun NameDialog(
  * focus target.
  */
 @Composable
-private fun Empty(onOpenLive: () -> Unit) {
+private fun Empty(onOpenLive: () -> Unit, focusOnArrival: Boolean) {
     val button = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { button.requestFocus() } }
+    LaunchedEffect(Unit) { if (focusOnArrival) runCatching { button.requestFocus() } }
 
     Column(
         modifier = Modifier
@@ -1178,7 +1197,8 @@ internal const val NOTICE_TAG = "favorites-notice"
 // Three columns beside the group column: a name stays readable at three metres.
 private const val GRID_COLUMNS = 3
 private val CARD_HEIGHT = 75.dp
-private val GROUP_COLUMN_WIDTH = 90.dp
+private val NOTE_HEIGHT = 27.dp
+private val GROUP_COLUMN_WIDTH = 170.dp
 private val MESSAGE_WIDTH = 450.dp
 private val NOTICE_WIDTH = 550.dp
 private val DIALOG_WIDTH = 320.dp

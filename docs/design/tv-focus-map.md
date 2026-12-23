@@ -71,14 +71,14 @@ sur la cible elle-même. Les lignes d'aide en texte des écrans ont disparu.
 Ordre depuis S18-03 : **Rechercher · Accueil · Direct · Films · Séries · Ma
 bibliothèque**, puis **Réglages** et la source au pied. « Ma liste » a quitté le
 rail avec S18-05 : on la rejoint par la rangée Ma liste de l'accueil et sa tuile
-*Voir tout* (onglet de Ma bibliothèque en S21-02). Depuis S8-04 l'application s'ouvre sur Accueil.
+*Voir tout*, et c'est le premier onglet de Ma bibliothèque (S21-02). Depuis S8-04 l'application s'ouvre sur Accueil.
 
 **Retour (S18-06), la règle du prototype.** À la racine d'une destination du rail,
 `BACK` depuis le contenu ouvre le rail sur la destination active ; depuis le rail
 hors Accueil, il ouvre l'Accueil ; depuis le rail sur l'Accueil, il demande
 « Quitter Lumo ? », focus sur *Rester*. Un écran qui a son propre pas en arrière le
 garde et passe avant : une fiche, un lecteur, la feuille d'un programme, le panneau
-des Réglages vers leur menu. Ma liste et Mes sources, hors du rail, gardent l'ancien
+des Réglages vers leur menu. Mes sources, hors du rail, garde l'ancien
 `BACK` vers l'écran d'où l'on vient. Là où les sections ci-dessous disent encore
 « quitte l'application », « revient à l'accueil » ou « revient aux chaînes » pour
 `BACK` au niveau d'une destination du rail, lire **« ouvre le rail »** : c'est
@@ -153,7 +153,7 @@ bougé.
 | Carte Ma liste | rangée du dessus | rangée du dessous | carte précédente, ou **rail** | carte suivante, puis *Voir tout* | ouvre la fiche du film ou de la série ; titre retiré du catalogue : Ma liste | — | quitte |
 | Carte Favoris ou Direct, 1re | rangée du dessus, ou bandeau | rangée du dessous, ou bord | **rail** | carte suivante | lance le direct | — | quitte |
 | Carte Favoris ou Direct, autre | idem | idem | carte précédente | carte suivante, puis tuile de fin | lance le direct | — | quitte |
-| Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma liste / Ma bibliothèque / Direct | — | quitte |
+| Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma bibliothèque sur l'onglet Ma liste / Chaînes favorites, ou Direct | — | quitte |
 | Bouton *Mes sources* du bandeau d'erreur | bord | première rangée, ou boutons de l'état vierge | **rail** | bord | ouvre la destination Source | — | quitte |
 | État vierge : *Direct*, *Films*, *Séries* | bandeau, ou bord | bord | bouton précédent, ou rail | bouton suivant | ouvre l'entrée | — | quitte |
 | *Vérifier à nouveau* / *Réessayer* | bord | bord | **rail** | bord | relit la liste des sources | — | quitte |
@@ -172,18 +172,29 @@ sur la carte lancée — la carte qu'on vient de regarder passe en tête au rech
 
 ---
 
-## Ma bibliothèque (`FavoritesTvScreen`) — S8-04
+## Ma bibliothèque (`LibraryTv.kt`) — S21-02
 
-Grille à quatre colonnes des favoris de la source active, chaque chaîne une fois
-(US-020). Pas de gestion des groupes sur TV dans ce lot, pas d'appui long. Focus à
-l'arrivée : première carte, ou la chaîne lancée avant un lecteur ; grille vide,
-*Ouvrir Direct*.
+Trois onglets : **Ma liste** (`WatchlistTvScreen`), **Chaînes favorites**
+(`FavoritesTvScreen`), **Historique** (`HistoryTvScreen`).
 
-| Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
-|---|---|---|---|---|---|---|
-| Carte, 1re colonne | carte au-dessus, ou bord | carte en dessous, ou bord | **rail** | carte suivante | lance le direct | accueil |
-| Carte, ailleurs | idem | idem | carte précédente | carte suivante, ou bord | lance le direct | accueil |
-| État vide, *Ouvrir Direct* | bord | bord | **rail** | bord | ouvre Direct | accueil |
+**Focus à l'arrivée : le contenu**, jamais les onglets — première carte, ou la carte
+quittée au retour d'une fiche ou d'un lecteur ; onglet vide, son bouton s'il en a un.
+**OK sur un onglet y laisse le focus** : ▼ entre dans le contenu. On remonte toujours
+sur l'onglet **ouvert**, pas sur celui qui est au-dessus de la carte. L'onglet ouvert
+est gardé d'une visite à l'autre ; les « Voir tout » de l'accueil ouvrent le leur.
+
+| Depuis | UP | DOWN | LEFT | RIGHT | OK | Menu | BACK |
+|---|---|---|---|---|---|---|---|
+| Onglet | bord | contenu (filtres d'abord) | onglet précédent, ou **rail** | onglet suivant | affiche l'onglet, le focus reste | — | ouvre le rail |
+| Filtre de Ma liste | onglet ouvert | grille | filtre précédent, ou **rail** | filtre suivant | filtre, le focus reste | — | ouvre le rail |
+| Affiche de Ma liste | affiche du dessus, puis filtres ou onglet | affiche du dessous | précédente, ou **rail** | suivante | fiche ; titre indisponible : panneau | panneau : *Ouvrir la fiche*, *Retirer*, *Fermer* | ouvre le rail |
+| Groupe de favoris | groupe du dessus, puis onglet | groupe du dessous | **rail** | grille | affiche le groupe | options du groupe (aussi : maintenir OK) | ouvre le rail |
+| Chaîne favorite | carte du dessus, puis onglet | carte du dessous | précédente, puis colonne des groupes | suivante | lance le direct | options de la chaîne (aussi : maintenir OK) | ouvre le rail |
+| Carte de l'historique | rangée du dessus, puis onglet | rangée du dessous | précédente, ou **rail** | suivante | titre : sa fiche ; chaîne : lance le direct | — | ouvre le rail |
+
+**Après un retrait** (Ma liste) : l'affiche voisine ; après le dernier, le titre
+« Votre liste est vide », qui n'est un arrêt qu'à ce moment-là. Un filtre devenu vide
+donne le focus à *Voir tout* ; dès que la liste revient, sa première affiche le prend.
 
 ---
 

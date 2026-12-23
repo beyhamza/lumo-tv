@@ -14,7 +14,6 @@ import tv.lumo.android.core.designsystem.tv.LumoTvIcons
 import tv.lumo.android.feature.auth.AuthDestination
 import tv.lumo.android.feature.auth.navigation.authTvScreen
 import tv.lumo.android.feature.favorites.FavoritesTvDestination
-import tv.lumo.android.feature.favorites.navigation.favoritesTvScreen
 import tv.lumo.android.feature.home.HomeDestination
 import tv.lumo.android.feature.home.navigation.HomeActions
 import tv.lumo.android.feature.home.navigation.homeTvScreen
@@ -45,9 +44,6 @@ import tv.lumo.android.feature.vod.navigation.KEY_RETURNED_FILM
 import tv.lumo.android.feature.vod.navigation.vodDetailTvScreen
 import tv.lumo.android.feature.vod.navigation.vodPlayerTvScreen
 import tv.lumo.android.feature.vod.navigation.vodTvScreen
-import tv.lumo.android.feature.watchlist.WatchlistDestination
-import tv.lumo.android.feature.watchlist.navigation.WatchlistActions
-import tv.lumo.android.feature.watchlist.navigation.watchlistTvScreen
 
 /**
  * The same features as the phone, each contributing its television surface
@@ -108,6 +104,13 @@ fun LumoTvNavHost(
                 ?.savedStateHandle
                 ?.set(KEY_REQUESTED_VIEW, view.name)
         }
+        // The library's tabs, asked for the same one-shot way (S21-02).
+        val openLibrary = { tab: LibraryTab ->
+            navController.switchTopLevelTo(FavoritesTvDestination)
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.set(KEY_REQUESTED_TAB, tab.name)
+        }
         homeTvScreen(
             actions = HomeActions(
                 onResumeFilm = { filmId, sourceId, title, atMs ->
@@ -135,10 +138,9 @@ fun LumoTvNavHost(
                 // Moves of the rail rather than pushes: "See all" *is* the rail's
                 // "My library". A second library stacked over Home would make BACK
                 // walk through a screen the rail says one never left.
-                onOpenLibrary = { navController.switchTopLevelTo(FavoritesTvDestination) },
-                // Out of the rail since S18-05, still a screen of its own: BACK
-                // from it returns Home, as from any top-level screen.
-                onOpenWatchlist = { navController.switchTopLevelTo(WatchlistDestination) },
+                onOpenLibrary = { openLibrary(LibraryTab.Favorites) },
+                // A tab of My library since S21-02, no longer a screen of its own.
+                onOpenWatchlist = { openLibrary(LibraryTab.List) },
                 onOpenLive = { navController.switchTopLevelTo(LiveDestination) },
                 onOpenLiveChannels = { openLiveExplicit(DirectView.Channels) },
                 onOpenLiveGuide = { openLiveExplicit(DirectView.Guide) },
@@ -152,26 +154,18 @@ fun LumoTvNavHost(
             ),
         )
         liveTvScreen(onPlay = playChannel, onOpenSources = openSources)
-        // "My library": the favourites of the active source (US-017). Its empty
-        // state sends somebody to where a television stars a channel.
-        favoritesTvScreen(
-            onPlay = playChannel,
+        // "My library" (US-017): My list, favourite channels, history (S21-02).
+        libraryTvScreen(
+            onPlayChannel = playChannel,
             onOpenLive = { navController.switchTopLevelTo(LiveDestination) },
-        )
-        // "My list" (US-022), the rail entry right after "My library". A card opens
-        // the film's or the series' existing sheet; the empty state leads to the
-        // active source's two catalogues, by moves of the rail.
-        watchlistTvScreen(
-            actions = WatchlistActions(
-                onOpenFilm = { filmId ->
-                    navController.navigate(VodDetailDestination.routeFor(filmId))
-                },
-                onOpenSeries = { seriesId ->
-                    navController.navigate(SeriesDetailDestination.routeFor(seriesId))
-                },
-                onOpenFilms = { navController.switchTopLevelTo(VodDestination) },
-                onOpenSeriesCatalogue = { navController.switchTopLevelTo(SeriesDestination) },
-            ),
+            onOpenFilm = { filmId ->
+                navController.navigate(VodDetailDestination.routeFor(filmId))
+            },
+            onOpenSeries = { seriesId ->
+                navController.navigate(SeriesDetailDestination.routeFor(seriesId))
+            },
+            onOpenFilms = { navController.switchTopLevelTo(VodDestination) },
+            onOpenSeriesCatalogue = { navController.switchTopLevelTo(SeriesDestination) },
         )
         livePlayerTvScreen(
             onBack = { channelId ->
@@ -317,8 +311,7 @@ fun tvStartRoute(start: AppStart): String? = when (start) {
  *
  * **Source left it**: it is reached from the switcher at the foot of the rail
  * ("My sources") and from Settings. **My list left it with S18-05**: it is the
- * home screen's second row, closed by "See all" on its own screen, and it becomes
- * a tab of My library in S21-02.
+ * home screen's second row and the first tab of My library (S21-02).
  *
  * <h2>What did not change is the rule about catalogues</h2>
  *

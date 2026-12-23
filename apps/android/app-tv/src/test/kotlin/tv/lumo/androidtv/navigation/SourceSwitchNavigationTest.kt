@@ -8,7 +8,6 @@ import tv.lumo.android.feature.live.LiveDestination
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.vod.VodPlayerDestination
-import tv.lumo.android.feature.watchlist.WatchlistDestination
 import tv.lumo.android.feature.series.SeriesDestination
 import tv.lumo.android.feature.series.SeriesDetailDestination
 import tv.lumo.android.feature.settings.SettingsDestination
@@ -99,7 +98,7 @@ class SourceSwitchNavigationTest {
     @Test
     fun `Continue from a sheet opened from My list or Home also lands on Home`() {
         listOf(
-            listOf(HomeDestination.route, WatchlistDestination.route, VodDetailDestination.route, VodPlayerDestination.route),
+            listOf(HomeDestination.route, FavoritesTvDestination.route, VodDetailDestination.route, VodPlayerDestination.route),
             listOf(HomeDestination.route, SeriesDetailDestination.route, EpisodePlayerDestination.route),
             listOf(HomeDestination.route, LiveDestination.route, PlayerDestination.route),
         ).forEach { backStack ->

@@ -4663,9 +4663,9 @@ export interface operations {
                 /** @description Restrict to one category. */
                 categoryId?: string;
                 /**
-                 * @description Free-text search on the channel name. Case-insensitive substring, as
-                 *     on the other two listings — the trigram index makes it fast, not
-                 *     approximate.
+                 * @description Free-text search on the channel name. Case- and accent-insensitive
+                 *     substring (« ete » finds « Été »), as on the other two listings — the
+                 *     trigram index makes it fast, not approximate.
                  */
                 q?: string;
                 /**
@@ -4732,8 +4732,9 @@ export interface operations {
                 /** @description Restrict to one category. Its `content_type` is `VOD`. */
                 categoryId?: string;
                 /**
-                 * @description Free-text search on the title. Case-insensitive substring, as on the
-                 *     channel listing — the trigram index makes it fast, not approximate.
+                 * @description Free-text search on the title. Case- and accent-insensitive substring
+                 *     (« ete » finds « Été »), as on the channel listing — the trigram index
+                 *     makes it fast, not approximate.
                  */
                 q?: string;
                 /**
@@ -5099,8 +5100,8 @@ export interface operations {
                 /** @description Restrict to one category. Its `content_type` is `SERIES`. */
                 categoryId?: string;
                 /**
-                 * @description Free-text search on the title. Case-insensitive substring, as on the
-                 *     other two listings.
+                 * @description Free-text search on the title. Case- and accent-insensitive substring
+                 *     (« ete » finds « Été »), as on the other two listings.
                  */
                 q?: string;
                 /**

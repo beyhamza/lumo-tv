@@ -37,6 +37,7 @@
 
     <string name="feature_favorites_library_title">Bibliothèque</string>
     <string name="feature_favorites_tv_title">Ma bibliothèque</string>
+    <string name="feature_favorites_tv_note">Cet ordre est celui de l\'accueil et du zapping. Menu sur une chaîne ou un groupe pour l\'organiser.</string>
 
     <string name="feature_favorites_tv_loading">Chargement…</string>
     <string name="feature_favorites_tv_empty_body">Dans Direct, maintenez OK sur une chaîne pour l\'ajouter à vos favoris. Elle apparaîtra ici.</string>

@@ -657,6 +657,19 @@ n'est allumé.
 
 ---
 
+## H1 — Effacer l'historique (prototype TV, S21-02)
+
+L'onglet Historique du prototype porte un bouton « Effacer l'historique ». Aucune
+opération ne le permet : `/me/progress` se lit, s'écrit et se **masque** titre par
+titre (`PUT /me/progress/hide`, qui ne touche que « Continuer »), et
+`/me/recent-channels` se lit et s'écrit. Le bouton n'est donc pas dessiné : un
+effacement local reviendrait à la prochaine lecture, et sur les autres appareils.
+
+Il faudrait une suppression côté serveur, et une décision produit : effacer
+l'historique efface-t-il aussi les positions de reprise ?
+
+---
+
 ## Ce qui n'est **pas** un manque — lot mobile et TV
 
 Passé au crible et volontairement écarté, avec le raisonnement, pour que la

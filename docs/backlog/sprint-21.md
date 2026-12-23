@@ -10,7 +10,8 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
 
 - [ ] S21-00 — recherche insensible aux accents (contrat, API, cache hors ligne) — 90 %, livré sur `dev` (#114), en
   recette. Reste : la recherche hors ligne avec accents vue à l'écran
-- [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 85 %, en relecture : deux colonnes comme le
+- [ ] S21-01 — recherche : clavier à l'écran et recherches récentes — 85 %, livré sur `dev` (#115), en
+  recette : deux colonnes comme le
   prototype ; champ en affichage seul ; clavier alphabétique sur 7 colonnes (chiffres, `'`, `-`, Espace, ⌫), aussi au
   clavier physique ; « Dicter » par le reconnaisseur vocal de la box quand il y en a un ; « Tout effacer » ; ligne de
   portée ; pastilles de filtre avec leur compte (grisées à zéro, sans bouger) ; vue Tout en rangées de 12 avec
@@ -21,12 +22,24 @@ Référence : [roadmap 0.5.0](../roadmap/0.5.0/README.md), story
   récente gardée après redémarrage, retour sur la carte quittée, deux fois). Reste : les comptes des autres filtres
   quand on tape dans un filtre seul (ils ne sont connus que depuis Tout) ; la dictée sur une vraie box ; un catalogue
   réel ; aucun appareil réel
-- [ ] S21-02 — Ma bibliothèque en trois onglets — 0 %
+- [ ] S21-02 — Ma bibliothèque en trois onglets — 85 %, code écrit, à relire : onglets Ma liste (compte), Chaînes
+  favorites (compte), Historique ; OK sur un onglet y garde le focus, l'arrivée et le retour le donnent au contenu.
+  Ma liste sur la grille d'affiches de Films (7 colonnes, ligne d'info, « Indisponible » en étiquette) ; Menu sur une
+  affiche : ouvrir la fiche ou retirer. Chaînes favorites : colonne des groupes élargie, réorganisation inchangée,
+  Menu en plus de l'appui long. Historique (nouveau module `feature:history`) : En cours, Chaînes regardées récemment,
+  Films vus, pour la source active. Les « Voir tout » de l'accueil ouvrent leur onglet ; la route TV séparée de Ma
+  liste disparaît. **Contrat vérifié** : `/me/progress` et `/me/recent-channels` suffisent, rien n'est ajouté ;
+  « Effacer l'historique » n'est pas dessiné, aucune opération ne le permet (H1, `api-gaps.md`).
+  Vérifié : tests unitaires, 10 tests de focus sur l'émulateur, parcours à l'écran en anglais et en français (onglets,
+  filtres, retraits jusqu'à la liste vide, retour d'une fiche et d'un lecteur, « Voir tout »). Reste, pas vu à
+  l'écran : la réorganisation des favoris dans le nouveau cadre, un titre indisponible, « Charger plus » et une longue
+  liste, les états vides de Chaînes favorites et d'Historique, les affichages hors ligne et en erreur, un film en cours
+  avec sa barre ; aucun appareil réel
 - [ ] S21-03 — réglages restylés, taille des sous-titres, aperçu du Direct — 0 %
 - [ ] S21-04 — activation, états vides et erreurs — 0 %
 - [ ] S21-05 — documentation et prototype à jour — 0 %
 
-**Avancement global ≈ 29 %**.
+**Avancement global ≈ 43 %**.
 
 **Décisions de Hamza (21/12/2026).** Le clavier du prototype n'a pas d'accents. La recherche de l'API et du cache
 était sensible aux accents : elle devient insensible dans S21, par une tâche ajoutée (S21-00). Le filtre

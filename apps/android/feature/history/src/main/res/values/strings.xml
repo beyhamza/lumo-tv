@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The History tab of the television's library (S21-02). -->
+    <string name="feature_history_note">Your history belongs to your account and follows the active source.</string>
+    <string name="feature_history_in_progress">In progress</string>
+    <string name="feature_history_channels">Channels watched recently</string>
+    <string name="feature_history_finished">Films watched</string>
+
+    <!-- A title in progress. -->
+    <string name="feature_history_episode">S%1$d E%2$d</string>
+    <string name="feature_history_left">%1$d min left</string>
+    <string name="feature_history_next_episode">next episode</string>
+
+    <string name="feature_history_loading">Loading your history…</string>
+    <string name="feature_history_no_source">Choose a source to see its history.</string>
+    <string name="feature_history_empty_title">Nothing here yet</string>
+    <string name="feature_history_empty_body">What you watch appears here: films and episodes in progress, recent channels, finished films.</string>
+
+    <!-- The titles live on the server; the channels are cached. Never an empty history. -->
+    <string name="feature_history_offline_notice">Offline: your films and series may not be up to date.</string>
+    <string name="feature_history_failed_notice">Your films and series couldn\'t be refreshed.</string>
+    <string name="feature_history_failed_title">Your history couldn\'t be loaded</string>
+    <string name="feature_history_offline_body">It will be here again once the connection is back.</string>
+    <string name="feature_history_failed_body">Something went wrong on the way. Try again.</string>
+    <string name="feature_history_retry">Retry</string>
+</resources>

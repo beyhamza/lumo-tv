@@ -246,6 +246,22 @@ class ProgressRepository internal constructor(
         }
 
     /**
+     * The films of [sourceId] watched to the end, most recently watched first
+     * (S21-02) — the rows [continueWatching] leaves out.
+     *
+     * One page of the largest size the contract allows, then cut to what one
+     * lookup of films may name: a row of posters, not an archive.
+     */
+    suspend fun finishedFilms(sourceId: String): LumoResult<List<WatchProgress>> =
+        calls.call {
+            userdata.listProgress(
+                sourceId = UUID.fromString(sourceId),
+                itemType = ProgressItemType.VOD,
+                size = MAX_PAGE_SIZE,
+            )
+        }.map { page -> page.items.map { it.asWatchProgress() }.filter { it.finished }.take(MAX_FINISHED) }
+
+    /**
      * Every episode somebody has started, most recently touched first (S6-08).
      *
      * <h2>Finished rows are kept, and that is the difference from [continueWatching]</h2>
@@ -291,6 +307,12 @@ class ProgressRepository internal constructor(
          * them must not leave the rail short.
          */
         const val PAGE_FACTOR = 4
+
+        /** The contract's cap on `size`. */
+        const val MAX_PAGE_SIZE = 200
+
+        /** The contract's cap on `ids`, which resolves these rows into films. */
+        const val MAX_FINISHED = 100
     }
 }
 

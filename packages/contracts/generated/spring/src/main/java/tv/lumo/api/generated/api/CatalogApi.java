@@ -227,7 +227,7 @@ public interface CatalogApi {
      *
      * @param id Resource identifier. (required)
      * @param categoryId Restrict to one category. (optional)
-     * @param q Free-text search on the channel name. Case-insensitive substring, as on the other two listings — the trigram index makes it fast, not approximate.  (optional)
+     * @param q Free-text search on the channel name. Case- and accent-insensitive substring (« ete » finds « Été »), as on the other two listings — the trigram index makes it fast, not approximate.  (optional)
      * @param ids Resolve these channels, and only these. Repeatable: &#x60;?ids&#x3D;…&amp;ids&#x3D;…&#x60;.  **What it is for.** &#x60;Favorite&#x60; and &#x60;RecentChannel&#x60; carry identifiers and nothing else, deliberately — a name copied onto them would be a name the next ingestion has already changed. A client with a local catalogue resolves those identifiers against it; a client without one has no way to turn a favourite into a row a person can read. This parameter is that way, and it is why the two schemas can stay as they are.  **Semantics.** Composes with &#x60;categoryId&#x60; and &#x60;q&#x60; — every filter present narrows the same result. The order is unchanged (category, then &#x60;position&#x60;): the caller already holds the order it wants, and a rail sorted by *its* rule is the caller&#39;s job, not the query&#39;s. &#x60;total_elements&#x60; counts the matches, so a client can tell how many of the identifiers it sent still exist.  **Unknown identifiers are absent, not an error.** A channel dropped by the last re-synchronisation, or one belonging to another source or another account, is simply not in the answer. A 404 here would turn a stale favourite into a broken screen, and would let a caller probe for channel ids that are not theirs.  Bounded at 100, which is a lookup for a rail and not a bulk export of the catalogue: the paginated form above is how a catalogue is read.  (optional)
      * @param page Zero-based page index. (optional, default to 0)
      * @param size Page size. Capped server-side so a large catalogue cannot be pulled in one call. (optional, default to 50)
@@ -259,7 +259,7 @@ public interface CatalogApi {
      *
      * @param id Resource identifier. (required)
      * @param categoryId Restrict to one category. Its &#x60;content_type&#x60; is &#x60;SERIES&#x60;. (optional)
-     * @param q Free-text search on the title. Case-insensitive substring, as on the other two listings.  (optional)
+     * @param q Free-text search on the title. Case- and accent-insensitive substring (« ete » finds « Été »), as on the other two listings.  (optional)
      * @param ids Resolve these series, and only these. Repeatable, bounded at 100, same semantics as &#x60;ids&#x60; everywhere else — unknown identifiers are absent from the answer rather than an error.  **Send &#x60;size&#x60; with it.** The default page is 50, so a hundred identifiers asked for without it come back half answered, with a &#x60;200&#x60; and nothing to say the rest was dropped.  (optional)
      * @param page Zero-based page index. (optional, default to 0)
      * @param size Page size. Capped server-side so a large catalogue cannot be pulled in one call. (optional, default to 50)
@@ -291,7 +291,7 @@ public interface CatalogApi {
      *
      * @param id Resource identifier. (required)
      * @param categoryId Restrict to one category. Its &#x60;content_type&#x60; is &#x60;VOD&#x60;. (optional)
-     * @param q Free-text search on the title. Case-insensitive substring, as on the channel listing — the trigram index makes it fast, not approximate.  (optional)
+     * @param q Free-text search on the title. Case- and accent-insensitive substring (« ete » finds « Été »), as on the channel listing — the trigram index makes it fast, not approximate.  (optional)
      * @param ids Resolve these films, and only these. Repeatable, bounded at 100, and it composes with the other filters — the same semantics as &#x60;ids&#x60; on the channel listing, including that unknown identifiers are absent from the answer rather than an error.  **Send &#x60;size&#x60; with it.** The default page is 50, so a hundred identifiers asked for without it come back half answered, with a &#x60;200&#x60; and nothing to say the rest was dropped.  (optional)
      * @param page Zero-based page index. (optional, default to 0)
      * @param size Page size. Capped server-side so a large catalogue cannot be pulled in one call. (optional, default to 50)

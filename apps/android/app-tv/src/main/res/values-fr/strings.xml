@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tabs of My library (S21-02). -->
+    <string name="app_tv_library_list">Ma liste</string>
+    <string name="app_tv_library_favorites">Chaînes favorites</string>
+    <string name="app_tv_library_history">Historique</string>
+</resources>

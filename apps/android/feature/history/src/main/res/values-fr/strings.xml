@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_history_note">L\'historique est propre à votre compte et suit la source active.</string>
+    <string name="feature_history_in_progress">En cours</string>
+    <string name="feature_history_channels">Chaînes regardées récemment</string>
+    <string name="feature_history_finished">Films vus</string>
+
+    <string name="feature_history_episode">S%1$d E%2$d</string>
+    <string name="feature_history_left">reste %1$d min</string>
+    <string name="feature_history_next_episode">épisode suivant</string>
+
+    <string name="feature_history_loading">Chargement de votre historique…</string>
+    <string name="feature_history_no_source">Choisissez une source pour voir son historique.</string>
+    <string name="feature_history_empty_title">Rien pour l\'instant</string>
+    <string name="feature_history_empty_body">Ce que vous regardez apparaît ici : films et épisodes en cours, chaînes récentes, films terminés.</string>
+
+    <string name="feature_history_offline_notice">Hors ligne : vos films et séries ne sont peut-être pas à jour.</string>
+    <string name="feature_history_failed_notice">Vos films et séries n\'ont pas pu être actualisés.</string>
+    <string name="feature_history_failed_title">Votre historique n\'a pas pu être chargé</string>
+    <string name="feature_history_offline_body">Il reviendra avec la connexion.</string>
+    <string name="feature_history_failed_body">Un problème est survenu en route. Réessayez.</string>
+    <string name="feature_history_retry">Réessayer</string>
+</resources>

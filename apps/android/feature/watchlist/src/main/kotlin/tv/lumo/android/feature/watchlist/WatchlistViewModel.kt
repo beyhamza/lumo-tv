@@ -221,6 +221,7 @@ class WatchlistViewModel @Inject constructor(
                     phase = WatchlistPhase.Ready,
                     items = items,
                     types = slice.types,
+                    total = if (filter == WatchlistFilter.All) slice.totalElements else state.total,
                     loadedPages = (slice.page + 1).coerceAtLeast(1),
                     hasMore = slice.hasMore,
                     rereading = false,
@@ -251,7 +252,10 @@ class WatchlistViewModel @Inject constructor(
 
     // ---- the compact panel of an unavailable card ---------------------------
 
-    /** Opens the compact panel (WL-03). Never a fake sheet: the content is gone. */
+    /**
+     * Opens the compact panel (WL-03): `OK` on a card whose content is gone — never a
+     * fake sheet — and, on a television, Menu on any card (S21-02).
+     */
     fun openPanel(entry: WatchlistEntry) = _state.update { it.copy(panel = entry, removal = null) }
 
     fun closePanel() {
@@ -296,6 +300,7 @@ class WatchlistViewModel @Inject constructor(
                     _state.update { state ->
                         state.copy(
                             items = state.items.filterNot { it.id == itemId },
+                            total = state.total?.let { (it - 1).coerceAtLeast(0) },
                             removal = null,
                             panel = null,
                             removedId = itemId,
@@ -371,6 +376,8 @@ data class WatchlistState(
     val items: List<WatchlistEntry> = emptyList(),
     /** The types the whole list holds for the source, unavailable items included. */
     val types: Set<WatchlistType> = emptySet(),
+    /** How many titles the whole list holds, whatever the filter. Null until known. */
+    val total: Long? = null,
     val filter: WatchlistFilter = WatchlistFilter.All,
     val loadedPages: Int = 0,
     val hasMore: Boolean = false,
