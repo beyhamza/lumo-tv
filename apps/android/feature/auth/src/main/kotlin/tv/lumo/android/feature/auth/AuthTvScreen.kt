@@ -8,31 +8,40 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
-import tv.lumo.android.core.designsystem.component.LumoTvQrCode
+import tv.lumo.android.core.designsystem.component.LumoTvLinkCode
+import tv.lumo.android.core.designsystem.component.LumoTvSpinner
+import tv.lumo.android.core.designsystem.component.LumoTvStateLink
 import tv.lumo.android.core.designsystem.component.LumoWordmark
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
@@ -40,9 +49,10 @@ import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
 import tv.lumo.android.core.designsystem.tv.tvOverscan
 
 /**
- * Activating this television from a phone (US-05), laid out as `TV1 —
- * Activation` in the canvas: the mark, a headline, the address, the code in
- * eight cells, how long it stays valid, and the QR on the right.
+ * Activating this television from a phone (US-05), laid out as the prototype's
+ * activation journey (S21-04, `parcours/activation.js`): the mark, a headline, the
+ * three steps, the code in eight cells, how long it stays valid, and the QR on the
+ * right.
  *
  * <h2>Nothing on this screen is typed, and nothing on it is focusable</h2>
  *
@@ -86,13 +96,23 @@ fun AuthTvScreen(
         contentAlignment = Alignment.Center,
     ) {
         when (val step = state.step) {
-            ActivationStep.Loading -> Text(
-                text = stringResource(R.string.feature_auth_tv_preparing),
-                style = MaterialTheme.typography.titleLarge,
-                color = LumoColors.OnDarkMuted,
-            )
+            ActivationStep.Loading -> Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+            ) {
+                LumoTvSpinner(size = 28.dp)
+                Text(
+                    text = stringResource(R.string.feature_auth_tv_preparing),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = LumoColors.OnDarkMuted,
+                )
+            }
 
-            is ActivationStep.Waiting -> Waiting(step)
+            is ActivationStep.Waiting -> {
+                // The first code of this visit: any other one has replaced it.
+                val firstCode = rememberSaveable { step.userCode }
+                Waiting(step, renewed = step.userCode != firstCode)
+            }
 
             ActivationStep.Denied -> Message(
                 title = stringResource(R.string.feature_auth_tv_denied_title),
@@ -108,9 +128,11 @@ fun AuthTvScreen(
 }
 
 @Composable
-private fun Waiting(step: ActivationStep.Waiting) {
+private fun Waiting(step: ActivationStep.Waiting, renewed: Boolean) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xxl),
+        // `.act { padding: 0 160px; gap: 120px }`, over the overscan already paid.
+        modifier = Modifier.padding(horizontal = SIDE_MARGIN),
+        horizontalArrangement = Arrangement.spacedBy(60.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -118,47 +140,98 @@ private fun Waiting(step: ActivationStep.Waiting) {
             // left: without it the column claims the whole width of a 1080p
             // panel and pushes the QR off the edge, under a sentence that says
             // to scan it.
-            modifier = Modifier
-                .weight(1f)
-                .widthIn(max = 500.dp),
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
+            modifier = Modifier.weight(1f),
         ) {
             LumoWordmark(height = 22.dp)
-
-            // Title size, not display: the canvas sets the headline at the
-            // title step, and the display step wraps it onto three lines in
-            // the 496 dp the QR leaves on a 1080p panel.
+            Spacer(Modifier.height(24.dp))
             Text(
                 text = stringResource(R.string.feature_auth_tv_headline),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.displayMedium,
                 color = LumoColors.OnDark,
             )
-            Text(
-                text = stringResource(
-                    R.string.feature_auth_tv_instruction_short,
-                    step.verificationUri,
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = LumoColors.OnDarkMuted,
-            )
-
+            Spacer(Modifier.height(18.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Step(1, scanStep(step.verificationUri))
+                Step(2, AnnotatedString(stringResource(R.string.feature_auth_tv_step_sign_in)))
+                Step(3, AnnotatedString(stringResource(R.string.feature_auth_tv_step_check)))
+            }
+            Spacer(Modifier.height(22.dp))
             CodeCells(step.userCode)
-
-            Expiry(step.expiresAtMillis)
+            Spacer(Modifier.height(11.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Expiry(step.expiresAtMillis)
+                if (renewed) NewCode()
+            }
         }
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-        ) {
-            LumoTvQrCode(content = step.verificationUriComplete)
-            Text(
-                text = stringResource(R.string.feature_auth_tv_qr_caption),
-                style = MaterialTheme.typography.labelLarge,
-                color = LumoColors.OnDarkMuted,
+        LumoTvLinkCode(
+            LumoTvStateLink(
+                url = step.verificationUriComplete,
+                caption = stringResource(R.string.feature_auth_tv_qr_caption),
+            ),
+        )
+    }
+}
+
+/** The first step names the address, in the accent and a monospaced face: it may have to be typed. */
+@Composable
+private fun scanStep(verificationUri: String): AnnotatedString {
+    // What somebody types: a browser adds the scheme.
+    val address = verificationUri.substringAfter("://")
+    val text = stringResource(R.string.feature_auth_tv_step_scan, address)
+    val start = text.indexOf(address)
+    return buildAnnotatedString {
+        append(text)
+        if (start >= 0) {
+            addStyle(
+                SpanStyle(color = LumoColors.Accent, fontFamily = FontFamily.Monospace),
+                start,
+                start + address.length,
             )
         }
     }
+}
+
+/** `.act-steps li`: a numbered disc and one sentence. */
+@Composable
+private fun Step(number: Int, text: AnnotatedString) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .background(LumoColors.SurfaceRaised, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.titleSmall,
+                color = LumoColors.OnDark,
+            )
+        }
+        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = LumoColors.OnDark)
+    }
+}
+
+/**
+ * `.renew`: the code has replaced itself. Said because somebody may be halfway
+ * through typing the previous one.
+ */
+@Composable
+private fun NewCode() {
+    Text(
+        text = stringResource(R.string.feature_auth_tv_new_code),
+        style = MaterialTheme.typography.labelMedium,
+        color = LumoColors.Accent,
+        modifier = Modifier
+            .background(LumoColors.Accent.copy(alpha = 0.16f), LumoTvShapes.pill)
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    )
 }
 
 /**
@@ -177,30 +250,32 @@ private fun CodeCells(userCode: String) {
             liveRegion = LiveRegionMode.Polite
             contentDescription = spoken
         },
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         userCode.forEachIndexed { index, char ->
             if (index == userCode.length / 2) {
                 Box(
                     modifier = Modifier
-                        .width(LumoTvSpacing.md)
-                        .height(1.5.dp)
-                        .background(LumoColors.Outline),
+                        .width(14.dp)
+                        .height(3.dp)
+                        .background(LumoColors.SurfaceRaised, LumoTvShapes.pill),
                 )
             }
-            // Eight cells, a dash and their gaps add up to 480 dp: what the
-            // column has once the QR and the overscan have taken theirs.
+            // Eight cells, a dash and their gaps add up to 430 dp, of the 550 the
+            // column has once the QR and the margins have taken theirs.
             Box(
                 modifier = Modifier
-                    .size(width = 27.dp, height = 38.dp)
-                    .clip(LumoTvShapes.medium)
-                    .background(LumoColors.SurfaceRaised),
+                    .size(width = 46.dp, height = 58.dp)
+                    .background(LumoColors.SurfaceRaised, LumoTvShapes.medium),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = char.toString(),
-                    style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Normal,
+                    ),
                     color = LumoColors.OnDark,
                 )
             }
@@ -209,8 +284,8 @@ private fun CodeCells(userCode: String) {
 }
 
 /**
- * « Expire dans 4:32 — se valide tout seul. » — the second half is the whole
- * reassurance: nothing here needs the viewer when the clock runs out.
+ * « Code valable encore 4:32 — il se renouvelle tout seul » — the second half is the
+ * whole reassurance: nothing here needs the viewer when the clock runs out.
  */
 @Composable
 private fun Expiry(expiresAtMillis: Long) {
@@ -228,20 +303,35 @@ private fun Expiry(expiresAtMillis: Long) {
 
     Text(
         text = stringResource(R.string.feature_auth_tv_expires, clock),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.bodySmall,
         color = LumoColors.OnDarkMuted,
     )
 }
 
+/** `.act.center`: nothing to do here but read. */
 @Composable
 private fun Message(title: String, body: String) {
     Column(
-        modifier = Modifier.widthIn(max = 600.dp),
+        modifier = Modifier.widthIn(max = 550.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
     ) {
         LumoWordmark(height = 22.dp)
         Spacer(modifier = Modifier.height(LumoTvSpacing.sm))
-        Text(text = title, style = MaterialTheme.typography.displayMedium, color = LumoColors.OnDark)
-        Text(text = body, style = MaterialTheme.typography.bodyLarge, color = LumoColors.OnDarkMuted)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.displayMedium,
+            color = LumoColors.OnDark,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = LumoColors.OnDarkMuted,
+            textAlign = TextAlign.Center,
+        )
     }
 }
+
+/** The prototype's 80 dp of side margin, less the 48 of the overscan. */
+private val SIDE_MARGIN = 32.dp

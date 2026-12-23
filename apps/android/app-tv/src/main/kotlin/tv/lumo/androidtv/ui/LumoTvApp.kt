@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -38,6 +39,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import tv.lumo.android.core.data.AppStart
 import tv.lumo.android.core.designsystem.R as DesignR
+import tv.lumo.android.core.designsystem.component.LocalLumoTvSourcesPage
 import tv.lumo.android.core.designsystem.component.LumoTvConfirmDialog
 import tv.lumo.android.core.designsystem.component.LumoTvNavRail
 import tv.lumo.android.core.designsystem.component.LumoTvRailCollapsedWidth
@@ -56,6 +58,8 @@ import tv.lumo.android.feature.home.HomeDestination
 import tv.lumo.android.feature.live.PlayerDestination
 import tv.lumo.android.feature.series.EpisodePlayerDestination
 import tv.lumo.android.feature.series.SeriesDetailDestination
+import tv.lumo.android.feature.settings.BuildConfig
+import tv.lumo.android.feature.settings.SettingsLinks
 import tv.lumo.android.feature.source.SourceDestination
 import tv.lumo.android.feature.source.switcher.SourceSwitcherTv
 import tv.lumo.android.feature.vod.VodDetailDestination
@@ -169,9 +173,14 @@ fun LumoTvApp(
         focusHomeEntry = false
     }
 
+    // Where a source is added, for every "no source" screen (S21-04).
+    val language = LocalConfiguration.current.locales[0].language
+    val sourcesPage = remember(language) { SettingsLinks.sourcesUrlOf(BuildConfig.ACTIVATION_URL, language) }
+
     CompositionLocalProvider(
         LocalTvKeyHints provides keyHints,
         LocalTvTopLevelBack provides topLevelBack,
+        LocalLumoTvSourcesPage provides sourcesPage,
     ) {
         Box(
             modifier = Modifier

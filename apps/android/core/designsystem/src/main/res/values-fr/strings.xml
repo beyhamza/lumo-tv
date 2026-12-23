@@ -39,4 +39,8 @@
     <string name="lumo_watchlist_remove">Retirer de ma liste</string>
     <string name="lumo_tv_grid_menu_title">Options</string>
     <string name="lumo_tv_grid_seen">Vu</string>
+    <string name="lumo_tv_no_source_title">Il ne manque qu\'une source</string>
+    <string name="lumo_tv_no_source_body">Lumo lit l\'abonnement IPTV que vous avez déjà : il ne fournit aucune chaîne. Ajoutez-le depuis votre téléphone ou sur le site, puis choisissez « Vérifier maintenant ».</string>
+    <string name="lumo_tv_no_source_scan">Scannez pour ajouter une source</string>
+    <string name="lumo_tv_no_source_check">Vérifier maintenant</string>
 </resources>

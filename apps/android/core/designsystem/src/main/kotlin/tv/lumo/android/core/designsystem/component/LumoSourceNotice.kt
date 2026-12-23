@@ -2,10 +2,13 @@ package tv.lumo.android.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -14,13 +17,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 import androidx.tv.material3.Text as TvText
 import tv.lumo.android.core.designsystem.theme.LumoColors
@@ -122,6 +128,10 @@ fun LumoSourceNotice(
  * outage has two, side by side on that same line — *try again*, then *change
  * source* — and `LEFT`/`RIGHT` walk between them.
  *
+ * Since S21-04 it is the prototype's `.banner`: a round mark that says at a glance
+ * what kind of news it is — cyan and turning while something runs, neutral for an
+ * outage (the prototype's amber is not in the charter), red for a failure — then title and message as one run of text.
+ *
  * @param compact the form for a **grid's header line**. A television grid has
  * the height of two rows of cards after overscan, and a card-sized notice above
  * it would push the second row off the panel — a row nobody sees is a row nobody
@@ -153,24 +163,37 @@ fun LumoTvSourceNotice(
             modifier
                 .fillMaxWidth()
                 .clip(LumoTvShapes.medium)
-                .background(LumoColors.Surface)
-                .padding(LumoTvSpacing.lg)
+                .background(LumoColors.SurfaceRaised)
+                .padding(horizontal = LumoTvSpacing.md, vertical = LumoTvSpacing.sm + LumoTvSpacing.xxs)
         },
-        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        NoticeMark(
+            color = when {
+                isError -> LumoColors.Error
+                retryLabel != null -> LumoColors.OnDark
+                else -> LumoColors.Accent
+            },
+            running = !isError && retryLabel == null,
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.xs),
         ) {
-            if (runIn) {
+            if (runIn || !compact) {
                 // Title and message as one run of text: a notice on a line of its
                 // own under a header, where two stacked lines plus a third for the
                 // message would take the height of the grid below
                 // (BUG-R020-03-04). Still the title's colour, so it reads first.
                 TvText(
                     text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = if (isError) LumoColors.Error else LumoColors.OnDark)) {
+                        withStyle(
+                            SpanStyle(
+                                color = if (isError) LumoColors.Error else LumoColors.OnDark,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                        ) {
                             append(title)
                         }
                         append("  ")
@@ -186,37 +209,18 @@ fun LumoTvSourceNotice(
             } else {
                 TvText(
                     text = title,
-                    style = if (compact) {
-                        TvMaterialTheme.typography.labelLarge
-                    } else {
-                        TvMaterialTheme.typography.titleLarge
-                    },
+                    style = TvMaterialTheme.typography.labelLarge,
                     color = if (isError) LumoColors.Error else LumoColors.OnDark,
-                    maxLines = if (compact) 1 else Int.MAX_VALUE,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (compact) {
-                    TvText(
-                        text = listOfNotNull(message, hint).joinToString(separator = " "),
-                        style = TvMaterialTheme.typography.labelLarge,
-                        color = LumoColors.OnDarkMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    TvText(
-                        text = message,
-                        style = TvMaterialTheme.typography.bodyLarge,
-                        color = LumoColors.OnDark,
-                    )
-                    hint?.let {
-                        TvText(
-                            text = it,
-                            style = TvMaterialTheme.typography.labelLarge,
-                            color = LumoColors.OnDarkMuted,
-                        )
-                    }
-                }
+                TvText(
+                    text = listOfNotNull(message, hint).joinToString(separator = " "),
+                    style = TvMaterialTheme.typography.labelLarge,
+                    color = LumoColors.OnDarkMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 
@@ -226,5 +230,22 @@ fun LumoTvSourceNotice(
         if (actionLabel != null) {
             LumoTvButton(text = actionLabel, onClick = onAction)
         }
+    }
+}
+
+/** `.banner .ico`: the colour says the kind, and never alone — the title names it. */
+@Composable
+private fun NoticeMark(color: Color, running: Boolean) {
+    if (running) {
+        LumoTvSpinner(size = 14.dp)
+        return
+    }
+    Box(
+        modifier = Modifier
+            .size(18.dp)
+            .background(color.copy(alpha = 0.2f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        TvText(text = "!", style = TvMaterialTheme.typography.titleSmall, color = color)
     }
 }

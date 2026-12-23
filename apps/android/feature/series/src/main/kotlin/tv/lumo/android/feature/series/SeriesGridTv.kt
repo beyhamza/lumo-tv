@@ -177,12 +177,13 @@ internal fun SeriesGridTv(
                         onAction = viewModel::refresh,
                     )
 
-                items.itemCount == 0 && state.refreshing -> TvMessage(
+                items.itemCount == 0 && state.refreshing -> LumoTvStateMessage(
+                    busy = true,
                     title = stringResource(R.string.feature_series_loading_title),
                     body = loadingBody(state.loadProgress),
                 )
 
-                items.itemCount == 0 -> TvMessage(
+                items.itemCount == 0 -> LumoTvStateMessage(
                     title = stringResource(R.string.feature_series_empty_title),
                     body = if (state.isPlaylist) {
                         stringResource(R.string.feature_series_empty_playlist)

@@ -33,17 +33,17 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import tv.lumo.android.core.data.R as DataR
 import tv.lumo.android.core.data.labelRes
 import tv.lumo.android.core.data.messageRes
 import tv.lumo.android.core.designsystem.component.LumoTvButton
 import tv.lumo.android.core.designsystem.component.LumoTvPanelFocus
+import tv.lumo.android.core.designsystem.component.LumoTvNoSourceMessage
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.theme.LumoColors
 import tv.lumo.android.core.designsystem.theme.LumoTvShapes
 import tv.lumo.android.core.designsystem.theme.LumoTvSpacing
-import tv.lumo.android.core.designsystem.tv.tvOverscan
+import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.network.generated.model.SourceKind
 
 /**
@@ -101,7 +101,8 @@ fun SourceTvScreen(
         modifier = modifier
             .fillMaxSize()
             .background(LumoColors.Ink)
-            .tvOverscan(),
+            // The messages start where every other screen's do.
+            .tvOverscanEdges(start = state.phase == MySourcesPhase.Listed, top = true, end = true, bottom = true),
         contentAlignment = Alignment.CenterStart,
     ) {
         when (state.phase) {
@@ -115,18 +116,14 @@ fun SourceTvScreen(
 
             // A television never adds a source: it says where one is added, and
             // the one thing it *can* do is look again — which is its button.
-            MySourcesPhase.Empty -> LumoTvStateMessage(
-                title = stringResource(DataR.string.core_data_source_tv_none_title),
-                body = stringResource(DataR.string.core_data_source_tv_none_body),
-                actionLabel = stringResource(R.string.feature_source_tv_check_again),
-                onAction = viewModel::reload,
-            )
+            MySourcesPhase.Empty -> LumoTvNoSourceMessage(onCheckAgain = viewModel::reload, takesFocus = true)
 
             MySourcesPhase.Unavailable -> LumoTvStateMessage(
                 title = stringResource(R.string.feature_source_list_unavailable_title),
                 body = stringResource(R.string.feature_source_list_unavailable_body),
                 actionLabel = stringResource(R.string.feature_source_retry),
                 onAction = viewModel::reload,
+                takesFocus = true,
             )
 
             MySourcesPhase.Listed -> Listed(

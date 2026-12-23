@@ -51,6 +51,7 @@ import tv.lumo.android.core.data.model.VodItem
 import tv.lumo.android.core.data.wording
 import tv.lumo.android.core.designsystem.component.LumoPoster
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
+import tv.lumo.android.core.designsystem.component.LumoTvNoSourceMessage
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.effect.SOURCE_NOTICE_POLL_MILLIS
@@ -129,12 +130,9 @@ fun VodTvScreen(
                 )
             }
 
-            VodStep.NoSource -> TvMessage(
-                title = stringResource(R.string.feature_vod_no_source_title),
-                body = stringResource(R.string.feature_vod_no_source_body),
-            )
+            VodStep.NoSource -> LumoTvNoSourceMessage(onCheckAgain = viewModel::refreshSource)
 
-            VodStep.NeedsChoice -> TvMessage(
+            VodStep.NeedsChoice -> LumoTvStateMessage(
                 title = stringResource(R.string.feature_vod_needs_choice_title),
                 body = stringResource(R.string.feature_vod_needs_choice_body),
             )
@@ -143,6 +141,7 @@ fun VodTvScreen(
             // ready" sentence. Each has a button — "My sources" — so that `RIGHT`
             // from the rail lands somewhere while there is no grid to land on.
             VodStep.Importing -> LumoTvStateMessage(
+                busy = true,
                 title = stringResource(DataR.string.core_data_first_import_title),
                 detail = stringResource(
                     (state.notice as? SourceNotice.Refreshing)?.step.labelRes(),
@@ -185,25 +184,6 @@ fun VodTvScreen(
                 onReturnHandled = onReturnHandled,
             )
         }
-    }
-}
-
-@Composable
-internal fun TvMessage(title: String, body: String) {
-    Column(
-        modifier = Modifier.padding(LumoTvSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.displayMedium,
-            color = LumoColors.OnDark,
-        )
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = LumoColors.OnDarkMuted,
-        )
     }
 }
 

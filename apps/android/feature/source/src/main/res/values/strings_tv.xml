@@ -7,7 +7,6 @@
 <resources>
     <string name="feature_source_tv_loading">Reading your sources…</string>
     <!-- The one thing a television with no source can do: look again. -->
-    <string name="feature_source_tv_check_again">Check again</string>
 
     <!-- Credentials and addresses are corrected where they can be typed. -->
     <string name="feature_source_tv_error_hint">Correct it from the phone app or lumo-tv.com.</string>

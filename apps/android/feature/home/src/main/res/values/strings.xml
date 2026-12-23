@@ -39,7 +39,6 @@
     <string name="feature_home_no_source_body">An M3U playlist or Xtream Codes credentials. Lumo provides no content: you bring your own.</string>
     <string name="feature_home_add_source">Add a source</string>
     <!-- Television only: it cannot add a source, but it can look for one again. -->
-    <string name="feature_home_check_again">Check again</string>
 
     <!-- Several sources and none chosen on this device. The shell is already asking. -->
     <string name="feature_home_needs_choice_title">Choose a source</string>

@@ -249,6 +249,16 @@ hauteur de l'image : 3,45 %, 4,5 % (Moyenne), 5,8 % et 7,15 %. Ce qui se fait ai
 s'ouvre en dialogue avec un code QR et l'adresse : `LumoTvQrCode`, partagé avec
 l'activation.
 
+**Activation et messages (S21-04).** Activation : marge de 80 dp, titre 28 sp, trois
+étapes numérotées (disque de 22 dp), le code en huit cases de 46 × 58 dp, et à droite un
+code QR de 170 dp. Un écran sans contenu (`LumoTvStateMessage`) commence au bord gauche
+du contenu : titre 28 sp, puis le fait du moment (cyan avec un anneau qui tourne pendant
+une importation, rouge pour un échec), une phrase sur 490 dp au plus, les boutons, et à
+droite un code QR quand la suite est sur un téléphone. Le bandeau de source
+(`LumoTvSourceNotice`) est une ligne sur fond clair : une marque ronde, le titre en gras,
+le message, les boutons. La marque est neutre pour une panne : l'ambre du prototype n'est
+pas dans la charte.
+
 ## Dérivations
 
 | Plateforme | Type | Espace | Rayon | Notes |

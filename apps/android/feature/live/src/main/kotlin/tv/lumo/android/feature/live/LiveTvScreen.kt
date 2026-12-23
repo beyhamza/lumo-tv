@@ -92,6 +92,7 @@ import tv.lumo.android.core.designsystem.component.LumoFavoriteGroupChoice
 import tv.lumo.android.core.designsystem.component.LumoTvAcknowledgeDialog
 import tv.lumo.android.core.designsystem.component.LumoTvFavoriteGroupSheet
 import tv.lumo.android.core.designsystem.component.LumoTvSourceNotice
+import tv.lumo.android.core.designsystem.component.LumoTvNoSourceMessage
 import tv.lumo.android.core.designsystem.component.LumoTvStateMessage
 import tv.lumo.android.core.designsystem.effect.PollWhile
 import tv.lumo.android.core.designsystem.effect.SOURCE_NOTICE_POLL_MILLIS
@@ -211,12 +212,9 @@ fun LiveTvScreen(
                 )
             }
 
-            LiveStep.NoSource -> Message(
-                title = stringResource(R.string.feature_live_no_source_title),
-                body = stringResource(R.string.feature_live_no_source_body),
-            )
+            LiveStep.NoSource -> LumoTvNoSourceMessage(onCheckAgain = viewModel::refreshSource)
 
-            LiveStep.NeedsChoice -> Message(
+            LiveStep.NeedsChoice -> LumoTvStateMessage(
                 title = stringResource(R.string.feature_live_needs_choice_title),
                 body = stringResource(R.string.feature_live_needs_choice_body),
             )
@@ -225,6 +223,7 @@ fun LiveTvScreen(
             // ready" sentence. Each has a button — "My sources" — so that `RIGHT`
             // from the rail lands somewhere while there is no grid to land on.
             LiveStep.Importing -> LumoTvStateMessage(
+                busy = true,
                 title = stringResource(DataR.string.core_data_first_import_title),
                 detail = stringResource(
                     (state.notice as? SourceNotice.Refreshing)?.step.labelRes(),
@@ -953,25 +952,6 @@ private fun TvEmptySearch(query: String, onClear: () -> Unit, onAll: () -> Unit)
         secondaryActionLabel = stringResource(R.string.feature_live_all_categories),
         onSecondaryAction = onAll,
     )
-}
-
-@Composable
-private fun Message(title: String, body: String) {
-    Column(
-        modifier = Modifier.padding(LumoTvSpacing.xxl),
-        verticalArrangement = Arrangement.spacedBy(LumoTvSpacing.md),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.displayMedium,
-            color = LumoColors.OnDark,
-        )
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = LumoColors.OnDarkMuted,
-        )
-    }
 }
 
 @Composable

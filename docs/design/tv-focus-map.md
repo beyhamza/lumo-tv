@@ -159,7 +159,7 @@ bougé.
 | Tuile de fin (*Voir tout* / *Voir tous* / *Toutes les chaînes*) | rangée du dessus | rangée du dessous | dernière carte | bord | ouvre Ma bibliothèque sur l'onglet Ma liste / Chaînes favorites, ou Direct | — | quitte |
 | Bouton *Mes sources* du bandeau d'erreur | bord | première rangée, ou boutons de l'état vierge | **rail** | bord | ouvre la destination Source | — | quitte |
 | État vierge : *Direct*, *Films*, *Séries* | bandeau, ou bord | bord | bouton précédent, ou rail | bouton suivant | ouvre l'entrée | — | quitte |
-| *Vérifier à nouveau* / *Réessayer* | bord | bord | **rail** | bord | relit la liste des sources | — | quitte |
+| *Vérifier maintenant* / *Réessayer* | bord | bord | **rail** | bord | relit la liste des sources | — | quitte |
 
 - **OK = fiche, Menu = options** sur Continuer depuis S18-05 (décision S18-00) ;
   l'appui long ouvre aussi les options, pour une télécommande sans touche Menu.
@@ -760,7 +760,7 @@ une source et appairer un téléviseur sont deux choses.
 Les **boutons** sont les cibles, jamais les cartes : une carte focalisable qui
 contient deux boutons donnerait trois arrêts pour deux actions. Focus à l'arrivée :
 *Actualiser* de la source active ; sans choix encore fait, le premier bouton de la
-première source ; sans source, *Vérifier à nouveau* ; indisponible, *Réessayer*.
+première source ; sans source, *Vérifier maintenant* ; indisponible, *Réessayer*.
 
 | Depuis | UP | DOWN | LEFT | RIGHT | OK | BACK |
 |---|---|---|---|---|---|---|
@@ -768,7 +768,15 @@ première source ; sans source, *Vérifier à nouveau* ; indisponible, *Réessay
 | *Actualiser* / *Réessayer* | idem | idem | *Utiliser cette source* s'il existe, sinon rail ou bord | bord | lance l'actualisation ; `409` = déjà en cours ; `429` = phrase d'attente sous les boutons, avec le délai du serveur | idem |
 | *Actualisation en cours…* | idem | idem | idem | bord | rien — **reste focalisable** : une seule source en cours d'actualisation n'est pas un cul-de-sac | idem |
 | Bloc « Ajouter, renommer ou supprimer » | texte, pas un arrêt | | | | | |
-| *Vérifier à nouveau* / *Réessayer* (aucune source, indisponible) | bord | bord | **rail** | bord | relit la liste | idem |
+| *Vérifier maintenant* / *Réessayer* (aucune source, indisponible) | bord | bord | **rail** | bord | relit la liste | idem |
+
+### Écrans de message (`LumoTvStateMessage`, S21-04)
+
+« Il ne manque qu'une source » est le même écran partout. Sur Accueil et Mes sources, le
+bouton prend le focus à l'arrivée ; sur Direct, Films et Séries le focus reste dans le
+rail et `RIGHT` l'atteint. Le rail **ouvert** recouvre le premier bouton : l'entrée par
+`RIGHT` est donc dirigée vers le bouton principal, sinon la recherche de focus prend le
+second.
 
 ### Ce que S8-05 ajoute aux grilles et aux lecteurs
 

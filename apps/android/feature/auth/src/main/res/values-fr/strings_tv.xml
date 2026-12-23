@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_auth_tv_headline">Associez cette télé à votre compte</string>
-    <string name="feature_auth_tv_instruction_short">Sur votre téléphone ou votre ordinateur, rendez-vous sur %1$s et saisissez ce code :</string>
-    <string name="feature_auth_tv_expires">Expire dans %1$s — se valide tout seul.</string>
-    <string name="feature_auth_tv_qr_caption">ou scannez, même destination</string>
+    <string name="feature_auth_tv_headline">Activez Lumo sur ce téléviseur</string>
+    <string name="feature_auth_tv_step_scan">Scannez le code avec votre téléphone, ou ouvrez %1$s</string>
+    <string name="feature_auth_tv_step_sign_in">Connectez-vous, ou créez votre compte sur le téléphone</string>
+    <string name="feature_auth_tv_step_check">Vérifiez que le code est celui affiché ici, puis validez</string>
+    <string name="feature_auth_tv_new_code">Nouveau code</string>
+    <string name="feature_auth_tv_expires">Code valable encore %1$s — il se renouvelle tout seul</string>
+    <string name="feature_auth_tv_qr_caption">Scannez pour ouvrir la page d\'activation avec ce code déjà rempli</string>
 </resources>
