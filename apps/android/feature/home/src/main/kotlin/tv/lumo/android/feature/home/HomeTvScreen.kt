@@ -36,11 +36,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +74,7 @@ import tv.lumo.android.core.designsystem.tv.lumoTvFocus
 import tv.lumo.android.core.designsystem.tv.lumoTvOnControl
 import tv.lumo.android.core.designsystem.tv.tvKeyHints
 import tv.lumo.android.core.designsystem.tv.tvMenuHint
+import tv.lumo.android.core.designsystem.tv.tvMenuKey
 import tv.lumo.android.core.designsystem.tv.tvOkHint
 import tv.lumo.android.core.designsystem.tv.tvOverscanEdges
 import tv.lumo.android.feature.home.navigation.HomeActions
@@ -564,18 +560,6 @@ private class HomeCardFocus(
     val onPreview: (HomePreview) -> Unit,
 )
 
-/**
- * The remote's Menu key on a card: its options (S18-05, decided in S18-00).
- *
- * Acted on when the key is released, and both edges consumed, so that the
- * platform does not read the same press as its own.
- */
-private fun Modifier.onMenuKey(onMenu: () -> Unit): Modifier = onPreviewKeyEvent { event ->
-    if (event.key != Key.Menu) return@onPreviewKeyEvent false
-    if (event.type == KeyEventType.KeyUp) onMenu()
-    true
-}
-
 /** One requester, carried by whichever card is the target and by no other. */
 private fun Modifier.focusTargetOf(cards: HomeCardFocus, key: String): Modifier =
     if (key == cards.target) focusRequester(cards.requester) else this
@@ -703,7 +687,7 @@ private fun ContinueCard(
                     tvMenuHint(stringResource(DesignR.string.lumo_tv_hint_options)),
                 ),
             )
-            .onMenuKey(onOptions)
+            .tvMenuKey(onOptions)
             .lumoTvFocus(focused)
             .clip(LumoTvShapes.medium)
             // `combinedClickable` alone: it makes the card focusable and binds the

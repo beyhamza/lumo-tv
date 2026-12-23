@@ -35,6 +35,7 @@ dependencies {
     // channel grid's strip.
     implementation(projects.feature.favorites)
     implementation(projects.feature.watchlist)
+    implementation(projects.feature.history)
     implementation(projects.feature.vod)
     implementation(projects.feature.series)
     implementation(projects.feature.search)
@@ -44,5 +45,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    // The library's shell reads two features' view models for its tab counts.
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.tv.material)
 }

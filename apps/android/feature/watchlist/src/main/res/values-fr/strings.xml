@@ -41,4 +41,10 @@
     <string name="feature_watchlist_unconfirmed">Modification non confirmée. Votre liste a été vérifiée ; réessayez pour le retirer.</string>
     <string name="feature_watchlist_rejected">Cet élément n\'a pas pu être retiré.</string>
     <string name="feature_watchlist_remove_offline">Retirer nécessite une connexion.</string>
+
+    <string name="feature_watchlist_tv_note">Les derniers ajouts en premier · même liste sur tous vos appareils</string>
+    <string name="feature_watchlist_tv_hint_filter">Filtrer</string>
+    <string name="feature_watchlist_unavailable">Indisponible</string>
+    <string name="feature_watchlist_tv_open_sheet">Ouvrir la fiche</string>
+    <string name="feature_watchlist_tv_empty_body">Sur la fiche d\'un film ou d\'une série, « + Ma liste » l\'enregistre ici. La touche Menu sur une affiche le propose aussi.</string>
 </resources>

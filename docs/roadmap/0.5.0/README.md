@@ -85,7 +85,7 @@ devient une tâche de contrat ou une escalade (AGENTS.md §3), jamais un champ i
 | Tri « Ajoutés récemment », rangée « Les mieux notés » | Aucun paramètre de tri, aucune date d'ajout, `rating` en chaîne libre (S20-00) : **hors 0.5.0**, story [US-029](../../backlog/stories/US-029-vod-sorting.md) | S20-01, S21-01 |
 | Filtre « À l'antenne » de la recherche | Le contrat ne cherche pas dans le guide ; `/sources/{id}/epg` lit 100 chaînes au plus : **hors 0.5.0**, story [US-030](../../backlog/stories/US-030-on-air-search.md) | S21-01 |
 | « Dans le même genre » | Liste par `categoryId`, qui existe | S20-02 |
-| « Marquer comme vu », onglet Historique | « Vu » : `PUT /me/progress` à la fin, durée connue requise ; pas de « non vu » (S20-00). Historique : à vérifier en S21-02 | S20-02, S21-02 |
+| « Marquer comme vu », onglet Historique | « Vu » : `PUT /me/progress` à la fin, durée connue requise ; pas de « non vu » (S20-00). Historique : `GET /me/progress` et `GET /me/recent-channels` suffisent (S21-02) ; rien ne permet de l'effacer (`api-gaps.md`, H1) | S20-02, S21-02 |
 
 ## Risques
 

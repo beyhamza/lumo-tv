@@ -3,13 +3,17 @@ package tv.lumo.android.feature.watchlist
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.Instant
@@ -27,7 +31,9 @@ import tv.lumo.android.feature.watchlist.navigation.WatchlistActions
  *
  * - closed without removing: back on the card that opened it;
  * - after a removal: on the neighbour that took its place;
- * - after removing the last card: on the section title.
+ * - after removing the last card: on the title of the empty list.
+ *
+ * Cards are found by their description: the line above the grid repeats the title.
  *
  * A JVM test cannot see where the focus system seats the focus, so this drives
  * [WatchlistTvContent] over a plain state on the device's panel. The state is
@@ -55,7 +61,7 @@ class WatchlistTvPanelFocusTest {
         compose.onNodeWithText(close).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText(title("gone"), substring = true).assertIsFocused()
+        compose.onNodeWithContentDescription(title("gone"), substring = true).assertIsFocused()
     }
 
     @Test
@@ -66,7 +72,7 @@ class WatchlistTvPanelFocusTest {
         compose.onNodeWithText(remove).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText(title("c"), substring = true).assertIsFocused()
+        compose.onNodeWithContentDescription(title("c"), substring = true).assertIsFocused()
     }
 
     @Test
@@ -78,6 +84,34 @@ class WatchlistTvPanelFocusTest {
         compose.waitForIdle()
 
         compose.onNodeWithTag(TITLE_TAG).assertIsFocused()
+    }
+
+    @Test
+    fun menuOnAnAvailableCardOffersItsSheetThenGivesTheFocusBack() {
+        launch(listOf(entry("a"), entry("b")))
+        val card = compose.onNodeWithContentDescription(title("b"), substring = true)
+        card.performSemanticsAction(SemanticsActions.RequestFocus)
+        card.performKeyInput { pressKey(Key.Menu) }
+        compose.waitForIdle()
+        compose.onNodeWithText(context.getString(R.string.feature_watchlist_tv_open_sheet)).assertIsFocused()
+
+        compose.onNodeWithText(close).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription(title("b"), substring = true).assertIsFocused()
+    }
+
+    @Test
+    fun whenAnEmptyFilterGivesWayToTheListTheFirstCardTakesTheFocus() {
+        launch(listOf(entry("film")))
+        state = state.copy(items = emptyList(), filter = WatchlistFilter.Films)
+        compose.waitForIdle()
+        compose.onNodeWithText(context.getString(R.string.feature_watchlist_show_all)).assertIsFocused()
+
+        state = state.copy(items = listOf(entry("a"), entry("b")), filter = WatchlistFilter.All)
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription(title("a"), substring = true).assertIsFocused()
     }
 
     // ---- helpers -------------------------------------------------------------
@@ -116,7 +150,7 @@ class WatchlistTvPanelFocusTest {
 
     /** Puts the remote on the card, then presses it — as the D-pad would. */
     private fun openPanelOn(id: String) {
-        val card = compose.onNodeWithText(title(id), substring = true)
+        val card = compose.onNodeWithContentDescription(title(id), substring = true)
         card.performSemanticsAction(SemanticsActions.RequestFocus)
         compose.waitForIdle()
         card.performClick()

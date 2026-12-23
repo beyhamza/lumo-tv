@@ -49,4 +49,11 @@
     <string name="feature_watchlist_unconfirmed">Change not confirmed. Your list was checked again; retry to remove it.</string>
     <string name="feature_watchlist_rejected">This item could not be removed.</string>
     <string name="feature_watchlist_remove_offline">Removing needs a connection.</string>
+
+    <!-- The television's tab (S21-02). -->
+    <string name="feature_watchlist_tv_note">Latest additions first · the same list on all your devices</string>
+    <string name="feature_watchlist_tv_hint_filter">Filter</string>
+    <string name="feature_watchlist_unavailable">Unavailable</string>
+    <string name="feature_watchlist_tv_open_sheet">Open the page</string>
+    <string name="feature_watchlist_tv_empty_body">“+ My list” on a film\'s or a series\' page keeps it here. The Menu key on a poster offers it too.</string>
 </resources>

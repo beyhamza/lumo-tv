@@ -23,6 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -113,6 +118,18 @@ fun tvOkHint(label: String): TvKeyHint = TvKeyHint("OK", label)
 /** The remote's Menu key and a label: a card's options (S18-05, decided in S18-00). */
 @Composable
 fun tvMenuHint(label: String): TvKeyHint = TvKeyHint(stringResource(R.string.lumo_tv_key_menu), label)
+
+/**
+ * The remote's Menu key on a card: its options (S18-05, decided in S18-00).
+ *
+ * Acted on when the key is released, and both edges consumed, so that the
+ * platform does not read the same press as its own.
+ */
+fun Modifier.tvMenuKey(onMenu: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+    if (event.key != Key.Menu) return@onPreviewKeyEvent false
+    if (event.type == KeyEventType.KeyUp) onMenu()
+    true
+}
 
 /** A long press on `OK` and a label: the one gesture the screens do not draw. */
 @Composable

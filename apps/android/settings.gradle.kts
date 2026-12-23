@@ -86,6 +86,8 @@ include(":feature:live")
 // hang off (US-12).
 include(":feature:favorites")
 include(":feature:watchlist")
+// The third tab of the television's library (S21-02), beside the two above.
+include(":feature:history")
 include(":feature:vod")
 include(":feature:series")
 include(":feature:search")

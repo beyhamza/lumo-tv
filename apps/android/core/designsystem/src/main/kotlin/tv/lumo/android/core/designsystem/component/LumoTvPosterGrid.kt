@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.CompositionLocalProvider
@@ -470,7 +471,7 @@ fun LumoTvGridMenu(
 /**
  * `.vg-vp` and `.vg-grid`: seven posters a row, the focused row kept second so
  * that the one before it stays in view above. [item] draws the poster at an
- * index; the caller gives it its focus requester.
+ * index; the caller gives it its focus requester. [footer] spans the last row.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -479,6 +480,7 @@ fun LumoTvPosterGridLayout(
     key: (Int) -> Any,
     state: LazyGridState,
     modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null,
     item: @Composable (index: Int) -> Unit,
 ) {
     val pitch = with(LocalDensity.current) { (GRID_PADDING + POSTER_HEIGHT + LumoTvGridRowGap).toPx() }
@@ -495,6 +497,7 @@ fun LumoTvPosterGridLayout(
                 .padding(start = LumoTvGridContentStart - GRID_PADDING, end = LumoTvGridContentEnd - GRID_PADDING),
         ) {
             items(count = count, key = key) { index -> item(index) }
+            footer?.let { item(span = { GridItemSpan(maxLineSpan) }) { it() } }
         }
     }
 }
